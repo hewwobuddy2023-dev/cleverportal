@@ -1,0 +1,1553 @@
+{
+  "contractVersion": 1,
+  "security": "Public static practice bank; not a secure or proctored examination.",
+  "items": [
+    {
+      "id": "NAV-001",
+      "version": 2,
+      "objective": "FL-NAV-01",
+      "difficulty": 2,
+      "cognitive": "apply",
+      "type": "single",
+      "stem": "A lead plays the correct rhythm, but inspection confirms the third MIDI note event is written one semitone too high. Which window edits that event?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mixer",
+          "rationale": "The Mixer processes audio level and effects; it does not directly edit this note event."
+        },
+        {
+          "id": "b",
+          "text": "Piano roll",
+          "rationale": "The Piano roll exposes the selected instrument’s note pitch and timing."
+        },
+        {
+          "id": "c",
+          "text": "Playlist",
+          "rationale": "The Playlist places clips in song time; moving a clip will not repair a note inside its pattern."
+        },
+        {
+          "id": "d",
+          "text": "Browser",
+          "rationale": "The Browser locates material; selecting a new file does not edit the existing note."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "practice",
+      "remediation": "FL-NAV-01",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-002",
+      "version": 1,
+      "objective": "FL-NAV-02",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "Two clips reference the same pattern. You change one note in that pattern. What should you predict?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the first clip changes",
+          "rationale": "There is no separate note copy merely because this occurrence was placed first."
+        },
+        {
+          "id": "b",
+          "text": "Only the clip nearest the playhead changes",
+          "rationale": "Playhead proximity does not create independent pattern data."
+        },
+        {
+          "id": "c",
+          "text": "Both occurrences play the revised pattern",
+          "rationale": "Both clips refer to the same underlying note data."
+        },
+        {
+          "id": "d",
+          "text": "The mixer insert changes instead",
+          "rationale": "A note edit changes performance instructions, not the assigned audio route."
+        }
+      ],
+      "answer": [
+        "c"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "practice",
+      "remediation": "FL-NAV-02",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-003",
+      "version": 2,
+      "objective": "FL-NAV-03",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "Your Playlist contains four active clips but only the selected bass pattern is heard. Which observation is the best first check?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether Pattern mode is selected",
+          "rationale": "Pattern mode can explain hearing only the selected pattern despite a populated Playlist."
+        },
+        {
+          "id": "b",
+          "text": "Whether the other clips share the bass insert",
+          "rationale": "A shared insert can alter balance, but it does not explain why playback follows the selected pattern rather than the song timeline."
+        },
+        {
+          "id": "c",
+          "text": "Whether the start marker skips the first bar",
+          "rationale": "A song start setting can skip clips, but first establish whether the Playlist is being played at all."
+        },
+        {
+          "id": "d",
+          "text": "Whether the selected pattern’s note channel is muted",
+          "rationale": "That check is more useful if the selected bass is silent. Here it is the only pattern you hear."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "practice",
+      "remediation": "FL-NAV-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-004",
+      "version": 1,
+      "objective": "FL-NAV-02",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "The pad is on Playlist lane 7. What establishes which mixer insert processes it in a traditional unlinked workflow?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The lane number alone",
+          "rationale": "Playlist lane number does not establish an audio route in this workflow."
+        },
+        {
+          "id": "b",
+          "text": "The lane color",
+          "rationale": "Color is organizational information, not a routing connection."
+        },
+        {
+          "id": "c",
+          "text": "The currently selected mixer insert",
+          "rationale": "Selecting an insert for inspection does not automatically reroute the pad."
+        },
+        {
+          "id": "d",
+          "text": "The pad channel’s actual mixer-track assignment",
+          "rationale": "Inspect the source assignment rather than infer it from layout."
+        }
+      ],
+      "answer": [
+        "d"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "practice",
+      "remediation": "FL-NAV-02",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-005",
+      "version": 1,
+      "objective": "FL-NAV-03",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A bass and pad share insert 4. An EQ there changes both. You want only bass affected. What must change first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the bass clip to lane 4",
+          "rationale": "Playlist lane movement alone does not change the source’s mixer assignment."
+        },
+        {
+          "id": "b",
+          "text": "Give bass an independent route and verify it",
+          "rationale": "Separate routing lets the processor receive only the intended source."
+        },
+        {
+          "id": "c",
+          "text": "Rename EQ to Bass EQ",
+          "rationale": "A processor name does not filter its input by instrument name."
+        },
+        {
+          "id": "d",
+          "text": "Move the same EQ to the master",
+          "rationale": "The master normally receives more sources, so this expands the effect."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "practice",
+      "remediation": "FL-NAV-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-006",
+      "version": 1,
+      "objective": "FL-NAV-04",
+      "difficulty": 2,
+      "cognitive": "apply",
+      "type": "single",
+      "stem": "You saved an FLP and sent it to a listener who has no FL Studio. What additional deliverable serves ordinary playback?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A renamed FLP with a .wav suffix",
+          "rationale": "Renaming a project does not render its audio samples."
+        },
+        {
+          "id": "b",
+          "text": "A screenshot of the Playlist",
+          "rationale": "A screenshot records layout, not playable sound."
+        },
+        {
+          "id": "c",
+          "text": "A rendered audio file checked in another player",
+          "rationale": "Rendering creates a listening copy independent of the project’s plugins."
+        },
+        {
+          "id": "d",
+          "text": "Only the mixer preset",
+          "rationale": "A mixer preset lacks the complete performance and rendered audio."
+        }
+      ],
+      "answer": [
+        "c"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "practice",
+      "remediation": "FL-NAV-04",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-007",
+      "version": 1,
+      "objective": "FL-NAV-01",
+      "difficulty": 3,
+      "cognitive": "recall",
+      "type": "single",
+      "stem": "Which documented function key toggles the desktop Mixer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "F5",
+          "rationale": "F5 toggles Playlist in the documented desktop shortcuts."
+        },
+        {
+          "id": "b",
+          "text": "F6",
+          "rationale": "F6 toggles Channel Rack/Step Sequencer, not Mixer."
+        },
+        {
+          "id": "c",
+          "text": "F7",
+          "rationale": "F7 toggles Piano roll, where pitched note events are edited."
+        },
+        {
+          "id": "d",
+          "text": "F9",
+          "rationale": "F9 shows or hides the Mixer. Menu and toolbar alternatives are also valid."
+        }
+      ],
+      "answer": [
+        "d"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "practice",
+      "remediation": "FL-NAV-01",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-008",
+      "version": 1,
+      "objective": "FL-NAV-03",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "An insert meter moves but the master meter does not. Which part of the path deserves inspection next?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The route or mute between that insert and master",
+          "rationale": "The observations place the interruption downstream of the moving insert meter."
+        },
+        {
+          "id": "b",
+          "text": "Only the note pitches",
+          "rationale": "Existing insert activity shows that some source audio already reaches this stage."
+        },
+        {
+          "id": "c",
+          "text": "Only the Browser sample folders",
+          "rationale": "Folder locations do not explain audio stopping after a moving insert meter."
+        },
+        {
+          "id": "d",
+          "text": "Only the monitor speaker volume",
+          "rationale": "The hardware monitor can explain inaudibility, but not an inactive internal master meter."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "practice",
+      "remediation": "FL-NAV-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-009",
+      "version": 1,
+      "objective": "FL-NAV-02",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A collaborator wants the second occurrence of a shared pattern to have different notes while keeping the first phrase. Which plan addresses both requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Duplicate only its Playlist placement, then edit the shared pattern",
+          "rationale": "Another reference still points to the same note data."
+        },
+        {
+          "id": "b",
+          "text": "Move the second occurrence to a different lane and edit",
+          "rationale": "A lane change does not separate the underlying pattern data."
+        },
+        {
+          "id": "c",
+          "text": "Create separate pattern data for the variation, then verify both phrases",
+          "rationale": "Independent phrase data allows one occurrence to differ without rewriting the original."
+        },
+        {
+          "id": "d",
+          "text": "Route both occurrences to different insert names",
+          "rationale": "Audio routing labels do not establish independent notes inside a shared pattern."
+        }
+      ],
+      "answer": [
+        "c"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "exam",
+      "remediation": "FL-NAV-02",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-010",
+      "version": 2,
+      "objective": "FL-NAV-03",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A pad meter moves, its insert reaches master, and master activity is visible, but headphones are silent. Which test follows the observed path?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Check the pad channel’s mixer assignment",
+          "rationale": "The described signal already reaches the pad insert and master. This check is upstream of the observed boundary."
+        },
+        {
+          "id": "b",
+          "text": "Check selected output device and monitor path",
+          "rationale": "The evidence points beyond the observed internal signal path toward monitoring/output."
+        },
+        {
+          "id": "c",
+          "text": "Bypass the pad insert’s effects",
+          "rationale": "The master already shows the signal. Bypassing upstream processing is a weaker first test than inspecting the path after the master."
+        },
+        {
+          "id": "d",
+          "text": "Solo the pad insert and compare its meter with the master",
+          "rationale": "This repeats an upstream comparison that already shows signal. Check what carries it to the headphones."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "exam",
+      "remediation": "FL-NAV-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-011",
+      "version": 2,
+      "objective": "FL-NAV-04",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "multi",
+      "stem": "Which two observations directly verify the editable project and its separate listening copy? Select two.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The saved project reopens with the intended sources and edits",
+          "rationale": "Reopening tests whether editable work and dependencies are available."
+        },
+        {
+          "id": "b",
+          "text": "A project backup exists, but no one has reopened it",
+          "rationale": "A backup is useful. Its existence alone does not show that it opens with the necessary assets."
+        },
+        {
+          "id": "c",
+          "text": "The exported file is auditioned separately and matches the intended range",
+          "rationale": "Independent playback checks that a usable listening result was actually rendered."
+        },
+        {
+          "id": "d",
+          "text": "The offline export completed without an error dialog",
+          "rationale": "Export completion does not establish that the result plays correctly or includes the intended section."
+        }
+      ],
+      "answer": [
+        "a",
+        "c"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "exam",
+      "remediation": "FL-NAV-04",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "NAV-012",
+      "version": 2,
+      "objective": "FL-NAV-01",
+      "difficulty": 2,
+      "cognitive": "apply",
+      "type": "single",
+      "stem": "In Song mode a pad pattern plays at bar 5. Its insert and the master both show signal. You want the same phrase at bar 7 instead, with its routing unchanged. What should you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the pad to a different mixer insert",
+          "rationale": "The existing signal path is working. Routing does not determine where the pattern starts in the song."
+        },
+        {
+          "id": "b",
+          "text": "Move every pad note two beats later in the Piano roll",
+          "rationale": "Two beats are not two bars in 4/4. Editing the shared pattern can also change other occurrences of the phrase."
+        },
+        {
+          "id": "c",
+          "text": "Move only the pad’s occurrence two bars later in the Playlist",
+          "rationale": "The Playlist determines the occurrence’s song position. Moving that clip leaves its source notes and insert assignment intact."
+        },
+        {
+          "id": "d",
+          "text": "Switch to Pattern mode and audition the selected pattern",
+          "rationale": "Pattern mode checks the phrase in isolation. It does not place its occurrence at bar 7."
+        }
+      ],
+      "answer": [
+        "c"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "NAV",
+      "pool": "exam",
+      "remediation": "FL-NAV-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-001",
+      "version": 1,
+      "objective": "HARM-01",
+      "difficulty": 2,
+      "cognitive": "apply",
+      "type": "single",
+      "stem": "In E natural minor, which root sequence follows degrees 1–7–6–7?",
+      "options": [
+        {
+          "id": "a",
+          "text": "E–D#–C#–D#",
+          "rationale": "These raised sixth/seventh pitches do not follow the stated natural-minor palette."
+        },
+        {
+          "id": "b",
+          "text": "E–B–A–B",
+          "rationale": "Those are degrees 1–5–4–5, not 1–7–6–7."
+        },
+        {
+          "id": "c",
+          "text": "E–D–C–D",
+          "rationale": "E natural minor is E F# G A B C D; the requested degrees map to these roots."
+        },
+        {
+          "id": "d",
+          "text": "E–G–F#–G",
+          "rationale": "These roots follow different positions within the E-minor palette."
+        }
+      ],
+      "answer": [
+        "c"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "practice",
+      "remediation": "HARM-01",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-002",
+      "version": 1,
+      "objective": "HARM-02",
+      "difficulty": 2,
+      "cognitive": "apply",
+      "type": "single",
+      "stem": "Which three MIDI notes form a root-position G-minor triad?",
+      "options": [
+        {
+          "id": "a",
+          "text": "67, 71, 74",
+          "rationale": "The root-to-third distance is four semitones, giving G major."
+        },
+        {
+          "id": "b",
+          "text": "67, 70, 74",
+          "rationale": "The offsets from 67 are 0,3,7, which define the requested minor triad."
+        },
+        {
+          "id": "c",
+          "text": "67, 70, 73",
+          "rationale": "The fifth is six semitones above the root, giving a diminished triad."
+        },
+        {
+          "id": "d",
+          "text": "67, 72, 74",
+          "rationale": "The third has been replaced by a fourth, giving a suspended collection."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "practice",
+      "remediation": "HARM-02",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-003",
+      "version": 1,
+      "objective": "HARM-03",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "You put each C#-minor progression chord one beat apart, but the brief says one chord per 4/4 bar. Which change fixes harmonic rhythm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Place starts at beat offsets 0,4,8,12",
+          "rationale": "These offsets put one chord at each successive four-beat bar start."
+        },
+        {
+          "id": "b",
+          "text": "Raise every chord by four semitones",
+          "rationale": "Transposition changes pitch, not the schedule of chord changes."
+        },
+        {
+          "id": "c",
+          "text": "Increase every velocity by four",
+          "rationale": "Velocity changes articulation/level depending on instrument, not bar placement."
+        },
+        {
+          "id": "d",
+          "text": "Move only each third up an octave",
+          "rationale": "A voicing edit leaves the chord-start schedule unchanged."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "practice",
+      "remediation": "HARM-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-004",
+      "version": 2,
+      "objective": "HARM-04",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "The chord notes are E5 G#5 C#6. A separate lower C# bass also sounds. What describes the combined texture?",
+      "options": [
+        {
+          "id": "a",
+          "text": "E major, because E is the lowest upper voice",
+          "rationale": "Root naming requires the complete pitch collection, not only the lowest upper part."
+        },
+        {
+          "id": "b",
+          "text": "C# minor in first inversion overall",
+          "rationale": "The separate C# bass is lower than E, so the combined texture is not first inversion."
+        },
+        {
+          "id": "c",
+          "text": "G# minor because G# is present",
+          "rationale": "One shared chord member does not establish G# as the chord root."
+        },
+        {
+          "id": "d",
+          "text": "C# minor in root position, because C# is the lowest sounding note",
+          "rationale": "The pitch classes are C# E G# and the complete texture has C# as lowest note."
+        }
+      ],
+      "answer": [
+        "d"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "practice",
+      "remediation": "HARM-04",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-005",
+      "version": 1,
+      "objective": "HARM-01",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A producer interprets degree 7 as seven semitones above the tonic. What is the error?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A degree counts positions in a stated scale; semitones count adjacent-key distance",
+          "rationale": "These are different coordinate systems; degree 7 of natural minor is ten semitones above tonic."
+        },
+        {
+          "id": "b",
+          "text": "Degrees always identify octaves rather than pitches",
+          "rationale": "Degrees name scale positions, which can recur across octaves."
+        },
+        {
+          "id": "c",
+          "text": "Semitones can only be counted on white keys",
+          "rationale": "Semitones include adjacent black and white keys."
+        },
+        {
+          "id": "d",
+          "text": "Degree numbers directly specify note duration",
+          "rationale": "Duration must be stated separately from a scale-degree pattern."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "practice",
+      "remediation": "HARM-01",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-006",
+      "version": 1,
+      "objective": "HARM-02",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "In C# natural minor, why is the triad on B major rather than minor?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every chord outside the tonic must be major",
+          "rationale": "Natural minor also contains minor and diminished triads; this rule is false."
+        },
+        {
+          "id": "b",
+          "text": "B is a white key",
+          "rationale": "Key color does not determine chord quality."
+        },
+        {
+          "id": "c",
+          "text": "B–D#–F# has offsets 0,4,7 from B",
+          "rationale": "Those scale-built members give a major third and perfect fifth above B."
+        },
+        {
+          "id": "d",
+          "text": "B is always the bass note of the entire arrangement",
+          "rationale": "The lowest sounding pitch depends on voicing and the bass part, not the key name."
+        }
+      ],
+      "answer": [
+        "c"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "practice",
+      "remediation": "HARM-02",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-007",
+      "version": 1,
+      "objective": "HARM-04",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "You move one A-major chord tone from A4 to A5 while retaining C#5 and E5. What is preserved?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All original MIDI numbers",
+          "rationale": "The A MIDI number increases by twelve, so exact MIDI values change."
+        },
+        {
+          "id": "b",
+          "text": "The chord’s pitch-class membership",
+          "rationale": "A, C# and E remain the pitch classes despite changed register."
+        },
+        {
+          "id": "c",
+          "text": "The lowest chord member",
+          "rationale": "C# may become the lowest chord member when A is moved above it."
+        },
+        {
+          "id": "d",
+          "text": "The original spacing between all voices",
+          "rationale": "The octave move deliberately changes spacing."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "practice",
+      "remediation": "HARM-04",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-008",
+      "version": 1,
+      "objective": "HARM-03",
+      "difficulty": 2,
+      "cognitive": "apply",
+      "type": "numeric",
+      "stem": "Four chords each last four beats at 96 BPM. How long is the four-bar loop before tails, in seconds?",
+      "options": [],
+      "answer": {
+        "value": 10,
+        "tolerance": 0.02
+      },
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "practice",
+      "remediation": "HARM-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-009",
+      "version": 1,
+      "objective": "HARM-02",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "For i–VII–VI–VII in D natural minor, a collaborator supplies C–Eb–G as the second chord. Which repair preserves the intended diatonic triad?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change G to Gb",
+          "rationale": "That retains the wrong minor third and also changes the fifth."
+        },
+        {
+          "id": "b",
+          "text": "Change C to C#",
+          "rationale": "That changes the intended degree-7 root rather than repairing its third."
+        },
+        {
+          "id": "c",
+          "text": "Move Eb up an octave",
+          "rationale": "An octave move preserves Eb and therefore preserves the unintended chord quality."
+        },
+        {
+          "id": "d",
+          "text": "Change Eb to E",
+          "rationale": "D natural minor contains E; C–E–G is the intended major VII triad."
+        }
+      ],
+      "answer": [
+        "d"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "exam",
+      "remediation": "HARM-02",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-010",
+      "version": 2,
+      "objective": "HARM-01",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "How should a chart distinguish i–VII–VI–VII from i–bVII–bVI–bVII?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The flat signs require every chord to be minor",
+          "rationale": "Accidentals on numerals describe root alteration, not automatically chord quality."
+        },
+        {
+          "id": "b",
+          "text": "State whether degrees are counted against natural minor or parallel major",
+          "rationale": "The conventions can describe the same roots; the reference palette makes the notation unambiguous."
+        },
+        {
+          "id": "c",
+          "text": "The two charts necessarily have different rhythms",
+          "rationale": "Roman numerals do not independently establish timing."
+        },
+        {
+          "id": "d",
+          "text": "Both charts specify exact bass octaves",
+          "rationale": "Neither numeral convention fixes register or a separate bass line."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "exam",
+      "remediation": "HARM-01",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-011",
+      "version": 1,
+      "objective": "HARM-04",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "An F# bass sounds below A–C#–E. Which conclusion follows when these parts are heard as one collection?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The texture can form F#m7",
+          "rationale": "F# A C# E supplies root, minor third, fifth and minor seventh of F#m7."
+        },
+        {
+          "id": "b",
+          "text": "The entire texture must remain a three-note A-major triad",
+          "rationale": "The added F# changes the complete collection to four pitch classes."
+        },
+        {
+          "id": "c",
+          "text": "The bass cannot affect perceived harmony",
+          "rationale": "A low chord member can establish a different harmonic interpretation."
+        },
+        {
+          "id": "d",
+          "text": "Every note is necessarily out of key",
+          "rationale": "All four pitches can occur in F# natural minor."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "exam",
+      "remediation": "HARM-04",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "HARM-012",
+      "version": 2,
+      "objective": "HARM-03",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "multi",
+      "stem": "The brief requires one complete i–VII–VI–VII cycle in four 4/4 bars with no gaps. Which two observations together verify its timing? Select two.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chord onsets are at beat offsets 0, 4, 8 and 12",
+          "rationale": "These offsets place one chord at the beginning of each of the four bars."
+        },
+        {
+          "id": "b",
+          "text": "All chords use the same velocity",
+          "rationale": "Uniform velocity can help isolate listening differences, but it does not verify placement or note length."
+        },
+        {
+          "id": "c",
+          "text": "The bass uses the root of each chord",
+          "rationale": "Root tracking verifies harmonic alignment. It does not verify chord onset or duration."
+        },
+        {
+          "id": "d",
+          "text": "Each chord lasts four beats and the final chord ends at offset 16",
+          "rationale": "Four beats per chord closes every gap at the given onsets and ends exactly at the fourth bar boundary."
+        }
+      ],
+      "answer": [
+        "a",
+        "d"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "HARM",
+      "pool": "exam",
+      "remediation": "HARM-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-001",
+      "version": 1,
+      "objective": "EQ-01",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A stab sounds clear alone but dull beside a pad. What is the most informative first comparison?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Boost all instruments above 5 kHz",
+          "rationale": "Changing everything prevents isolating which interaction caused the loss of definition."
+        },
+        {
+          "id": "b",
+          "text": "Mute the pad briefly and compare at controlled level",
+          "rationale": "This tests whether the competing layer contributes to masking."
+        },
+        {
+          "id": "c",
+          "text": "Set the master to maximum",
+          "rationale": "A gain increase can bias the judgment without testing the interaction."
+        },
+        {
+          "id": "d",
+          "text": "Replace all source files immediately",
+          "rationale": "Source replacement skips the controlled test suggested by the solo/context difference."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "practice",
+      "remediation": "EQ-01",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-002",
+      "version": 1,
+      "objective": "EQ-02",
+      "difficulty": 2,
+      "cognitive": "apply",
+      "type": "single",
+      "stem": "A known fixture has excess centered near 440 Hz, while upper harmonics should remain. Which starting experiment best matches that diagnosis?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Low-pass at 440 Hz",
+          "rationale": "That suppresses upper detail the task explicitly asks to preserve."
+        },
+        {
+          "id": "b",
+          "text": "Raise the global output by 6 dB",
+          "rationale": "Global gain does not selectively reduce the target component."
+        },
+        {
+          "id": "c",
+          "text": "High-pass at 2 kHz",
+          "rationale": "This removes much of the intended body and lower harmonics."
+        },
+        {
+          "id": "d",
+          "text": "A moderate bell cut near 440 Hz",
+          "rationale": "This tests the local excess while leaving more distant components relatively intact."
+        }
+      ],
+      "answer": [
+        "d"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "practice",
+      "remediation": "EQ-02",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-003",
+      "version": 2,
+      "objective": "EQ-02",
+      "difficulty": 3,
+      "cognitive": "recall",
+      "type": "single",
+      "stem": "A narrow ring is isolated in a sample. With a parametric bell filter where Q controls bandwidth, what does increasing Q do at the same center frequency and gain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Narrows the affected band",
+          "rationale": "Higher Q concentrates the filter around its center for this filter convention."
+        },
+        {
+          "id": "b",
+          "text": "Moves the center upward by an octave",
+          "rationale": "Center frequency is a separate parameter."
+        },
+        {
+          "id": "c",
+          "text": "Raises every frequency equally",
+          "rationale": "That is a global gain change, not a width adjustment."
+        },
+        {
+          "id": "d",
+          "text": "Changes the source MIDI root",
+          "rationale": "An audio filter parameter does not edit the performance note data."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "practice",
+      "remediation": "EQ-02",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-004",
+      "version": 2,
+      "objective": "EQ-03",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "Processed audio is brighter and 5 dB louder. What comparison better tests the tonal decision?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn bypass up by 10 dB without checking the resulting level",
+          "rationale": "The processed version is only 5 dB louder. An unchecked 10 dB boost reverses the bias rather than matching the comparison."
+        },
+        {
+          "id": "b",
+          "text": "Compare only the highest spectrum peak",
+          "rationale": "One peak cannot establish whether the overall tonal tradeoff serves the task."
+        },
+        {
+          "id": "c",
+          "text": "Trim output to comparable level, then repeat bypass A/B",
+          "rationale": "Reducing the level confound makes tonal judgment more interpretable."
+        },
+        {
+          "id": "d",
+          "text": "Keep the louder result because its meter is taller",
+          "rationale": "Meter height proves level, not preferred tone or intelligibility."
+        }
+      ],
+      "answer": [
+        "c"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "practice",
+      "remediation": "EQ-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-005",
+      "version": 1,
+      "objective": "EQ-04",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A source was heavily low-passed and the original is available. Why inspect its source filter before applying an extreme shelf boost?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shelves always improve recordings",
+          "rationale": "No filter shape guarantees improvement in all contexts."
+        },
+        {
+          "id": "b",
+          "text": "The editable filter may be suppressing useful content before the EQ",
+          "rationale": "Correcting the cause can restore access to original harmonics without excessive downstream gain."
+        },
+        {
+          "id": "c",
+          "text": "A master shelf only receives that source",
+          "rationale": "Master processing normally receives multiple sources, unless routing deliberately differs."
+        },
+        {
+          "id": "d",
+          "text": "A spectrum display reconstructs absent harmonics",
+          "rationale": "A display observes energy; it does not restore missing source material."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "practice",
+      "remediation": "EQ-04",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-006",
+      "version": 2,
+      "objective": "EQ-03",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A fixed-point export clips after an EQ boost. Lowering the speaker volume makes playback quieter. What remains unresolved?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The original recording must be clipped before the EQ",
+          "rationale": "The fault was observed after the boost. Inspect points before and after the processor to locate its origin."
+        },
+        {
+          "id": "b",
+          "text": "The lower monitor level restores headroom in the export",
+          "rationale": "A monitor adjustment after the rendered signal path does not restore export headroom."
+        },
+        {
+          "id": "c",
+          "text": "Matching perceived loudness establishes that the peaks are clean",
+          "rationale": "Level matching helps compare tone. Inspect peaks separately to establish whether clipping remains."
+        },
+        {
+          "id": "d",
+          "text": "Upstream overload can remain in the processed audio",
+          "rationale": "Monitor attenuation does not repair waveform damage produced before it."
+        }
+      ],
+      "answer": [
+        "d"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "practice",
+      "remediation": "EQ-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-007",
+      "version": 1,
+      "objective": "EQ-04",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A bell on a shared pad/bass insert changes both parts. Which is the appropriate technical repair if only pad should change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rename the shared insert Pad",
+          "rationale": "Names do not isolate its input signals."
+        },
+        {
+          "id": "b",
+          "text": "Move the bell to the master",
+          "rationale": "This generally affects additional sources rather than isolating the pad."
+        },
+        {
+          "id": "c",
+          "text": "Separate the pad route and verify the bass remains unchanged",
+          "rationale": "An independent path permits selective processing and a control comparison."
+        },
+        {
+          "id": "d",
+          "text": "Shift the pad clip to another Playlist lane only",
+          "rationale": "Lane placement does not itself establish a new audio route."
+        }
+      ],
+      "answer": [
+        "c"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "practice",
+      "remediation": "EQ-04",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-008",
+      "version": 1,
+      "objective": "EQ-03",
+      "difficulty": 2,
+      "cognitive": "apply",
+      "type": "numeric",
+      "stem": "A -6 dB amplitude change multiplies sample amplitude by approximately what number?",
+      "options": [],
+      "answer": {
+        "value": 0.5012,
+        "tolerance": 0.005
+      },
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "practice",
+      "remediation": "EQ-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-009",
+      "version": 2,
+      "objective": "EQ-03",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A learner lowers all audio by 8 dB and claims the 440 Hz excess is fixed. Which measurement best exposes that shortcut?",
+      "options": [
+        {
+          "id": "a",
+          "text": "440-to-220 Hz component ratio",
+          "rationale": "Global gain changes both components equally, so their relative ratio remains unchanged."
+        },
+        {
+          "id": "b",
+          "text": "The new master peak alone",
+          "rationale": "A lower peak confirms attenuation but not selective correction."
+        },
+        {
+          "id": "c",
+          "text": "The new absolute 440 Hz level on its own",
+          "rationale": "Uniform gain reduces this level as well. The target’s level relative to a reference component distinguishes a selective change."
+        },
+        {
+          "id": "d",
+          "text": "The processed file’s integrated loudness",
+          "rationale": "Integrated loudness can confirm an overall level change. It does not isolate the relationship between these two components."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "exam",
+      "remediation": "EQ-03",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-010",
+      "version": 1,
+      "objective": "EQ-01",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A dark pad has little upper energy but works as a warm background layer. What follows from the spectrum alone?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It requires at least 12 dB of treble boost",
+          "rationale": "A numerical prescription does not follow from a dark spectrum."
+        },
+        {
+          "id": "b",
+          "text": "It is mastered incorrectly",
+          "rationale": "One source spectrum cannot establish a mastering defect."
+        },
+        {
+          "id": "c",
+          "text": "Its brightness must match the lead",
+          "rationale": "Different musical roles may require different tonal balances."
+        },
+        {
+          "id": "d",
+          "text": "It contains little measured upper energy; desirability needs context",
+          "rationale": "The measurement is descriptive and does not by itself diagnose a fault."
+        }
+      ],
+      "answer": [
+        "d"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "exam",
+      "remediation": "EQ-01",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-011",
+      "version": 1,
+      "objective": "EQ-02",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "multi",
+      "stem": "Which two changes are frequency-selective? Select two.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lower the operating-system monitor volume",
+          "rationale": "Monitor attenuation changes overall playback level rather than selectively changing a band."
+        },
+        {
+          "id": "b",
+          "text": "Apply a high shelf to the source insert",
+          "rationale": "A shelf changes the upper region relative to the lower region."
+        },
+        {
+          "id": "c",
+          "text": "Apply a bell cut around an identified resonance",
+          "rationale": "A bell changes a localized region relative to other frequencies."
+        },
+        {
+          "id": "d",
+          "text": "Lower a full-band output trim",
+          "rationale": "A full-band gain change preserves component ratios."
+        }
+      ],
+      "answer": [
+        "b",
+        "c"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "exam",
+      "remediation": "EQ-02",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    },
+    {
+      "id": "EQ-012",
+      "version": 2,
+      "objective": "EQ-04",
+      "difficulty": 3,
+      "cognitive": "analyze",
+      "type": "single",
+      "stem": "A source is clear alone; a competing pad masks it. Which experiment can solve the interaction without mandatory EQ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lower the master level while keeping both parts unchanged",
+          "rationale": "This can improve headroom, but it preserves the relative timing, register and balance responsible for the masking."
+        },
+        {
+          "id": "b",
+          "text": "Move the pad’s register or shorten its overlap, then compare context",
+          "rationale": "Arrangement can reduce simultaneous competition; the result still needs listening verification."
+        },
+        {
+          "id": "c",
+          "text": "Lower the stab by 3 dB while leaving the competing pad unchanged",
+          "rationale": "This makes the already obscured source quieter relative to the pad. It does not test reducing the competing overlap."
+        },
+        {
+          "id": "d",
+          "text": "Shorten the stab so it stays inside the same overlap window",
+          "rationale": "The remaining stab still coincides with the pad. Move or shorten the competing material to test overlap directly."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+      "retryGroup": "EQ",
+      "pool": "exam",
+      "remediation": "EQ-04",
+      "provenance": {
+        "author": "Work",
+        "reviewedBy": null,
+        "status": "draft",
+        "kind": "original-scenario"
+      }
+    }
+  ]
+}

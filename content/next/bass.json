@@ -1,0 +1,394 @@
+[
+  {
+    "id": "24",
+    "title": "Write a bassline that supports the harmony",
+    "objectives": [
+      {
+        "id": "BASS-ROOT",
+        "text": "Choose and justify a bass note against the current chord."
+      },
+      {
+        "id": "BASS-TIME",
+        "text": "Calculate note overlap and distinguish MIDI timing from envelope behavior."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Start with the lowest job",
+        "paragraphs": [
+          "A bassline can state the chord root, create a second rhythm, or support a melody by leaving it room. Start by locating the root of each chord. The root names the chord. The lowest note tells you what the chord actually sits on. In Am/C the chord root is A and the bass is C. The slash instructs you to put C at the bottom.",
+          "For a loop in F# minor, use F#m, D, A and E. Their root names are F#, D, A and E. Program them below the chord voicing. In FL Studio octave labels, F#2, D2, A2 and E2 are MIDI 30, 26, 33 and 28. Approximate fundamentals are 46.2, 36.7, 55 and 41.2 Hz with A4=440 Hz in scientific pitch notation. Compare at a modest, fixed level."
+        ]
+      },
+      {
+        "title": "Make space before changing the sound",
+        "paragraphs": [
+          "At 96 BPM one beat is 625 ms. A four-beat bar is 2.5 seconds. Start with one root at beat 1 and a length of 3.5 beats each bar. The silence before the next bar is half a beat, or 312.5 ms. Compare against a full-bar version with the same velocity and instrument. This isolates note length.",
+          "If the instrument has a 400 ms release, its tail will still be active after that 312.5 ms gap. A new note may truncate the tail in a mono voice or overlap it in a polyphonic instrument. Test the synth alone, then with the drums. If the sustain fades before the MIDI note ends, inspect sustain, decay and the sample or oscillator source. Adding release generally extends the sound after note-off and cannot add sustain before note-off."
+        ]
+      },
+      {
+        "title": "Make a second version with one musical change",
+        "paragraphs": [
+          "Keep the first three bars identical. In bar four, hold E2 for three beats, then place F#2 as a pickup at beat 4 for half a beat. This anticipates the next tonic. Listen for tension with the E chord. If the chord sustains, that F# adds a ninth above E by pitch class. Shorten the pickup or keep E through that bar when the added tension competes with the hook.",
+          "D2 at 36.7 Hz may translate weakly on small speakers. Compare the same note with an octave duplicate or a quiet harmonic layer. An octave change preserves the pitch class but changes register and weight. Make the lowest register decision with the whole loop playing. Use a meter or spectrum trace to support what you hear at matched level."
+        ]
+      }
+    ],
+    "exercise": {
+      "task": "Enter the four roots at beat 1, 3.5 beats each, at velocity 85. Compare the root-only and pickup versions using your own drum loop. Explain one kick conflict by changing either onset or duration while holding the other fixed.",
+      "bpm": 96,
+      "notes": [
+        {
+          "midi": 30,
+          "onset": 0,
+          "length": 3.5,
+          "velocity": 85
+        },
+        {
+          "midi": 26,
+          "onset": 4,
+          "length": 3.5,
+          "velocity": 85
+        },
+        {
+          "midi": 33,
+          "onset": 8,
+          "length": 3.5,
+          "velocity": 85
+        },
+        {
+          "midi": 28,
+          "onset": 12,
+          "length": 3.5,
+          "velocity": 85
+        }
+      ],
+      "rubric": [
+        "All four root pitch classes align with the progression.",
+        "Report the 312.5 ms gap and one envelope setting that affects audible overlap.",
+        "Compare the original and changed version in context at comparable level."
+      ]
+    },
+    "sourceLinks": [
+      {
+        "title": "Image-Line Piano roll manual",
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/pianoroll.htm"
+      },
+      {
+        "title": "Official Piano roll screenshot",
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/pianoroll_general.png"
+      },
+      {
+        "title": "Image-Line Envelope / Instrument Channel Settings",
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/chansettings_ins.htm"
+      }
+    ],
+    "questions": [
+      {
+        "id": "BASS-01",
+        "version": 1,
+        "objective": "BASS-ROOT",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "The fourth bar is E/A. The written E major triad stays the same. Which bass edit realizes the slash chord?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Use E below E–G#–B",
+            "rationale": "This keeps the root in the bass and omits the requested A."
+          },
+          {
+            "id": "b",
+            "text": "Put G# lowest",
+            "rationale": "This would realize E/G#, a first inversion."
+          },
+          {
+            "id": "c",
+            "text": "Put A below the existing E triad",
+            "rationale": "Slash notation specifies the requested bass pitch, even when it lies outside the triad."
+          },
+          {
+            "id": "d",
+            "text": "Replace the treble triad with A major",
+            "rationale": "This changes the chord itself rather than holding the stated E major triad."
+          }
+        ],
+        "answer": [
+          "c"
+        ],
+        "pool": "exam",
+        "provenance": {
+          "author": "Work",
+          "status": "draft"
+        }
+      },
+      {
+        "id": "BASS-02",
+        "version": 1,
+        "objective": "BASS-TIME",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "At 120 BPM notes start four beats apart and last 3.75 beats. Release is 180 ms. What should you test on a polyphonic patch?",
+        "options": [
+          {
+            "id": "a",
+            "text": "An 180 ms empty interval before the next note",
+            "rationale": "Release starts at note-off and does not define the empty interval."
+          },
+          {
+            "id": "b",
+            "text": "A tail that may overlap by approximately 55 ms",
+            "rationale": "A quarter beat is 125 ms at 120 BPM, so an audible 180 ms release can extend about 55 ms beyond the next onset."
+          },
+          {
+            "id": "c",
+            "text": "An unavoidable 305 ms overlap",
+            "rationale": "The comparison requires subtracting the gap, not adding it."
+          },
+          {
+            "id": "d",
+            "text": "No overlap because MIDI notes never touch",
+            "rationale": "A synth envelope may continue after a MIDI note ends."
+          }
+        ],
+        "answer": [
+          "b"
+        ],
+        "pool": "exam",
+        "provenance": {
+          "author": "Work",
+          "status": "draft"
+        }
+      },
+      {
+        "id": "BASS-03",
+        "version": 1,
+        "objective": "BASS-ROOT",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "The soft sub follows the right roots but D2 disappears on small speakers. Which comparison controls for both harmony and loudness?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Rewrite the D bar with E2 and raise gain",
+            "rationale": "Changing pitch class and gain makes it impossible to isolate translation."
+          },
+          {
+            "id": "b",
+            "text": "Boost the master until D2 is audible",
+            "rationale": "This affects every track and may overload the mix."
+          },
+          {
+            "id": "c",
+            "text": "Replace D2 with a high D and compare at maximum volume",
+            "rationale": "The register test can help, but unmatched level bias obscures the result."
+          },
+          {
+            "id": "d",
+            "text": "Compare D2 alone with D2 plus quiet harmonics at matched level",
+            "rationale": "This preserves the harmonic root and tests whether upper partials improve audibility."
+          }
+        ],
+        "answer": [
+          "d"
+        ],
+        "pool": "exam",
+        "provenance": {
+          "author": "Work",
+          "status": "draft"
+        }
+      }
+    ]
+  },
+  {
+    "id": "31",
+    "title": "Shape a sub and diagnose sustain with 3x Osc",
+    "objectives": [
+      {
+        "id": "SYNTH-SOURCE",
+        "text": "Separate oscillator pitch and spectrum from the volume envelope."
+      },
+      {
+        "id": "SYNTH-CONTEXT",
+        "text": "Diagnose clicks, beating and weak translation with controlled comparisons."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Build the simplest patch first",
+        "paragraphs": [
+          "An oscillator repeats a waveform. A sine supplies one fundamental and sounds smooth. An ideal triangle also supplies weaker odd harmonics, giving a little more information on small speakers. A saw can be brighter because it distributes energy across more harmonics. Open 3x Osc. Put oscillator 1 on sine, set coarse and fine tuning to zero, and set the other oscillators’ mix levels to zero. Verify the pitch before adding anything else.",
+          "Use a single MIDI 30 note for two beats. At 96 BPM that is 1.25 seconds. Set the channel volume low. Open Envelope / Instrument Channel Settings, select Volume and confirm that the envelope switch is enabled. This envelope shapes loudness independently from waveform shape. A short attack helps an abrupt note start avoid clicks. Use around 10 ms attack, high sustain and around 80 ms release as listening targets. These are starting points rather than universal defaults."
+        ]
+      },
+      {
+        "title": "Read the envelope as four different jobs",
+        "paragraphs": [
+          "Attack is the rise after note-on. Decay is the move from the attack peak to the sustain level. Sustain is a level held during the remainder of the note. Release is the fade that begins at note-off. A note with near-zero sustain and a quick decay may seem to stop early despite being long in Piano roll. Raising release alone leaves the middle quiet.",
+          "Create a controlled fault: use the same two-beat note twice. First configure a short decay and low sustain, then change only sustain. Keep the same note, oscillator and output gain. In the second version the middle of the held note should remain stronger. Repeat the experiment with release alone to hear the contrast after note-off."
+        ]
+      },
+      {
+        "title": "Keep low end stable, then create a second layer",
+        "paragraphs": [
+          "Start with one centered low oscillator. A second oscillator at a nearby frequency adds beating: two 46 Hz-area components separated by 1 Hz drift between reinforcing and canceling roughly once per second. This can make a stable low note feel like a repeating swell. Try placing the movement in a separate upper layer and keeping the low oscillator steady. Check stereo and summed mono at comparable level.",
+          "For a more audible small-speaker layer, copy the bass performance onto another instrument or add a quiet harmonic oscillator. Use an octave-up triangle as a controlled comparison. A separate channel offers independent gain and processing. Test both with your existing kick. Check whether the sound still occupies the bass role when the harmonic layer is muted and whether the onset is clean after making the attack slightly slower."
+        ]
+      }
+    ],
+    "exercise": {
+      "task": "Rebuild a steady sine sub from an empty 3x Osc channel. Record baseline, short-decay fault, high-sustain repair and harmonic-layer comparison using a two-beat F#2 note and an eighth-note silence after it.",
+      "bpm": 96,
+      "notes": [
+        {
+          "midi": 30,
+          "onset": 0,
+          "length": 2,
+          "velocity": 85
+        }
+      ],
+      "rubric": [
+        "Only the intended low oscillator contributes to the baseline.",
+        "Explain which section of the sound changes when adjusting sustain versus release.",
+        "A/B the harmonic layer at comparable output level and check summed mono."
+      ]
+    },
+    "sourceLinks": [
+      {
+        "title": "Image-Line 3x Osc manual",
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/3x%20Osc.htm"
+      },
+      {
+        "title": "Image-Line volume envelope manual",
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/chansettings_ins.htm"
+      },
+      {
+        "title": "Official envelope settings screenshot",
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/chansettings_envinst.png"
+      }
+    ],
+    "questions": [
+      {
+        "id": "SYNTH-01",
+        "version": 1,
+        "objective": "SYNTH-SOURCE",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "The note stays audible after release but grows quiet 200 ms into a 1.25-second held note. With a steady oscillator, which edit most directly repairs the middle?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Raise the volume envelope sustain level",
+            "rationale": "The held level remains active before note-off and is the parameter implicated by this comparison."
+          },
+          {
+            "id": "b",
+            "text": "Increase release",
+            "rationale": "Release controls the tail after the key is lifted and does not repair low sustain."
+          },
+          {
+            "id": "c",
+            "text": "Detune the low oscillator",
+            "rationale": "Detuning changes pitch or beating, not the held envelope level."
+          },
+          {
+            "id": "d",
+            "text": "Make Piano roll notes even longer",
+            "rationale": "Lengthening an already long note does not raise its low sustain level."
+          }
+        ],
+        "answer": [
+          "a"
+        ],
+        "pool": "exam",
+        "provenance": {
+          "author": "Work",
+          "status": "draft"
+        }
+      },
+      {
+        "id": "SYNTH-02",
+        "version": 1,
+        "objective": "SYNTH-CONTEXT",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "Two equally loud sine oscillators at 46 and 47 Hz produce slow swells. What is the likely cause and first isolating test?",
+        "options": [
+          {
+            "id": "a",
+            "text": "One-second release; raise sustain",
+            "rationale": "A static envelope does not explain repeated swells during a held note."
+          },
+          {
+            "id": "b",
+            "text": "An octave mismatch; lower both oscillators 12 semitones",
+            "rationale": "The oscillators are one hertz apart, not an octave apart."
+          },
+          {
+            "id": "c",
+            "text": "Beating at about 1 Hz; mute the second oscillator",
+            "rationale": "The difference frequency explains the swell; removing one oscillator isolates the interaction."
+          },
+          {
+            "id": "d",
+            "text": "A mixer clipping ceiling; lower master gain",
+            "rationale": "Clipping may affect tone, but a 1 Hz swell matches the two oscillator frequencies."
+          }
+        ],
+        "answer": [
+          "c"
+        ],
+        "pool": "exam",
+        "provenance": {
+          "author": "Work",
+          "status": "draft"
+        }
+      },
+      {
+        "id": "SYNTH-03",
+        "version": 1,
+        "objective": "SYNTH-CONTEXT",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "The sub clicks at note starts with random phase enabled but has the desired held level. Which experiment is most diagnostic?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Add a long release and shorten note length",
+            "rationale": "This confounds note timing and tail length without isolating note starts."
+          },
+          {
+            "id": "b",
+            "text": "Compare a zero attack with a brief attack at fixed pitch and gain",
+            "rationale": "A short ramp reduces the abrupt amplitude change and isolates the suspected cause."
+          },
+          {
+            "id": "c",
+            "text": "Raise oscillator 2 until both are equal",
+            "rationale": "The extra oscillator changes timbre and phase relationships rather than testing the onset."
+          },
+          {
+            "id": "d",
+            "text": "Add a shelf to the master",
+            "rationale": "Master processing affects other sounds and can hide the click without identifying its cause."
+          }
+        ],
+        "answer": [
+          "b"
+        ],
+        "pool": "exam",
+        "provenance": {
+          "author": "Work",
+          "status": "draft"
+        }
+      }
+    ]
+  }
+]

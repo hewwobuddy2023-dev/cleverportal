@@ -1,0 +1,533 @@
+{
+ "contractVersion": 1,
+ "items": [
+  {
+   "id": "LAT-001",
+   "version": 1,
+   "objective": "LAT-CALC",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "At 48 kHz, the buffer rises from 128 to 384 samples. What happens to the time represented by one buffer?",
+   "options": [
+    {
+     "id": "a",
+     "text": "It rises by 8 ms",
+     "rationale": "Eight milliseconds is the new total, before subtracting the old duration."
+    },
+    {
+     "id": "b",
+     "text": "It rises by 5.33 ms",
+     "rationale": "256 additional samples divided by 48 samples per millisecond gives 5.33 ms."
+    },
+    {
+     "id": "c",
+     "text": "It rises by 2.67 ms",
+     "rationale": "2.67 ms is the original buffer duration."
+    },
+    {
+     "id": "d",
+     "text": "It stays the same",
+     "rationale": "The sample rate is fixed, but the number of samples per buffer changes."
+    }
+   ],
+   "answer": [
+    "b"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "LAT",
+   "pool": "practice",
+   "remediation": "LAT-CALC",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "LAT-002",
+   "version": 1,
+   "objective": "LAT-DIAG",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "Clicks occur at different moments each pass and the underrun count rises. The offline export is clean. What should you test next?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Lower the rendered WAV bitrate",
+     "rationale": "A clean export gives no evidence that delivery format causes the live clicks."
+    },
+    {
+     "id": "b",
+     "text": "Quantize the entire Playlist",
+     "rationale": "Moving events will change the arrangement without addressing missed processing deadlines."
+    },
+    {
+     "id": "c",
+     "text": "Raise the buffer one step and repeat the hardest passage",
+     "rationale": "A controlled buffer test targets the real-time failure while holding the project constant."
+    },
+    {
+     "id": "d",
+     "text": "Shift the recorded audio by its estimated delay",
+     "rationale": "Shifting changes alignment but cannot fill a buffer that ran out of samples."
+    }
+   ],
+   "answer": [
+    "c"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "LAT",
+   "pool": "practice",
+   "remediation": "LAT-DIAG",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "LAT-003",
+   "version": 1,
+   "objective": "LAT-PATH",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "A vocalist hears a doubled voice only when both direct monitoring and the DAW input monitor are enabled. They want minimal delay and need no software effects in headphones. What should you change?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Keep direct monitoring and mute the DAW input-monitor path",
+     "rationale": "The direct path supplies the cue, while removing the second monitored copy. Confirm recording still receives input."
+    },
+    {
+     "id": "b",
+     "text": "Disable direct monitoring and double the buffer",
+     "rationale": "A larger software buffer usually increases the delay of the remaining path."
+    },
+    {
+     "id": "c",
+     "text": "Keep both and move the recorded clip earlier",
+     "rationale": "An edit after recording cannot remove the second live cue path."
+    },
+    {
+     "id": "d",
+     "text": "Raise sample rate without changing routing",
+     "rationale": "This leaves both copies present and may increase processing demand."
+    }
+   ],
+   "answer": [
+    "a"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "LAT",
+   "pool": "practice",
+   "remediation": "LAT-PATH",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "LAT-004",
+   "version": 2,
+   "objective": "LAT-CALC",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "Two setups use 256 samples at 48 kHz and 512 at 96 kHz, and their measured round-trip delays differ. Which statement is still true?",
+   "options": [
+    {
+     "id": "a",
+     "text": "The second has twice the nominal buffer duration",
+     "rationale": "Twice the sample rate offsets twice the sample count."
+    },
+    {
+     "id": "b",
+     "text": "Their actual round-trip latency must match",
+     "rationale": "Driver queues, converters and processing can differ even when nominal buffer durations match."
+    },
+    {
+     "id": "c",
+     "text": "The first buffer represents 48 ms",
+     "rationale": "48 kHz is a rate, and 256 divided by 48 yields milliseconds."
+    },
+    {
+     "id": "d",
+     "text": "Both nominal buffer durations are about 5.33 ms",
+     "rationale": "The two sample counts divided by their respective rates give equal durations."
+    }
+   ],
+   "answer": [
+    "d"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "LAT",
+   "pool": "exam",
+   "remediation": "LAT-CALC",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "LAT-005",
+   "version": 1,
+   "objective": "LAT-DIAG",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "A click repeats at the exact clip boundary in live playback and offline export. The played-back export also clicks in a separate player. Which test best isolates the source?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Increase the audio buffer before replaying the exported file",
+     "rationale": "A larger session buffer cannot alter samples already present in an export."
+    },
+    {
+     "id": "b",
+     "text": "Inspect the edit boundary and test a short fade on a copy",
+     "rationale": "A boundary discontinuity is compatible with the fixed timing and exported result. A short fade directly tests that hypothesis."
+    },
+    {
+     "id": "c",
+     "text": "Switch to a lower buffer and test MIDI response",
+     "rationale": "MIDI response is separate from a click at a deterministic clip boundary."
+    },
+    {
+     "id": "d",
+     "text": "Raise monitor volume and compare metering",
+     "rationale": "Louder monitoring does not identify what generated the discontinuity."
+    }
+   ],
+   "answer": [
+    "b"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "LAT",
+   "pool": "exam",
+   "remediation": "LAT-DIAG",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "LAT-006",
+   "version": 2,
+   "objective": "LAT-PATH",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "An interface supports direct monitoring. The artist wants to hear live Auto-Tune through a software plug-in. On the lowest stable buffer the cue is late. Which is the best next controlled test?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Use direct monitoring and remove all software monitoring",
+     "rationale": "The requested tuned cue requires the processing path in this scenario."
+    },
+    {
+     "id": "b",
+     "text": "Enable both monitors equally",
+     "rationale": "The unprocessed and processed cues may be heard as two signals."
+    },
+    {
+     "id": "c",
+     "text": "Bypass all other latency-heavy effects on the live monitored route, keep the tuner, and compare the cue",
+     "rationale": "This isolates plug-in processing delay while retaining the tuning path under test."
+    },
+    {
+     "id": "d",
+     "text": "Move the take earlier before the performance begins",
+     "rationale": "Clip placement cannot affect delay while monitoring a new input."
+    }
+   ],
+   "answer": [
+    "c"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "LAT",
+   "pool": "exam",
+   "remediation": "LAT-PATH",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "MOT-001",
+   "version": 1,
+   "objective": "MOT-ID",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "A motif at beats 0, 1.5, 2.5 uses MIDI 64, 67, 69. Which candidate preserves both the relative onset pattern and the exact directed intervals?",
+   "options": [
+    {
+     "id": "a",
+     "text": "0, 1, 2.5 with 57, 60, 62",
+     "rationale": "The intervals match, but the onset spacings change."
+    },
+    {
+     "id": "b",
+     "text": "1, 2.5, 3.5 with 57, 62, 64",
+     "rationale": "Onset spacings match, but the first leap changes from three to five semitones."
+    },
+    {
+     "id": "c",
+     "text": "1, 2.5, 3.5 with 57, 60, 62",
+     "rationale": "The whole motif shifts one beat and down seven semitones, preserving relative onsets and intervals."
+    },
+    {
+     "id": "d",
+     "text": "0, 1.5, 2.5 with 69, 67, 64",
+     "rationale": "The original rises twice. This version falls twice."
+    }
+   ],
+   "answer": [
+    "c"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "MOT",
+   "pool": "practice",
+   "remediation": "MOT-ID",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "MOT-002",
+   "version": 1,
+   "objective": "MOT-ADAPT",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "Your anchor is a half-beat landing on E over C major. The chord changes to G major. You want the same rhythm and a chord tone at the landing, with the smallest pitch move. Which landing is best?",
+   "options": [
+    {
+     "id": "a",
+     "text": "E",
+     "rationale": "It preserves the original pitch but E is not a member of the G major triad."
+    },
+    {
+     "id": "b",
+     "text": "B",
+     "rationale": "B is a chord member but it is farther from E than D."
+    },
+    {
+     "id": "c",
+     "text": "F sharp",
+     "rationale": "F sharp is two semitones away but does not belong to the G major triad."
+    },
+    {
+     "id": "d",
+     "text": "D",
+     "rationale": "D is a G major chord member and only two semitones below E."
+    }
+   ],
+   "answer": [
+    "d"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "MOT",
+   "pool": "practice",
+   "remediation": "MOT-ADAPT",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "MOT-003",
+   "version": 1,
+   "objective": "MOT-TEST",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "Two dates of feedback disagree about whether the hook needs more notes. Which experiment tests the effect of added notes most directly?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Change the patch and double the note count together",
+     "rationale": "Two changes make it difficult to identify what caused any preference."
+    },
+    {
+     "id": "b",
+     "text": "Keep patch, backing, level and original notes fixed, then add only the proposed events",
+     "rationale": "The intended change is the only planned difference. Compare both in the same section."
+    },
+    {
+     "id": "c",
+     "text": "Compare a loud full-mix version to a quiet solo version",
+     "rationale": "Level and context differ independently of the proposed notes."
+    },
+    {
+     "id": "d",
+     "text": "Ask if the original has enough notes, without playing a revision",
+     "rationale": "A verbal impression cannot compare the actual results."
+    }
+   ],
+   "answer": [
+    "b"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "MOT",
+   "pool": "practice",
+   "remediation": "MOT-TEST",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "MOT-004",
+   "version": 1,
+   "objective": "MOT-ID",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "A cell uses beats 0.5, 1.5, 3 and pitches 63, 67, 65. Its variant uses beats 0.5, 1.5, 3 and pitches 65, 70, 67. What is preserved?",
+   "options": [
+    {
+     "id": "a",
+     "text": "The onset pattern and contour, but not exact intervals",
+     "rationale": "Both rise then fall. The directed intervals change from +4, −2 to +5, −3."
+    },
+    {
+     "id": "b",
+     "text": "An exact chromatic transposition",
+     "rationale": "The per-note shifts are +2, +3 and +2 semitones, so the shift is unequal."
+    },
+    {
+     "id": "c",
+     "text": "Exact pitches at every onset",
+     "rationale": "All three MIDI pitches change."
+    },
+    {
+     "id": "d",
+     "text": "Only the note count",
+     "rationale": "The starts and up/down directions are also invariant."
+    }
+   ],
+   "answer": [
+    "a"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "MOT",
+   "pool": "exam",
+   "remediation": "MOT-ID",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "MOT-005",
+   "version": 1,
+   "objective": "MOT-ADAPT",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "Your sung phrase has consonants and a pickup from beat 3.5 through the next downbeat. A pluck answer begins on beat 3.5. You must preserve the answer’s internal rhythm. Which revision meets both aims?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Turn up the pluck during the pickup",
+     "rationale": "Higher level increases the chance of masking without addressing overlap."
+    },
+    {
+     "id": "b",
+     "text": "Delete its central note",
+     "rationale": "Deleting a note changes the internal onset pattern."
+    },
+    {
+     "id": "c",
+     "text": "Shift the whole answer to the first available gap, preserving its relative onset spacings",
+     "rationale": "This protects the pickup and preserves the answer’s internal rhythm. Check remaining room before the next entry."
+    },
+    {
+     "id": "d",
+     "text": "Stretch every gap inside the answer to one beat",
+     "rationale": "Regularizing the gaps changes the very feature you aim to preserve."
+    }
+   ],
+   "answer": [
+    "c"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "MOT",
+   "pool": "exam",
+   "remediation": "MOT-ADAPT",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  },
+  {
+   "id": "MOT-006",
+   "version": 1,
+   "objective": "MOT-TEST",
+   "difficulty": 3,
+   "cognitive": "analyze",
+   "type": "single",
+   "stem": "Listeners recognize A and A′ from rhythm alone, but their endings feel identical. How would you test whether a new ending is clearer?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Change the opening rhythm of A′ and move it to another section",
+     "rationale": "This removes a known identity feature and changes context."
+    },
+    {
+     "id": "b",
+     "text": "Raise the entire pluck bus by 5 dB",
+     "rationale": "Overall gain may bias preference without producing a different ending."
+    },
+    {
+     "id": "c",
+     "text": "Replace the whole motif with a longer melody",
+     "rationale": "The test would combine multiple pitch, rhythm and length changes."
+    },
+    {
+     "id": "d",
+     "text": "Keep the shared opening, change one landing attribute, and compare matched excerpts",
+     "rationale": "Isolating final pitch, release or placement lets you judge closure while preserving the recognizable opening."
+    }
+   ],
+   "answer": [
+    "d"
+   ],
+   "accessibilityAlt": "Use the supplied text and labelled choices.",
+   "retryGroup": "MOT",
+   "pool": "exam",
+   "remediation": "MOT-TEST",
+   "provenance": {
+    "author": "Work",
+    "reviewedBy": null,
+    "status": "draft",
+    "kind": "original-scenario"
+   }
+  }
+ ]
+}

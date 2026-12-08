@@ -1,0 +1,425 @@
+[
+  {
+    "id": "36",
+    "body": "An arrangement decides when each musical part plays. A loop gives you a few bars of material; an arrangement gives that material a beginning, development, contrast and return. A listener can feel the return because something important was missing before it.",
+    "detail": "A layer map lets you compare sections by active parts, bass weight, brightness and movement. Treat these as separate observations. Peak level, low-frequency power share and perceived energy can each move differently.",
+    "lecture": "Start with an original four-bar loop and identify the job of each layer: harmony, hook, bass and percussion. Choose one event to make the listener notice, such as the main hook returning after a short break. Keep some feature constant across the transition so the sections feel related. For example, let the chord rhythm continue while the bass and lead drop out. Then restore both on the next downbeat. The return has a clear before and after even if all mixer faders remain fixed. A breakdown can take two beats, four bars or another duration if the phrase supports it.",
+    "worked": "At 96 BPM in 4/4 a beat lasts 0.625 seconds, four bars last 10 seconds and 32 bars last 80 seconds. Build eight four-bar blocks: 1–4 harmony alone; 5–8 harmony plus bass; 9–12 full hook; 13–16 full hook with your own percussion; 17–20 keep chords and remove bass and hook; 21–24 restore the original full hook on bar 21; 25–28 continue the groove with a shorter last hook statement; 29–32 remove the lead, then close with the harmony. Use this as a controlled example and substitute your own parts. At bar 21, elapsed time is 50 seconds, because 20 full bars have elapsed.",
+    "exercise": "In the existing Arrangement lab, establish the hook, plan a quieter contrast block and build a distinct return. Audition the blocks in order. Then clone your FL Playlist arrangement and compare two versions that differ only in bass and hook activity immediately before bar 21.",
+    "assignment": "Submit a layer map for blocks beginning at bars 1, 5, 9, 13, 17, 21, 25 and 29. Export two equal-length versions: one with bass and hook removed in bars 17–20 and one with them retained. Preserve the return region, playback level and master settings. Label which version makes bar 21 feel more distinct and point to one audible cue. If the version with withdrawal feels disconnected, keep one pulse-bearing layer through the break and repeat the comparison.",
+    "misconception": "More audible layers can reduce clarity or obscure the hook. A louder filter sweep does not prove a better structure. Low-frequency power share can rise because the highs fell, even if absolute low-end energy stayed fixed.",
+    "officialFigure": {
+      "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/playlist_main.png",
+      "title": "FL Studio Playlist overview",
+      "publisher": "Image-Line",
+      "prompt": "Locate the bar ruler, clip tracks and transport playhead. Identify one arrangement change visible in the clips and one thing the view cannot establish by itself, such as absolute bass level or the signal route to a Mixer insert."
+    },
+    "deep": {
+      "title": "Control the transition before you change the mix",
+      "paragraphs": [
+        "Read your layer map in both directions. Read across the bass row to find its earliest and latest entries; read down the bar 21 column to see what enters simultaneously. If every layer enters together on every repeated hook, the entries stop telling the listener much. Reserve one entry for the return and keep one anchor audible throughout.",
+        "In FL Studio the Playlist arranges clips in time. A Pattern Clip can trigger instruments already routed to Mixer inserts; moving a clip between ordinary Playlist tracks does not automatically change those routes. Clone the arrangement for a placement comparison. Clones share Mixer and Channel Rack settings, so use a separate project copy before changing shared effects, sound design or faders.",
+        "A meter can provide supporting evidence after listening. Compare equivalent 4-bar windows. If the measured 25–120 Hz share changes from 40% to 70%, you know the band represents more of the measured total. You still need a consistent absolute band measurement to say it rose in level. Write both the measurement and what it can establish."
+      ]
+    },
+    "resources": [
+      [
+        "Ableton Learning Music — Play with song structures",
+        "https://learningmusic.ableton.com/song-structure/song-structure.html",
+        ""
+      ],
+      [
+        "Image-Line manual — Playlist, clips and cloned arrangements",
+        "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist.htm",
+        ""
+      ],
+      [
+        "Image-Line — Original labelled Playlist screenshot",
+        "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/playlist_main.png",
+        ""
+      ]
+    ],
+    "examQuestions": [
+      {
+        "q": "Your hook comes back in bars 21–24. In a blind comparison it feels weaker than expected. Which edit isolates whether the preceding four bars left too little contrast?",
+        "correct": "Remove bass and lead in bars 17–20 while leaving bars 21–24 and playback level identical",
+        "options": [
+          "Remove bass and lead in bars 17–20 while leaving bars 21–24 and playback level identical",
+          "Add another lead only in bars 21–24 while reducing the master level",
+          "Change the return key and automate low-pass cutoff throughout the breakdown",
+          "Render the whole second version with different limiter and output settings"
+        ],
+        "explanation": "Changing only the lead-in holds the actual return and playback level constant. An extra return lead changes the material being judged. A key change plus filter move changes two variables. New mastering settings can affect level and transient shape across the whole track."
+      },
+      {
+        "q": "At 88 BPM in 4/4, how far into the project does bar 13 begin, assuming bar 1 starts at 0:00?",
+        "correct": "32.73 seconds",
+        "options": [
+          "32.73 seconds",
+          "35.45 seconds",
+          "8.18 seconds",
+          "65.45 seconds"
+        ],
+        "explanation": "Twelve complete bars times four beats times 60/88 equals 32.73 seconds. 35.45 counts the whole thirteenth bar. 8.18 treats each bar as one beat. 65.45 doubles the beat count."
+      },
+      {
+        "q": "A breakdown has constant absolute low-band power. Its low-band share rises from 33% to 66%. What is consistent with both measurements?",
+        "correct": "Higher-frequency bands lost power while the low-band power stayed constant",
+        "options": [
+          "Higher-frequency bands lost power while the low-band power stayed constant",
+          "The bass amplitude necessarily doubled",
+          "All bands changed by the same gain amount",
+          "The master peak necessarily increased"
+        ],
+        "explanation": "A fraction rises at fixed numerator when its denominator falls. Bass amplitude need not change. Equal gain across bands leaves the share unchanged. Band-average power share cannot determine the peak."
+      }
+    ],
+    "title": "Form and energy mapping",
+    "objectives": [
+      "Identify what each layer contributes to a song section.",
+      "Calculate a section entrance from tempo and meter.",
+      "Design a controlled comparison that separates arrangement contrast from playback level."
+    ],
+    "sections": [
+      {
+        "title": "Start here",
+        "paragraphs": [
+          "An arrangement decides when each musical part plays. A loop gives you a few bars of material; an arrangement gives that material a beginning, development, contrast and return. A listener can feel the return because something important was missing before it.",
+          "A layer map lets you compare sections by active parts, bass weight, brightness and movement. Treat these as separate observations. Peak level, low-frequency power share and perceived energy can each move differently."
+        ]
+      },
+      {
+        "title": "Build the comparison",
+        "paragraphs": [
+          "Start with an original four-bar loop and identify the job of each layer: harmony, hook, bass and percussion. Choose one event to make the listener notice, such as the main hook returning after a short break. Keep some feature constant across the transition so the sections feel related. For example, let the chord rhythm continue while the bass and lead drop out. Then restore both on the next downbeat. The return has a clear before and after even if all mixer faders remain fixed. A breakdown can take two beats, four bars or another duration if the phrase supports it.",
+          "At 96 BPM in 4/4 a beat lasts 0.625 seconds, four bars last 10 seconds and 32 bars last 80 seconds. Build eight four-bar blocks: 1–4 harmony alone; 5–8 harmony plus bass; 9–12 full hook; 13–16 full hook with your own percussion; 17–20 keep chords and remove bass and hook; 21–24 restore the original full hook on bar 21; 25–28 continue the groove with a shorter last hook statement; 29–32 remove the lead, then close with the harmony. Use this as a controlled example and substitute your own parts. At bar 21, elapsed time is 50 seconds, because 20 full bars have elapsed."
+        ]
+      },
+      {
+        "title": "Control the transition before you change the mix",
+        "paragraphs": [
+          "Read your layer map in both directions. Read across the bass row to find its earliest and latest entries; read down the bar 21 column to see what enters simultaneously. If every layer enters together on every repeated hook, the entries stop telling the listener much. Reserve one entry for the return and keep one anchor audible throughout.",
+          "In FL Studio the Playlist arranges clips in time. A Pattern Clip can trigger instruments already routed to Mixer inserts; moving a clip between ordinary Playlist tracks does not automatically change those routes. Clone the arrangement for a placement comparison. Clones share Mixer and Channel Rack settings, so use a separate project copy before changing shared effects, sound design or faders.",
+          "A meter can provide supporting evidence after listening. Compare equivalent 4-bar windows. If the measured 25–120 Hz share changes from 40% to 70%, you know the band represents more of the measured total. You still need a consistent absolute band measurement to say it rose in level. Write both the measurement and what it can establish."
+        ]
+      },
+      {
+        "title": "Check your result",
+        "paragraphs": [
+          "Submit a layer map for blocks beginning at bars 1, 5, 9, 13, 17, 21, 25 and 29. Export two equal-length versions: one with bass and hook removed in bars 17–20 and one with them retained. Preserve the return region, playback level and master settings. Label which version makes bar 21 feel more distinct and point to one audible cue. If the version with withdrawal feels disconnected, keep one pulse-bearing layer through the break and repeat the comparison.",
+          "More audible layers can reduce clarity or obscure the hook. A louder filter sweep does not prove a better structure. Low-frequency power share can rise because the highs fell, even if absolute low-end energy stayed fixed."
+        ]
+      }
+    ],
+    "sourceLinks": [
+      {
+        "title": "Ableton Learning Music — Play with song structures",
+        "url": "https://learningmusic.ableton.com/song-structure/song-structure.html"
+      },
+      {
+        "title": "Image-Line manual — Playlist, clips and cloned arrangements",
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist.htm"
+      },
+      {
+        "title": "Image-Line — Original labelled Playlist screenshot",
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/playlist_main.png"
+      }
+    ],
+    "questions": [
+      {
+        "id": "ARR-36-1",
+        "stem": "Your hook comes back in bars 21–24. In a blind comparison it feels weaker than expected. Which edit isolates whether the preceding four bars left too little contrast?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Remove bass and lead in bars 17–20 while leaving bars 21–24 and playback level identical",
+            "rationale": "Changing only the lead-in holds the actual return and playback level constant."
+          },
+          {
+            "id": "b",
+            "text": "Add another lead only in bars 21–24 while reducing the master level",
+            "rationale": "An extra return lead changes the material being judged."
+          },
+          {
+            "id": "c",
+            "text": "Change the return key and automate low-pass cutoff throughout the breakdown",
+            "rationale": "A key change plus filter move changes two variables."
+          },
+          {
+            "id": "d",
+            "text": "Render the whole second version with different limiter and output settings",
+            "rationale": "New mastering settings can affect level and transient shape across the whole track."
+          }
+        ],
+        "answer": [
+          "a"
+        ]
+      },
+      {
+        "id": "ARR-36-2",
+        "stem": "At 88 BPM in 4/4, how far into the project does bar 13 begin, assuming bar 1 starts at 0:00?",
+        "options": [
+          {
+            "id": "a",
+            "text": "32.73 seconds",
+            "rationale": "Twelve complete bars times four beats times 60/88 equals 32.73 seconds."
+          },
+          {
+            "id": "b",
+            "text": "35.45 seconds",
+            "rationale": "35.45 counts the whole thirteenth bar."
+          },
+          {
+            "id": "c",
+            "text": "8.18 seconds",
+            "rationale": "8.18 treats each bar as one beat."
+          },
+          {
+            "id": "d",
+            "text": "65.45 seconds",
+            "rationale": "65.45 doubles the beat count."
+          }
+        ],
+        "answer": [
+          "a"
+        ]
+      },
+      {
+        "id": "ARR-36-3",
+        "stem": "A breakdown has constant absolute low-band power. Its low-band share rises from 33% to 66%. What is consistent with both measurements?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Higher-frequency bands lost power while the low-band power stayed constant",
+            "rationale": "A fraction rises at fixed numerator when its denominator falls."
+          },
+          {
+            "id": "b",
+            "text": "The bass amplitude necessarily doubled",
+            "rationale": "Bass amplitude need not change."
+          },
+          {
+            "id": "c",
+            "text": "All bands changed by the same gain amount",
+            "rationale": "Equal gain across bands leaves the share unchanged."
+          },
+          {
+            "id": "d",
+            "text": "The master peak necessarily increased",
+            "rationale": "Band-average power share cannot determine the peak."
+          }
+        ],
+        "answer": [
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "38",
+    "body": "A vocal-ready beat gives a voice time to finish its words and a distinct place in the mix. Choose moments for the lead to answer the voice. A memorable lead can play less often and still identify the track.",
+    "detail": "Masking means one sound makes another harder to hear. If a competing synth starts during a syllable or fills the same register, try changing its timing, level or octave first. Check sustain and effect tails before deciding a window is open.",
+    "lecture": "Use a temporary spoken or sung line as a test signal. Map its phrases on the Playlist and mark where the words arrive, where they end and where the next phrase begins. Put melodic answers in deliberate gaps. Keep the chord progression and rhythm bed so the arrangement still supports the singer. Shorten or move a lead response if it reaches into the next phrase. A note that ends before the voice enters can still interfere if an envelope, delay or reverb carries the sound across that boundary.",
+    "worked": "At 96 BPM, loop four bars in 4/4. Record a simple original spoken line active from bar 1 beat 1 through bar 2 beat 2 and again from bar 3 beat 1 through bar 4 beat 2. In version A let a response motif play every bar. In version B keep the same motif timbre and set two answering notes in each open window: E5 at bar 2 beat 3 and G5 at beat 4, then E5 at bar 4 beat 3 and C5 at beat 4. Give each note half a beat. With a 0.625-second beat, a final 0.3125-second note leaves about 0.3125 seconds before the next downbeat. Listen for delay or sustain running past that margin.",
+    "exercise": "Clone your Playlist arrangement or save a separate project. Keep voice, harmony, bass, drums and mixer settings fixed. In the second version, move or mute foreground lead clips that overlap words, then place short answers in the gaps. In the existing Arrangement lab, first audition the hook while it is present across adjacent blocks, then remove it from one early block and restore it in the next. That demonstrates foreground scheduling at block scale before the beat-level FL practice.",
+    "assignment": "Export equal-length dense and vocal-ready versions containing the same scratch vocal. Find two phrase boundaries where the second version is clearer. For each, write the bar and beat, competing source and smallest successful change. If a line still feels covered, audition the lead dry. If it clears up, adjust the return or tail and bring it back at a lower level. If it does not, change the lead register or level and compare again.",
+    "misconception": "A fixed EQ cut will not fix every vocal collision. The overlap may happen only at the end of each phrase. A vocal-ready version can retain a distinctive lead while giving the vocal first claim on those moments.",
+    "officialFigure": {
+      "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/playlist_main.png",
+      "title": "FL Studio Playlist overview",
+      "publisher": "Image-Line",
+      "prompt": "Locate the timeline and mute tool. Find where you could mute one response clip while keeping all other occurrences of its pattern available."
+    },
+    "deep": {
+      "title": "Distinguish overlap from residual masking",
+      "paragraphs": [
+        "Start with the vocal and chord bed. Bring bass and percussion back, then add the lead. Mark the first layer that obscures the voice. If the overlap only happens on a few words, try moving a response later or changing a clip boundary. If it persists without the lead, compare the chord register, the voice level and the relative brightness of the other sources.",
+        "Listen once at a comfortable quiet level. Compare matching sections with the same monitor volume. Ask whether you can understand the phrase without straining, whether the beat still has an identity after the change and whether the lead reply fits before the next lyric. A companion waveform can reveal when recorded phrases end, but it cannot decide whether the words remain intelligible.",
+        "FL Playlist clips can be muted individually. Editing the underlying source pattern can alter all its occurrences. Prefer clip-level changes when comparing local presence. Save a separate project copy before edits that must be independent across versions, such as changes to shared Piano roll notes or synth envelopes."
+      ]
+    },
+    "resources": [
+      [
+        "Image-Line manual — Playlist tools, clip mute and arrangement cloning",
+        "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist.htm",
+        ""
+      ],
+      [
+        "Image-Line — Original labelled Playlist screenshot",
+        "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/playlist_main.png",
+        ""
+      ]
+    ],
+    "examQuestions": [
+      {
+        "q": "The second vocal phrase starts at bar 3 beat 1. Your lead's last note starts at bar 2 beat 4, lasts half a beat and has a clearly audible one-beat tail after note-off. What is the most precise diagnosis at 96 BPM?",
+        "correct": "The tail extends half a beat past the next vocal entrance",
+        "options": [
+          "The tail extends half a beat past the next vocal entrance",
+          "The lead ends half a beat before the next entrance, so no overlap is possible",
+          "The dry note overlaps the next vocal by a whole beat",
+          "The answer depends on the master peak, not the clip timing"
+        ],
+        "explanation": "One beat separates the lead onset and entrance. Note plus tail runs 1.5 beats, so the last half-beat spills over. The dry note ends early but its tail continues. The master peak does not change the scheduled overlap."
+      },
+      {
+        "q": "In the crowded version, the spoken line clears when the lead is dry but becomes obscured again when its quarter-note delay returns. Which next comparison best tests the identified cause?",
+        "correct": "Keep the lead and voice settings and compare shorter or quieter delay returns",
+        "options": [
+          "Keep the lead and voice settings and compare shorter or quieter delay returns",
+          "Cut treble on the master and increase the vocal gain",
+          "Transpose the bass down an octave and bypass the master limiter",
+          "Change the verse chords and cut the lead's fundamental"
+        ],
+        "explanation": "The dry/wet comparison localized the issue to delay. A return change tests it while the core parts stay fixed. The other choices alter unrelated sources or several variables."
+      },
+      {
+        "q": "The same Pattern Clip occurs in the vocal section and instrumental hook. You want the vocal section copy silent while retaining the hook copy. Which is the most direct reversible change?",
+        "correct": "Mute only the Playlist clip instance under the vocal",
+        "options": [
+          "Mute only the Playlist clip instance under the vocal",
+          "Delete the notes from the shared underlying pattern",
+          "Mute the instrument channel across the song",
+          "Lower the master during both sections"
+        ],
+        "explanation": "Clip mute acts at the intended occurrence. Deleting notes from the shared pattern affects every instance. Channel mute removes that instrument globally. A master move also changes the vocal and backing tracks."
+      }
+    ],
+    "title": "Vocal-ready instrumental arrangement",
+    "objectives": [
+      "Find where lead notes and effect tails overlap lyric phrases.",
+      "Test whether timing, register or a delay return causes masking.",
+      "Use clip-level edits to create a vocal-ready variation without rewriting the shared pattern."
+    ],
+    "sections": [
+      {
+        "title": "Start here",
+        "paragraphs": [
+          "A vocal-ready beat gives a voice time to finish its words and a distinct place in the mix. Choose moments for the lead to answer the voice. A memorable lead can play less often and still identify the track.",
+          "Masking means one sound makes another harder to hear. If a competing synth starts during a syllable or fills the same register, try changing its timing, level or octave first. Check sustain and effect tails before deciding a window is open."
+        ]
+      },
+      {
+        "title": "Build the comparison",
+        "paragraphs": [
+          "Use a temporary spoken or sung line as a test signal. Map its phrases on the Playlist and mark where the words arrive, where they end and where the next phrase begins. Put melodic answers in deliberate gaps. Keep the chord progression and rhythm bed so the arrangement still supports the singer. Shorten or move a lead response if it reaches into the next phrase. A note that ends before the voice enters can still interfere if an envelope, delay or reverb carries the sound across that boundary.",
+          "At 96 BPM, loop four bars in 4/4. Record a simple original spoken line active from bar 1 beat 1 through bar 2 beat 2 and again from bar 3 beat 1 through bar 4 beat 2. In version A let a response motif play every bar. In version B keep the same motif timbre and set two answering notes in each open window: E5 at bar 2 beat 3 and G5 at beat 4, then E5 at bar 4 beat 3 and C5 at beat 4. Give each note half a beat. With a 0.625-second beat, a final 0.3125-second note leaves about 0.3125 seconds before the next downbeat. Listen for delay or sustain running past that margin."
+        ]
+      },
+      {
+        "title": "Distinguish overlap from residual masking",
+        "paragraphs": [
+          "Start with the vocal and chord bed. Bring bass and percussion back, then add the lead. Mark the first layer that obscures the voice. If the overlap only happens on a few words, try moving a response later or changing a clip boundary. If it persists without the lead, compare the chord register, the voice level and the relative brightness of the other sources.",
+          "Listen once at a comfortable quiet level. Compare matching sections with the same monitor volume. Ask whether you can understand the phrase without straining, whether the beat still has an identity after the change and whether the lead reply fits before the next lyric. A companion waveform can reveal when recorded phrases end, but it cannot decide whether the words remain intelligible.",
+          "FL Playlist clips can be muted individually. Editing the underlying source pattern can alter all its occurrences. Prefer clip-level changes when comparing local presence. Save a separate project copy before edits that must be independent across versions, such as changes to shared Piano roll notes or synth envelopes."
+        ]
+      },
+      {
+        "title": "Check your result",
+        "paragraphs": [
+          "Export equal-length dense and vocal-ready versions containing the same scratch vocal. Find two phrase boundaries where the second version is clearer. For each, write the bar and beat, competing source and smallest successful change. If a line still feels covered, audition the lead dry. If it clears up, adjust the return or tail and bring it back at a lower level. If it does not, change the lead register or level and compare again.",
+          "A fixed EQ cut will not fix every vocal collision. The overlap may happen only at the end of each phrase. A vocal-ready version can retain a distinctive lead while giving the vocal first claim on those moments."
+        ]
+      }
+    ],
+    "sourceLinks": [
+      {
+        "title": "Image-Line manual — Playlist tools, clip mute and arrangement cloning",
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist.htm"
+      },
+      {
+        "title": "Image-Line — Original labelled Playlist screenshot",
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/playlist_main.png"
+      }
+    ],
+    "questions": [
+      {
+        "id": "ARR-38-1",
+        "stem": "The second vocal phrase starts at bar 3 beat 1. Your lead's last note starts at bar 2 beat 4, lasts half a beat and has a clearly audible one-beat tail after note-off. What is the most precise diagnosis at 96 BPM?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The tail extends half a beat past the next vocal entrance",
+            "rationale": "One beat separates the lead onset and entrance."
+          },
+          {
+            "id": "b",
+            "text": "The lead ends half a beat before the next entrance, so no overlap is possible",
+            "rationale": "Note plus tail runs 1.5 beats, so the last half-beat spills over."
+          },
+          {
+            "id": "c",
+            "text": "The dry note overlaps the next vocal by a whole beat",
+            "rationale": "The dry note ends early but its tail continues."
+          },
+          {
+            "id": "d",
+            "text": "The answer depends on the master peak, not the clip timing",
+            "rationale": "The master peak does not change the scheduled overlap."
+          }
+        ],
+        "answer": [
+          "a"
+        ]
+      },
+      {
+        "id": "ARR-38-2",
+        "stem": "In the crowded version, the spoken line clears when the lead is dry but becomes obscured again when its quarter-note delay returns. Which next comparison best tests the identified cause?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Keep the lead and voice settings and compare shorter or quieter delay returns",
+            "rationale": "The dry/wet comparison localized the issue to delay. A return change tests it while the core parts stay fixed."
+          },
+          {
+            "id": "b",
+            "text": "Cut treble on the master and increase the vocal gain",
+            "rationale": "Master EQ and a voice-level change affect more than the identified path."
+          },
+          {
+            "id": "c",
+            "text": "Transpose the bass down an octave and bypass the master limiter",
+            "rationale": "Neither bass transposition nor limiting directly tests the delay."
+          },
+          {
+            "id": "d",
+            "text": "Change the verse chords and cut the lead's fundamental",
+            "rationale": "New chords and a lead EQ edit introduce other variables without isolating the delay return."
+          }
+        ],
+        "answer": [
+          "a"
+        ]
+      },
+      {
+        "id": "ARR-38-3",
+        "stem": "The same Pattern Clip occurs in the vocal section and instrumental hook. You want the vocal section copy silent while retaining the hook copy. Which is the most direct reversible change?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mute only the Playlist clip instance under the vocal",
+            "rationale": "Clip mute acts at the intended occurrence."
+          },
+          {
+            "id": "b",
+            "text": "Delete the notes from the shared underlying pattern",
+            "rationale": "Deleting notes from the shared pattern affects every instance."
+          },
+          {
+            "id": "c",
+            "text": "Mute the instrument channel across the song",
+            "rationale": "Channel mute removes that instrument globally."
+          },
+          {
+            "id": "d",
+            "text": "Lower the master during both sections",
+            "rationale": "A master move also changes the vocal and backing tracks."
+          }
+        ],
+        "answer": [
+          "a"
+        ]
+      }
+    ]
+  }
+]

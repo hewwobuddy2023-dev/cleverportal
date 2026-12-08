@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foundations practice labs</title>
+<style>
+body{font:1rem/1.55 system-ui,sans-serif;color:#142327;background:#f4f5ef;max-width:58rem;margin:auto;padding:1.25rem}
+section{background:#fff;border:1px solid #c9d9cf;border-radius:.6rem;padding:1rem;margin:1rem 0}
+button,input,select{font:inherit;padding:.55rem;min-height:2.75rem}
+label{display:block;margin:.55rem 0}.controls{display:flex;flex-wrap:wrap;gap:.5rem}
+input[type=number]{max-width:7em}button{cursor:pointer} :focus-visible{outline:3px solid #12695a;outline-offset:3px}
+output{display:block;font-weight:600;margin:.55rem 0}
+</style>
+<main>
+<h1>Foundations practice labs</h1>
+<section aria-labelledby="latency-title">
+<h2 id="latency-title">Find a stable tracking buffer</h2>
+<p>This simulation represents a 48 kHz session. The busiest processing pass takes 4.6 ms. Choose the shortest buffer that handles the pass, then explain why this does not determine round-trip delay.</p>
+<label>Buffer size <select id="buffer"><option>64</option><option>128</option><option>256</option><option>512</option></select> samples</label>
+<button type="button" id="simulate">Run processing pass</button>
+<output id="latency-result" aria-live="polite"></output>
+</section>
+<section aria-labelledby="motif-title">
+<h2 id="motif-title">Move a motif without losing it</h2>
+<p>The reference uses MIDI 64, 67 and 69 at beats 0, 1.5 and 2.5. Make a version starting one beat later and seven semitones lower. Choose a low volume before auditioning.</p>
+<form id="motif-form">
+<div class="controls">
+<label>Note 1 pitch <input name="p1" type="number" min="36" max="84" value="64" required></label>
+<label>Note 2 pitch <input name="p2" type="number" min="36" max="84" value="67" required></label>
+<label>Note 3 pitch <input name="p3" type="number" min="36" max="84" value="69" required></label>
+</div><div class="controls">
+<label>Note 1 onset <input name="t1" type="number" min="0" max="7" step=".25" value="0" required></label>
+<label>Note 2 onset <input name="t2" type="number" min="0" max="7" step=".25" value="1.5" required></label>
+<label>Note 3 onset <input name="t3" type="number" min="0" max="7" step=".25" value="2.5" required></label>
+</div>
+<div class="controls"><button>Check my motif</button><button type="button" id="reference">Play reference</button><button type="button" id="variant">Play my version</button><button type="button" id="stop">Stop playback</button></div>
+<output id="motif-result" aria-live="polite"></output><output id="audio-result" aria-live="polite"></output>
+</form>
+</section>
+</main>
+<script type="module" src="labs.mjs"></script>
+</html>

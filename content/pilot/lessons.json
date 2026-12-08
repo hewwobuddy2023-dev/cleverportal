@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "release": "w01-pilot-1",
+  "lessons": [
+    {
+      "id": "fl-navigation",
+      "version": "1.0.0",
+      "title": "Find your way around FL Studio",
+      "legacyMappings": [
+        "06",
+        "39"
+      ],
+      "estimatedMinutes": 55,
+      "prerequisites": [],
+      "objectives": [
+        {
+          "id": "FL-NAV-01",
+          "text": "Choose the window that edits the requested musical or audio property."
+        },
+        {
+          "id": "FL-NAV-02",
+          "text": "Distinguish a channel, pattern, Playlist clip and mixer insert in a concrete session."
+        },
+        {
+          "id": "FL-NAV-03",
+          "text": "Diagnose Pattern/Song playback and verify independent routing."
+        },
+        {
+          "id": "FL-NAV-04",
+          "text": "Save an editable project and distinguish it from a rendered audio file."
+        }
+      ],
+      "sections": [
+        {
+          "title": "Begin with one question: what needs to change?",
+          "paragraphs": [
+            "A music project has several kinds of information. A wrong pitch is a note problem. A correct phrase that enters too early is an arrangement problem. A harsh sound is an audio problem. Before opening a window, name the property you want to change. This small habit prevents an hour of moving clips when the actual problem is a synth setting.",
+            "The Piano roll edits a selected instrument\u2019s note instructions: pitch, onset, length and velocity. The Playlist places clips in song time. The Channel Rack contains the instruments and their step or note sequences. The Mixer processes the audio those instruments produce. The Browser helps locate files, instruments and presets. Use the official manual\u2019s labelled interface image to compare these areas with your installed desktop version. Our diagram is an original relationship map, not a screenshot."
+          ],
+          "figure": "../../figures/new/session-map.svg"
+        },
+        {
+          "title": "Four objects with different jobs",
+          "paragraphs": [
+            "Imagine a project called Night Practice. It contains a bass instrument, a four-note phrase and two placements of that phrase. The instrument is a channel. The phrase belongs to a pattern. Each placement is a pattern clip. The bass audio can be sent to a mixer insert. These objects may have similar names, but a name does not establish a connection.",
+            "In the traditional Channel Rack workflow, renaming a Playlist lane Bass does not route the bass to a similarly named mixer insert. Instrument-track workflows can create links automatically. Learn to inspect the actual assignment rather than infer routing from a lane\u2019s position or color. Two instruments may share one insert; an effect there will then affect both. One pattern may contain notes for several instruments.",
+            "This distinction predicts the result of an edit. If two clips reference the same pattern, editing that pattern\u2019s notes changes what both clips play. Moving only the second clip changes when that occurrence starts. To create a different phrase, first create a genuinely separate pattern rather than assume the second placement is independent."
+          ]
+        },
+        {
+          "title": "Open, focus and inspect",
+          "paragraphs": [
+            "On the documented desktop interface, F5 toggles the Playlist, F6 the Channel Rack, F7 the Piano roll and F9 the Mixer. The View menu and labelled toolbar controls provide alternatives. Laptop function keys may require Fn; a phone browser cannot demonstrate a desktop shortcut. In this classroom, use the labelled window buttons. A browser exercise records a simulation result, not evidence that you operated FL Studio.",
+            "A shortcut can depend on which window has focus. For routing, use the Channel Rack mixer-track selector or the target mixer track\u2019s Link selected channels menu. Verify the instrument assignment after the action. Do not memorize a context-free Ctrl+L instruction: the official shortcut table describes different routing behavior in Channel Rack and Mixer contexts."
+          ]
+        },
+        {
+          "title": "Pattern mode and Song mode",
+          "paragraphs": [
+            "Pattern mode auditions the selected pattern. Song mode follows the Playlist arrangement. If a phrase plays alone while the rest of the arrangement is absent, inspect the mode before rebuilding notes or turning up the master. If Song mode is silent, inspect whether the playhead reaches any active clips. A moving playhead proves transport is running; it does not prove audio is being generated.",
+            "Use a sequence of observations: does the channel contain events, does its assigned insert meter move, does the master meter move, and is the intended output audible? A mute or missing route between two moving meters is a different fault from an empty pattern. Make one change, repeat the test and keep the observation. Turning every control at once destroys the evidence needed to locate the fault."
+          ]
+        },
+        {
+          "title": "Keep the edit and the listening copy",
+          "paragraphs": [
+            "A project file preserves editable instructions and settings. A rendered WAV is an audio result that another player can reproduce without your synths. Saving an FLP does not by itself collect every external sample or install a missing plugin. Keep project versions and verify the dependencies needed to reopen them. The purpose of this exercise is recoverability, not simply producing a filename.",
+            "After saving, stop and reopen your practice project. Check the phrase, routing and effects. Export a short audio copy through the File export menu, then audition that file separately. If the audio differs, investigate export range, missing sources, automation and effect tails. Record the exact problem instead of describing the project as broken."
+          ]
+        }
+      ],
+      "workedExample": {
+        "title": "One phrase, two placements, one independent audio path",
+        "steps": [
+          "Start a new practice project with one familiar stock instrument. Name it Glass. Leave your own drum pattern unchanged if reusing a project.",
+          "Create a one-bar pattern at 96 BPM. In Piano roll place C5, E5 and G5 together at bar 1 beat 1, each two beats long. FL C5 is MIDI 60. Use a quiet monitor level.",
+          "Place two references to the pattern in Playlist at bars 1 and 3. Play in Song mode: you should hear two occurrences with a gap between them.",
+          "Assign Glass to an unused mixer insert and name the insert Glass. Open Mixer by menu, toolbar or F9. Confirm its meter responds when Glass plays.",
+          "Lower that insert. Glass becomes quieter; an independently routed drum part should keep its own level. Save the project and export the selected practice range."
+        ],
+        "expected": "Changing the note phrase changes both references. Moving the second clip changes only its placement. The chosen insert affects the routed instrument."
+      },
+      "guidedExercise": {
+        "goal": "Explain each edit before making it.",
+        "steps": [
+          "Open each named window using a labelled control.",
+          "Move the second clip one bar later and describe the timing change.",
+          "Change E5 to D#5 in the shared pattern and listen to both placements.",
+          "Restore the note, verify the insert assignment and document which meter moved."
+        ]
+      },
+      "independentExercise": {
+        "goal": "Repair a different session without following the worked steps.",
+        "scenario": "A pad plays alone when you expect an eight-bar arrangement. Its second clip is also meant to be a different phrase, but both clips change when you edit either one.",
+        "deliverables": [
+          "Identify the transport setting to inspect and justify the prediction.",
+          "Create separate phrase data for the variation and verify the first phrase remains unchanged.",
+          "Show the pad\u2019s assigned insert and explain how you would process only that pad."
+        ],
+        "rubric": [
+          {
+            "criterion": "Correct mode and separate pattern data verified",
+            "points": 4
+          },
+          {
+            "criterion": "Actual route checked rather than inferred from names",
+            "points": 4
+          },
+          {
+            "criterion": "Reopened project and exported listening copy compared",
+            "points": 2
+          }
+        ]
+      },
+      "glossary": {
+        "channel": "An instrument or audio source container.",
+        "pattern": "A collection of note or event data available to project channels.",
+        "clip": "A placed reference or audio/control region in the Playlist.",
+        "insert": "A mixer track receiving and processing routed audio.",
+        "render": "Calculate an audio file from a project."
+      },
+      "sourceIds": [
+        "IL-WORKFLOW",
+        "IL-SHORTCUTS",
+        "IL-MIXER"
+      ],
+      "activity": "navigation",
+      "assessmentIds": [
+        "NAV-001",
+        "NAV-002",
+        "NAV-003",
+        "NAV-004",
+        "NAV-005",
+        "NAV-006",
+        "NAV-007",
+        "NAV-008",
+        "NAV-009",
+        "NAV-010",
+        "NAV-011",
+        "NAV-012"
+      ],
+      "mediaStatus": "text-and-original-diagram-fallback",
+      "reviewStatus": "author-checked-peer-review-pending",
+      "officialFigure": {
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/basics_interface.png",
+        "title": "FL Studio workspace",
+        "prompt": "Find the Playlist timeline, a Channel Rack instrument, and the Mixer. Notice that a timeline lane and an insert are distinct.",
+        "publisher": "Image-Line"
+      }
+    },
+    {
+      "id": "minor-1767",
+      "version": "1.0.0",
+      "title": "Build minor harmony from 1\u20137\u20136\u20137",
+      "legacyMappings": [
+        "07",
+        "08",
+        "09",
+        "10"
+      ],
+      "estimatedMinutes": 55,
+      "prerequisites": [
+        "FL-NAV-01"
+      ],
+      "objectives": [
+        {
+          "id": "HARM-01",
+          "text": "Map scale degrees to pitches in any natural-minor key."
+        },
+        {
+          "id": "HARM-02",
+          "text": "Build and identify minor and major triads from semitone distances."
+        },
+        {
+          "id": "HARM-03",
+          "text": "Construct i\u2013VII\u2013VI\u2013VII with exact note starts and durations."
+        },
+        {
+          "id": "HARM-04",
+          "text": "Separate chord root, bass and voicing in a harmonic diagnosis."
+        }
+      ],
+      "sections": [
+        {
+          "title": "Numbers are addresses in a scale",
+          "paragraphs": [
+            "A scale degree tells you where a note sits relative to a home note. It is not a MIDI number. In C# natural minor, list the palette C#, D#, E, F#, G#, A, B and number it 1 through 7. Now 1\u20137\u20136\u20137 gives C#\u2013B\u2013A\u2013B. Those four roots can become a bass line or the foundations of four chords. The numbers alone do not choose rhythm, octave, articulation or instrument.",
+            "A semitone is one adjacent piano-key move, including black keys. Natural minor uses successive moves of 2, 1, 2, 2, 1, 2, 2 semitones to reach the next home note. Starting on A gives A, B, C, D, E, F, G, A. Starting on C# gives the palette above. A different starting note changes the pitches while preserving the pattern of distances."
+          ],
+          "figure": "../../figures/new/minor-degrees.svg"
+        },
+        {
+          "title": "Build a chord without a preset",
+          "paragraphs": [
+            "A triad has three pitch classes that can be arranged as a root, third and fifth. To build minor on C#, keep C# and count three semitones to E and seven from C# to G#. The offsets 0, 3, 7 are all measured from the root. They are not instructions to move three keys and then seven more. For major use 0, 4, 7.",
+            "A pitch class ignores octave: C#4 and C#5 belong to the same pitch class. Moving one chord member by an octave changes its register but retains its harmonic identity. Changing E to F changes a pitch class and therefore changes the harmony. FL labels MIDI 60 C5 and MIDI 69 A5. Other applications may call those C4 and A4; use MIDI numbers when exchanging exact examples."
+          ]
+        },
+        {
+          "title": "Turn the roots into diatonic harmony",
+          "paragraphs": [
+            "Diatonic means drawn from the current scale. Build a triad by choosing a scale note, skipping the next scale note, choosing the next, skipping again and choosing the next. Wrap around the palette when necessary. On C# this gives C#\u2013E\u2013G#. On B it gives B\u2013D#\u2013F#. On A it gives A\u2013C#\u2013E. Count the semitones to confirm that the first is minor and the next two are major.",
+            "We write i\u2013VII\u2013VI\u2013VII when numbering against the natural-minor palette. Lowercase i indicates a minor tonic chord; uppercase VII and VI indicate major chords. Some charts number relative to the parallel major scale and write i\u2013bVII\u2013bVI\u2013bVII. These are different notation conventions for the same chord roots here. Always state the reference scale. A bare 7 does not tell you whether the seventh degree has been raised."
+          ]
+        },
+        {
+          "title": "Program four bars deliberately",
+          "paragraphs": [
+            "Use one chord at each bar start, all lasting four beats. At 96 BPM, one beat is 60/96 = 0.625 seconds; a 4/4 bar is 2.5 seconds. Four bars occupy ten seconds before any release tail. This is a controlled study of harmony, not a prescription for your final arrangement. Use your own drum programming when developing it into a record.",
+            "In FL labels, a clear middle-register example is C#5 E5 G#5, then B4 D#5 F#5, then A4 C#5 E5, then B4 D#5 F#5. The MIDI sets are [61,64,68], [59,63,66], [57,61,64], [59,63,66]. Place them at beat offsets 0,4,8,12, each lasting four beats. If the sound ends early despite long notes, inspect the instrument envelope or sample behavior; do not conclude that the piano-roll duration is wrong."
+          ]
+        },
+        {
+          "title": "Root is a role; bass is the lowest sounding note",
+          "paragraphs": [
+            "The chord C#\u2013E\u2013G# keeps C# as its root even when E is the lowest chord member. That arrangement is an inversion. A separate bass can change the combined harmony: A\u2013C#\u2013E above F# forms F#m7 when heard together. Therefore diagnose bass and chord instruments as a combined texture. A shared scale does not guarantee that every simultaneous note combination serves the intended sound.",
+            "Try holding C# beneath all four chords. That is a pedal tone rather than a root-following bass. It can be intentional. For this exercise, use root-following bass first so you can hear the movement clearly, then compare the pedal version as a separate experiment. Explain what changed instead of labelling either version universally wrong.",
+            "For smoother upper parts, retain common tones or move voices a short distance. For example, C#5 E5 G#5 can move to B4 D#5 F#5, then C#5 E5 A5. The third chord still contains A, C# and E although A is now on top. Listen to the whole bass-plus-chord result before naming its inversion."
+          ]
+        }
+      ],
+      "workedExample": {
+        "title": "C# minor, one chord per bar",
+        "steps": [
+          "Write and number the seven-note palette. Derive the four roots before entering any chords.",
+          "Enter the four MIDI sets at offsets 0,4,8,12 beats, duration four beats each, velocity 76 for all notes to isolate harmony.",
+          "Play the chords quietly. Then add separate root notes C#3 B2 A2 B2 (MIDI 37,35,33,35) at the same offsets.",
+          "Mute the bass and compare. Move the A chord\u2019s A4 to A5 while retaining C#5 and E5; verify that its pitch classes stay the same."
+        ],
+        "expected": "You hear a descending root movement followed by a step back up. The octave move changes spacing, not the A-major pitch-class set."
+      },
+      "guidedExercise": {
+        "goal": "Build the progression twice while naming the scale degrees.",
+        "steps": [
+          "Use the original diagram to locate 1,7,6,7 in C# minor.",
+          "Build the triads with 0/3/7 or 0/4/7 and compare to scale-stacking.",
+          "Change one third by a semitone, predict the quality change, listen, then undo."
+        ]
+      },
+      "independentExercise": {
+        "goal": "Transfer the reasoning to a key absent from the worked example.",
+        "scenario": "Create i\u2013VII\u2013VI\u2013VII in D natural minor. Use one chord per bar and a separate root-following bass. A collaborator\u2019s second chord uses C\u2013Eb\u2013G. Diagnose and repair it for the stated diatonic progression.",
+        "deliverables": [
+          "Four roots, four triad pitch-class sets and exact onsets/durations.",
+          "A short explanation of the second chord\u2019s wrong note and the scale evidence.",
+          "Two different voicings with the same four chord identities."
+        ],
+        "rubric": [
+          {
+            "criterion": "Roots and triad membership correct in D minor",
+            "points": 5
+          },
+          {
+            "criterion": "Timing and bass agree with stated task",
+            "points": 2
+          },
+          {
+            "criterion": "Two valid voicings and explained repair",
+            "points": 3
+          }
+        ]
+      },
+      "glossary": {
+        "tonic": "The home note of a key, degree 1.",
+        "scale degree": "Position within a stated scale.",
+        "triad": "Three pitch classes arranged in stacked thirds.",
+        "voicing": "Distribution of chord members across register and voices.",
+        "harmonic rhythm": "The schedule of chord changes.",
+        "pedal tone": "A sustained or repeated pitch beneath changing harmony."
+      },
+      "sourceIds": [
+        "OMT-SCALES",
+        "OMT-TRIADS",
+        "IL-PIANOROLL"
+      ],
+      "activity": "chords",
+      "assessmentIds": [
+        "HARM-001",
+        "HARM-002",
+        "HARM-003",
+        "HARM-004",
+        "HARM-005",
+        "HARM-006",
+        "HARM-007",
+        "HARM-008",
+        "HARM-009",
+        "HARM-010",
+        "HARM-011",
+        "HARM-012"
+      ],
+      "mediaStatus": "text-and-original-diagram-fallback",
+      "reviewStatus": "author-checked-peer-review-pending",
+      "officialFigure": {
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/pianoroll_general.png",
+        "title": "FL Studio Piano roll",
+        "prompt": "Trace note pitch vertically and duration horizontally. The lower editing lane shows note properties.",
+        "publisher": "Image-Line"
+      }
+    },
+    {
+      "id": "eq-diagnosis",
+      "version": "1.0.0",
+      "title": "Diagnose a muffled sound before reaching for EQ",
+      "legacyMappings": [
+        "39",
+        "40"
+      ],
+      "estimatedMinutes": 55,
+      "prerequisites": [
+        "FL-NAV-02",
+        "FL-NAV-03"
+      ],
+      "objectives": [
+        {
+          "id": "EQ-01",
+          "text": "Distinguish broad tonal balance, narrow resonance and missing high-frequency content."
+        },
+        {
+          "id": "EQ-02",
+          "text": "Choose filter type, frequency, gain and width for a stated diagnosis."
+        },
+        {
+          "id": "EQ-03",
+          "text": "Compare bypassed and processed sound at comparable level and preserve headroom."
+        },
+        {
+          "id": "EQ-04",
+          "text": "Apply processing to the intended signal path and explain limits of restoration."
+        }
+      ],
+      "sections": [
+        {
+          "title": "Describe the fault before choosing a frequency",
+          "paragraphs": [
+            "Muffled can mean several things. A sound may contain excessive low-mid energy that covers its upper detail. A low-pass filter may be suppressing its high frequencies. The recording may never have contained those frequencies. Another instrument may mask it in context. These explanations call for different experiments. An EQ preset named Clarity cannot tell you which one happened.",
+            "First compare the source alone and in the arrangement at comfortable volume. If its detail returns when a competing part is muted, investigate the interaction. If it remains dull alone, inspect source processing and compare the original. A spectrum can support the diagnosis, but a dark instrument is not defective just because it has little energy above 8 kHz. Ask what role it needs to fulfil."
+          ],
+          "figure": "../../figures/new/eq-diagnosis.svg"
+        },
+        {
+          "title": "Choose a shape that matches the hypothesis",
+          "paragraphs": [
+            "A bell changes a region around a center frequency. A shelf changes a broad area above or below its transition. A high-pass reduces low frequencies; a low-pass reduces high frequencies. A notch targets a narrow region. For a broad low-mid excess, test a modest broad bell cut. For a narrow ringing component, a narrower cut may be appropriate. For an unwanted low-pass, correct the source filter first if it is editable.",
+            "Frequency chooses where; gain chooses how much; width chooses how much neighboring material is affected. In filters using Q, larger Q generally means a narrower band. Fruity Parametric EQ 2 exposes bandwidth controls, so do not copy a Q number directly into a differently scaled bandwidth field. Read the control label and inspect the curve. A low-pass does not become a treble boost because its cutoff is moved higher: it removes less high-frequency content."
+          ]
+        },
+        {
+          "title": "An original test fixture with a known cause",
+          "paragraphs": [
+            "Our browser exercise builds an original harmonic tone from six sine components at 220, 440, 880, 1760, 3520 and 7040 Hz. A synthetic excess around 440 Hz is deliberately added. This is not a commercial sample, a reggaeton transcription or a model of every muffled recording. It provides a known cause against which a correction can be measured.",
+            "Predict what a broad cut around 440 Hz should change. Then audition processed and bypassed versions. The exercise calculates the actual filter response at each known component and renders audio through a Web Audio filter. You can also inspect visual readings when audio is unavailable. The visual route assesses technical diagnosis; it cannot establish that you heard the difference."
+          ]
+        },
+        {
+          "title": "Do not let louder win the comparison",
+          "paragraphs": [
+            "A processor that raises average level may initially seem clearer or more exciting. Compare with an output trim rather than increasing the monitor level of only one version. The exercise optionally matches RMS, the square root of average squared sample values, between versions. RMS matching is useful here because it controls one simple confound. It does not guarantee equal perceived loudness for arbitrary music.",
+            "Decibels express a ratio. For sample amplitude, a change of d dB multiplies amplitude by 10^(d/20). A -6 dB change is approximately half the amplitude. Cutting one frequency region does not require every region to drop by that amount. Inspect the target-to-reference ratio as well as the overall meter. The ratio is unchanged by a global volume adjustment, which prevents merely turning down the whole signal from masquerading as an EQ correction."
+          ]
+        },
+        {
+          "title": "Where the EQ goes matters",
+          "paragraphs": [
+            "Process the source\u2019s own insert when the goal concerns only that source. If two instruments share the insert, both will be affected. An EQ on the master changes every routed part of the mix. In a practical session, confirm the assignment, listen to a second source as a control and verify that its tone remains intact. Naming the EQ Bass does not restrict its input to bass.",
+            "After boosting, inspect output headroom and lower the processor output when needed. A lower speaker volume can protect your listening comfort but cannot repair clipped samples already produced upstream. Likewise, a limiter after a badly chosen boost may hide the peak symptom while altering dynamics. Judge the complete audio path, not merely whether the final meter avoids red."
+          ]
+        },
+        {
+          "title": "Know what a successful repair can prove",
+          "paragraphs": [
+            "If a low-pass has removed useful upper harmonics, a shelf boost may also lift noise and remaining spill while leaving the lost detail absent. EQ changes the balance of available components; it does not recreate a missing performance. Consider the original recording, sample choice or a different arrangement before extreme corrective processing.",
+            "For our fixture, success means reducing the deliberately excessive component relative to 220 Hz while preserving the upper components and keeping output below clipping. Several frequency, width and gain combinations can meet that goal. The grader evaluates those outcomes, not one secret knob setting. A successful fixture repair demonstrates a particular technical skill, not that the setting will improve your next song. Keep a short rationale: observation, hypothesis, test, result and remaining tradeoff."
+          ]
+        }
+      ],
+      "workedExample": {
+        "title": "Controlled bell-cut experiment",
+        "steps": [
+          "Listen once to the bypassed original fixture at a low level. Note the lower-mid emphasis.",
+          "Enable a bell at 440 Hz, -6 dB and Q 1 as a starting experiment. These values describe this fixture only.",
+          "Toggle bypass and compare with RMS matching enabled. Inspect the 440-to-220 Hz ratio and the upper-component readings.",
+          "Try a narrower bell. Listen for excess remaining on either side; return to the broader setting if it better serves the stated goal.",
+          "Explain why lowering monitor volume changes neither the internal ratio nor the recorded repair."
+        ],
+        "expected": "The 440 Hz component decreases relative to 220 Hz while useful upper components remain. The display reports measured fixture behavior, not a universal EQ target."
+      },
+      "guidedExercise": {
+        "goal": "Choose the smallest useful change and verify it.",
+        "steps": [
+          "State whether your hypothesis is low-mid excess or a high-frequency shortage.",
+          "Test a bell cut against a low-pass and explain the opposite effect on the upper components.",
+          "Keep one satisfactory setting and record one rejected setting with the evidence."
+        ]
+      },
+      "independentExercise": {
+        "goal": "Diagnose a different source with no magic-frequency recipe.",
+        "scenario": "A stab sounds acceptable alone but loses definition beside a pad. Both instruments share one insert. The pad has a sustained low-mid body you want to preserve.",
+        "deliverables": [
+          "Separate and verify the audio paths before changing tone.",
+          "Compare mute/solo and level-matched full-context versions to test masking.",
+          "Propose and test one frequency-dependent change or an arrangement/register change; explain what evidence would make you reject it."
+        ],
+        "rubric": [
+          {
+            "criterion": "Independent route and unchanged pad verified",
+            "points": 3
+          },
+          {
+            "criterion": "Controlled comparison distinguishes masking from source defect",
+            "points": 4
+          },
+          {
+            "criterion": "Outcome and tradeoff supported; no universal preset claim",
+            "points": 3
+          }
+        ]
+      },
+      "glossary": {
+        "EQ": "Frequency-dependent changes in a signal\u2019s level.",
+        "masking": "One sound makes another harder to distinguish.",
+        "headroom": "Margin between current peaks and a relevant overload limit.",
+        "bypass": "Compare the path without the processor\u2019s effect.",
+        "RMS": "Square root of mean squared sample amplitude.",
+        "Q": "A filter parameter related to center frequency divided by bandwidth."
+      },
+      "sourceIds": [
+        "IL-EQ2",
+        "IL-MIXER",
+        "IL-LEVELS"
+      ],
+      "activity": "eq",
+      "assessmentIds": [
+        "EQ-001",
+        "EQ-002",
+        "EQ-003",
+        "EQ-004",
+        "EQ-005",
+        "EQ-006",
+        "EQ-007",
+        "EQ-008",
+        "EQ-009",
+        "EQ-010",
+        "EQ-011",
+        "EQ-012"
+      ],
+      "mediaStatus": "text-and-original-diagram-fallback",
+      "reviewStatus": "author-checked-peer-review-pending",
+      "officialFigure": {
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_plug/plugin_fx_FruityParametricEQ2.png",
+        "title": "Fruity Parametric EQ 2",
+        "prompt": "Locate the band tokens, bandwidth controls, and overall output level. A band adjustment and an output trim have different jobs.",
+        "publisher": "Image-Line"
+      }
+    }
+  ]
+}

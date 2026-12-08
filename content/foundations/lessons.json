@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "release": "w02-foundations-1",
+  "lessons": [
+    {
+      "id": "audio-latency",
+      "version": "1.0.0",
+      "title": "Set up audio and trace monitoring delay",
+      "legacyMappings": [
+        "45"
+      ],
+      "estimatedMinutes": 45,
+      "prerequisites": [],
+      "objectives": [
+        {
+          "id": "LAT-CALC",
+          "text": "Convert buffer samples to milliseconds and distinguish buffer duration from measured round-trip delay."
+        },
+        {
+          "id": "LAT-DIAG",
+          "text": "Distinguish real-time underruns from clicks already present in rendered audio."
+        },
+        {
+          "id": "LAT-PATH",
+          "text": "Choose a monitoring path that satisfies cue, recording and latency requirements."
+        }
+      ],
+      "sections": [
+        {
+          "title": "Follow the sound",
+          "paragraphs": [
+            "Imagine saying a word into a microphone and hearing it again in your headphones. That second path starts at the mic, passes through the interface and returns to your ears. Every stage can contribute delay. With software monitoring, the audio also enters the computer, passes through the DAW mixer and any effects on that route, and returns to the interface. With direct monitoring, a supported interface sends the input to headphones internally as well as making the input available for recording. Consult its manual for the exact mix control.",
+            "A keyboard performance introduces a slightly different route. MIDI carries note instructions. The software instrument creates audio after receiving those instructions. Direct monitoring of a microphone or line input cannot remove the output delay of a software synth because its sound originates in the DAW."
+          ]
+        },
+        {
+          "title": "A buffer is a small block of samples",
+          "paragraphs": [
+            "An audio device needs a steady supply of samples. The DAW processes them in blocks. A buffer of 256 samples at 48,000 samples per second represents 256 ÷ 48,000 seconds, or about 5.33 milliseconds. Convert using 1000 × samples ÷ sample rate. If you keep the same rate and double the block, its duration doubles. Changing the sample rate may alter throughput, compatibility or project behavior, so keep it fixed during your first test.",
+            "This duration describes one block. An input-to-output measurement includes potentially different input and output buffers, converter time, driver queues and signal processing. A panel showing 5.33 ms therefore leaves the real round-trip measurement open. Even a delay value reported by a driver can differ from a delay measured at the analog connectors."
+          ]
+        },
+        {
+          "title": "Make a controlled setup check",
+          "paragraphs": [
+            "Save a practice copy. Turn monitor volume down before you switch drivers or make feedback-prone routing changes. Open Options → Audio settings, choose the intended device, and verify its output comes through your wired headphones or speakers. For Windows ASIO devices, use the applicable driver control panel for buffer size. If no sound plays, establish that the track and master meters move, then verify the selected physical output and volume. A moving meter rules out some causes, while a muted or wrong output can still produce silence.",
+            "Play a demanding eight-bar section twice at the same gain, device and sample rate. Read the underrun counter before and after each pass. Write down the difference. Change only the buffer and retry. A counter that advances when a click occurs provides evidence of a real-time problem. If a clean offline export stays clean in a separate player, that is another clue. If the same click remains at the same exported clip boundary, test a short fade on a project copy and keep the original available for comparison."
+          ]
+        },
+        {
+          "title": "Choose a setting for the task",
+          "paragraphs": [
+            "During production and mixing, a larger stable buffer gives the system more room to handle demanding passages. During live performance or recording, reduce delay as far as the actual project allows. Test the hardest passage you will run during the take. A tiny buffer that passes in an empty project proves little about a busy session. If the artist needs live software effects, seek a short and stable software path and bypass latency-heavy processors that the cue does not need. If the artist only needs a dry microphone signal, try direct monitoring and verify that the DAW is still receiving the input while a second cue copy is off.",
+            "When comparing live and printed timing, distinguish a performer adapting to late headphones from a recorded event placed late by the recording path. Changing clip placement may repair the edit after the fact. That is a separate experiment from improving the cue during the take."
+          ]
+        }
+      ],
+      "workedExample": {
+        "title": "Two buffer settings, one difficult passage",
+        "steps": [
+          "Set the practice session to 48 kHz. Compare supported buffer sizes near 128 and 512 samples without changing project routing or effects.",
+          "Predict 2.67 and 10.67 ms per buffer, then record before/after underrun counts for the same passage.",
+          "Export the passage as WAV and audition it through a separate player if clicks occur. Save your findings and restore your stable settings."
+        ],
+        "expected": "Your log should distinguish the calculated 8 ms block-duration difference from reported or measured end-to-end delay. If no underruns occur at either setting, record that result."
+      },
+      "guidedExercise": {
+        "goal": "Pick a stable tracking setting",
+        "steps": [
+          "Compare two buffers in a demanding section.",
+          "Try the same notes live through a wired cue and describe the response.",
+          "Explain which evidence supports the setting you would use for tracking."
+        ]
+      },
+      "independentExercise": {
+        "goal": "Diagnose a doubled vocal cue and intermittent playback clicks",
+        "scenario": "A vocalist hears two copies only when both direct and software monitoring are active. The clean render clicks only when played from the live session. They need a dry cue and want to keep recording.",
+        "deliverables": [
+          "Draw the direct and software cue paths and identify the one you would keep.",
+          "Provide a two-setting test log and explain what its underrun evidence can establish.",
+          "Describe a verification step that catches accidentally disabling recording while removing the software cue."
+        ],
+        "rubric": [
+          {
+            "criterion": "Trace both monitoring paths and retain recording",
+            "points": 4
+          },
+          {
+            "criterion": "Controlled buffer comparison and correct units",
+            "points": 4
+          },
+          {
+            "criterion": "Interpretation recognizes the limits of the evidence",
+            "points": 2
+          }
+        ]
+      },
+      "glossary": {
+        "buffer": "A block of samples prepared or transferred together.",
+        "underrun": "A real-time audio buffer runs out before more audio arrives.",
+        "sampleRate": "Number of samples per second.",
+        "directMonitoring": "An interface routes input to its outputs without the DAW monitoring path."
+      },
+      "sourceIds": [
+        "IMAGE-LINE-AUDIO",
+        "IMAGE-LINE-RECORD"
+      ],
+      "activity": "latency-lab",
+      "assessmentIds": [
+        "LAT-001",
+        "LAT-002",
+        "LAT-003",
+        "LAT-004",
+        "LAT-005",
+        "LAT-006"
+      ],
+      "mediaStatus": "text-and-original-diagram-fallback",
+      "reviewStatus": "author-checked-peer-review-pending"
+    },
+    {
+      "id": "motif-development",
+      "version": "1.0.0",
+      "title": "Turn one motif into a hook",
+      "legacyMappings": [
+        "19",
+        "25"
+      ],
+      "estimatedMinutes": 50,
+      "prerequisites": [],
+      "objectives": [
+        {
+          "id": "MOT-ID",
+          "text": "Compare motifs by relative onsets, directed intervals and contour."
+        },
+        {
+          "id": "MOT-ADAPT",
+          "text": "Adapt a motif to a changed chord or vocal entrance while preserving its distinguishing feature."
+        },
+        {
+          "id": "MOT-TEST",
+          "text": "Run a controlled listening comparison and defend a revision with observable evidence."
+        }
+      ],
+      "sections": [
+        {
+          "title": "Start with an idea you can repeat",
+          "paragraphs": [
+            "A motif is a short musical idea you can recognize when it comes back. Tap long–short–short from memory. You may reproduce its rhythm even without a tune. Now sing three notes that rise and fall. That shape is the contour. Some hooks are recognized by a special rhythm, others by their pitch shape or accent. Ask what listeners can repeat after one pass, then preserve that feature when you make a variation.",
+            "In a reggaeton loop, a short pluck reply can be more memorable than continuously layering a lead. Count over your own existing groove. Identify where there is room for a sound to enter, especially if a vocalist is likely to use the same register or attack. Silence is an arranging decision. Try leaving one phrase unanswered to see whether the next answer gains weight."
+          ]
+        },
+        {
+          "title": "Write the identity in three coordinates",
+          "paragraphs": [
+            "Onset is when a note starts. Duration is how long it is held. Pitch is its height. Count positions as zero-based beats from the bar start so beat 0 is the first quarter-note pulse and 1.5 is halfway between the second and third pulses. Convert an FL piano roll note to MIDI when octave naming could be ambiguous. The sequence 64, 67, 69 has directed intervals +3 and +2 semitones. The word directed records the plus or minus sign, while contour only records whether the movement is up, down or level.",
+            "For an exact chromatic transposition, add the same semitone amount to every pitch. That preserves exact intervals, though some moved notes may fall outside the current chord or scale. To preserve only contour, keep the movement directions while changing the sizes of individual steps. To shift an entire cue one beat later, add one beat to every onset while preserving durations. That leaves the internal spacing unchanged and changes the relationship to the groove."
+          ]
+        },
+        {
+          "title": "Create variation with a purpose",
+          "paragraphs": [
+            "In A minor, use E5, G5 and A5 at beats 0, 1.5 and 2.5, with lengths 0.5, 0.25 and 0.5 beats. These are MIDI 64, 67 and 69. The G can act as a color against Am before A arrives. Over F major, retain the rhythm and try E5, F5, A5. With A as the intended landing, the note belongs to both underlying triads. If you need another kind of arrival, test moving the final pitch to a nearby chord member. A nonchord note can work as tension when its context and timing make the resolution audible.",
+            "Fragmentation uses a smaller piece of a recognizable idea. Try using the first two attacks near the end of a four-bar loop and leave a longer rest afterward. If both attacks sound like a new riff, consider repeating the complete motif clearly before introducing the fragment. Classical form examples often use repetition and fragmentation to establish and then develop an idea. Use the concept as a listening and writing tool in this loop without assuming the styles share a fixed formal template."
+          ]
+        },
+        {
+          "title": "Test context and closure",
+          "paragraphs": [
+            "Make A and A′ in the same register with the same patch and loudness. Keep the backing, tempo and playback starting point fixed. Change one attribute such as the final note, the final release, or where the whole answer starts. In a working project, compare both with the intended foreground and then solo. A variation that sounds strong alone can steal a vocal entrance when reintroduced to the mix.",
+            "Ask a listener to tap the opening or sing the contour back. Record which version left a clearer ending or a cleaner vocal gap. Use a timestamp or bar number to tie the comment to evidence. A listener’s preference is one observation, not a universal ranking. If they only prefer the louder clip, match level and retry before interpreting that preference as a writing decision."
+          ]
+        }
+      ],
+      "workedExample": {
+        "title": "Develop three notes over two chords",
+        "steps": [
+          "Set 96 BPM and hold Am for bars 1–2, F major for bars 3–4. Use the same quiet pluck patch throughout.",
+          "Enter E5 G5 A5 at beats 0, 1.5 and 2.5 within bar 1. Repeat at bar 2. Keep the same durations and approximate velocities.",
+          "In bar 3 use E5 F5 A5 at the same onsets. In bar 4 play the first two attacks only, then listen as the loop returns to bar 1."
+        ],
+        "expected": "You should hear the familiar three-attack pattern in the first three bars and a shortened reply in bar 4. Check which pitches act as chord members and which create color."
+      },
+      "guidedExercise": {
+        "goal": "Keep one feature identical while revising a different feature",
+        "steps": [
+          "Play an exact transposition with matching onset spacings.",
+          "Play a contour-preserving variant with changed intervals.",
+          "Test both over the same chords and explain which feature helped you recognize the motif."
+        ]
+      },
+      "independentExercise": {
+        "goal": "Write a call and response that leaves room for a vocal pickup",
+        "scenario": "A guide vocal enters halfway between beats 3 and 4 and continues through beat 1 of the next bar. The current pluck response begins with the pickup. You need to preserve the reply’s internal rhythm.",
+        "deliverables": [
+          "Give original and revised MIDI pitches, durations and beat positions.",
+          "Create an A/B loop with the same patch and backing. Identify the audible change and a tradeoff.",
+          "Log whether the listener identifies the motif in both versions and hears the entrance clearly."
+        ],
+        "rubric": [
+          {
+            "criterion": "Motif remains recognizable with well documented invariants",
+            "points": 4
+          },
+          {
+            "criterion": "New placement clears the vocal and fits harmonic context",
+            "points": 4
+          },
+          {
+            "criterion": "Controlled comparison and cited listening evidence",
+            "points": 2
+          }
+        ]
+      },
+      "glossary": {
+        "motif": "A small recognizable musical idea.",
+        "onset": "The start time of a musical event.",
+        "contour": "A melody’s sequence of upward, downward or level motions.",
+        "fragmentation": "Developing an idea by using a smaller part of it."
+      },
+      "sourceIds": [
+        "OMT-SENTENCE",
+        "ABLETON-PLAYGROUND"
+      ],
+      "activity": "motif-lab",
+      "assessmentIds": [
+        "MOT-001",
+        "MOT-002",
+        "MOT-003",
+        "MOT-004",
+        "MOT-005",
+        "MOT-006"
+      ],
+      "mediaStatus": "text-and-original-diagram-fallback",
+      "reviewStatus": "author-checked-peer-review-pending"
+    }
+  ]
+}

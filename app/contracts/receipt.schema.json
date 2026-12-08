@@ -1,0 +1,3 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Lab receipt (frozen, schema 1)","type":"object","required":["schema","id","at","passed","score","total","checks"],
+"properties":{"schema":{"const":1},"id":{"enum":["eq","mix","synth","roll","voice","arrangement","dynamics","phase","sidechain","melody"]},"at":{"type":"number"},"passed":{"type":"boolean"},"score":{"type":"integer"},"total":{"type":"integer"},
+"checks":{"type":"array","items":{"type":"object","required":["name","ok"],"properties":{"name":{"type":"string"},"ok":{"type":"boolean"}}}},"metrics":{},"baseline":{},"state":{},"reason":{"type":"string"},"technique":{"type":"object"}}}

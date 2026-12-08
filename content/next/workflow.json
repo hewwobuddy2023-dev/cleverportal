@@ -1,0 +1,861 @@
+[
+  {
+    "id": "06",
+    "title": "Find your way around FL Studio",
+    "objectives": [
+      {
+        "id": "FL-NAV-01",
+        "text": "Choose the window that edits the requested musical or audio property."
+      },
+      {
+        "id": "FL-NAV-02",
+        "text": "Distinguish a channel, pattern, Playlist clip and mixer insert in a concrete session."
+      },
+      {
+        "id": "FL-NAV-03",
+        "text": "Diagnose Pattern/Song playback and verify independent routing."
+      },
+      {
+        "id": "FL-NAV-04",
+        "text": "Save an editable project and distinguish it from a rendered audio file."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Begin with one question: what needs to change?",
+        "paragraphs": [
+          "A music project has several kinds of information. A wrong pitch is a note problem. A correct phrase that enters too early is an arrangement problem. A harsh sound is an audio problem. Before opening a window, name the property you want to change. This small habit prevents an hour of moving clips when the actual problem is a synth setting.",
+          "The Piano roll edits a selected instrument\u2019s note instructions: pitch, onset, length and velocity. The Playlist places clips in song time. The Channel Rack contains the instruments and their step or note sequences. The Mixer processes the audio those instruments produce. The Browser helps locate files, instruments and presets. Use the official manual\u2019s labelled interface image to compare these areas with your installed desktop version. Our diagram is an original relationship map, not a screenshot."
+        ],
+        "figure": "../../figures/new/session-map.svg"
+      },
+      {
+        "title": "Four objects with different jobs",
+        "paragraphs": [
+          "Imagine a project called Night Practice. It contains a bass instrument, a four-note phrase and two placements of that phrase. The instrument is a channel. The phrase belongs to a pattern. Each placement is a pattern clip. The bass audio can be sent to a mixer insert. These objects may have similar names, but a name does not establish a connection.",
+          "In the traditional Channel Rack workflow, renaming a Playlist lane Bass does not route the bass to a similarly named mixer insert. Instrument-track workflows can create links automatically. Learn to inspect the actual assignment rather than infer routing from a lane\u2019s position or color. Two instruments may share one insert; an effect there will then affect both. One pattern may contain notes for several instruments.",
+          "This distinction predicts the result of an edit. If two clips reference the same pattern, editing that pattern\u2019s notes changes what both clips play. Moving only the second clip changes when that occurrence starts. To create a different phrase, first create a genuinely separate pattern rather than assume the second placement is independent."
+        ]
+      },
+      {
+        "title": "Open, focus and inspect",
+        "paragraphs": [
+          "On the documented desktop interface, F5 toggles the Playlist, F6 the Channel Rack, F7 the Piano roll and F9 the Mixer. The View menu and labelled toolbar controls provide alternatives. Laptop function keys may require Fn; a phone browser cannot demonstrate a desktop shortcut. In this classroom, use the labelled window buttons. A browser exercise records a simulation result, not evidence that you operated FL Studio.",
+          "A shortcut can depend on which window has focus. For routing, use the Channel Rack mixer-track selector or the target mixer track\u2019s Link selected channels menu. Verify the instrument assignment after the action. Do not memorize a context-free Ctrl+L instruction: the official shortcut table describes different routing behavior in Channel Rack and Mixer contexts."
+        ]
+      },
+      {
+        "title": "Pattern mode and Song mode",
+        "paragraphs": [
+          "Pattern mode auditions the selected pattern. Song mode follows the Playlist arrangement. If a phrase plays alone while the rest of the arrangement is absent, inspect the mode before rebuilding notes or turning up the master. If Song mode is silent, inspect whether the playhead reaches any active clips. A moving playhead proves transport is running; it does not prove audio is being generated.",
+          "Use a sequence of observations: does the channel contain events, does its assigned insert meter move, does the master meter move, and is the intended output audible? A mute or missing route between two moving meters is a different fault from an empty pattern. Make one change, repeat the test and keep the observation. Turning every control at once destroys the evidence needed to locate the fault."
+        ]
+      },
+      {
+        "title": "Keep the edit and the listening copy",
+        "paragraphs": [
+          "A project file preserves editable instructions and settings. A rendered WAV is an audio result that another player can reproduce without your synths. Saving an FLP does not by itself collect every external sample or install a missing plugin. Keep project versions and verify the dependencies needed to reopen them. The purpose of this exercise is recoverability, not simply producing a filename.",
+          "After saving, stop and reopen your practice project. Check the phrase, routing and effects. Export a short audio copy through the File export menu, then audition that file separately. If the audio differs, investigate export range, missing sources, automation and effect tails. Record the exact problem instead of describing the project as broken."
+        ]
+      }
+    ],
+    "sourceLinks": [
+      {
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/basics_interface.png",
+        "title": "FL Studio workspace",
+        "prompt": "Find the Playlist timeline, a Channel Rack instrument, and the Mixer. Notice that a timeline lane and an insert are distinct.",
+        "publisher": "Image-Line"
+      }
+    ],
+    "questions": [
+      {
+        "id": "NAV-009",
+        "version": 1,
+        "objective": "FL-NAV-02",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "A collaborator wants the second occurrence of a shared pattern to have different notes while keeping the first phrase. Which plan addresses both requirements?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Duplicate only its Playlist placement, then edit the shared pattern",
+            "rationale": "Another reference still points to the same note data."
+          },
+          {
+            "id": "b",
+            "text": "Move the second occurrence to a different lane and edit",
+            "rationale": "A lane change does not separate the underlying pattern data."
+          },
+          {
+            "id": "c",
+            "text": "Create separate pattern data for the variation, then verify both phrases",
+            "rationale": "Independent phrase data allows one occurrence to differ without rewriting the original."
+          },
+          {
+            "id": "d",
+            "text": "Route both occurrences to different insert names",
+            "rationale": "Audio routing labels do not establish independent notes inside a shared pattern."
+          }
+        ],
+        "answer": [
+          "c"
+        ],
+        "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+        "retryGroup": "NAV",
+        "pool": "exam",
+        "remediation": "FL-NAV-02",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      },
+      {
+        "id": "NAV-010",
+        "version": 1,
+        "objective": "FL-NAV-03",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "A pad meter moves, its insert reaches master, and master activity is visible, but headphones are silent. Which test follows the observed path?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Rewrite the pad\u2019s chord voicing",
+            "rationale": "This changes music despite evidence that its audio reaches the final internal meter."
+          },
+          {
+            "id": "b",
+            "text": "Check selected output device and monitor path",
+            "rationale": "The evidence points beyond the observed internal signal path toward monitoring/output."
+          },
+          {
+            "id": "c",
+            "text": "Create a second copy of every note",
+            "rationale": "Duplicating notes risks increased level without addressing output monitoring."
+          },
+          {
+            "id": "d",
+            "text": "Increase every insert until clipping occurs",
+            "rationale": "Overload is not a diagnostic for a disconnected or muted monitor path."
+          }
+        ],
+        "answer": [
+          "b"
+        ],
+        "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+        "retryGroup": "NAV",
+        "pool": "exam",
+        "remediation": "FL-NAV-03",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      }
+    ],
+    "exercise": {
+      "goal": "Repair a different session without following the worked steps.",
+      "scenario": "A pad plays alone when you expect an eight-bar arrangement. Its second clip is also meant to be a different phrase, but both clips change when you edit either one.",
+      "deliverables": [
+        "Identify the transport setting to inspect and justify the prediction.",
+        "Create separate phrase data for the variation and verify the first phrase remains unchanged.",
+        "Show the pad\u2019s assigned insert and explain how you would process only that pad."
+      ],
+      "rubric": [
+        {
+          "criterion": "Correct mode and separate pattern data verified",
+          "points": 4
+        },
+        {
+          "criterion": "Actual route checked rather than inferred from names",
+          "points": 4
+        },
+        {
+          "criterion": "Reopened project and exported listening copy compared",
+          "points": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "08",
+    "title": "Build minor harmony from 1\u20137\u20136\u20137",
+    "objectives": [
+      {
+        "id": "HARM-01",
+        "text": "Map scale degrees to pitches in any natural-minor key."
+      },
+      {
+        "id": "HARM-02",
+        "text": "Build and identify minor and major triads from semitone distances."
+      },
+      {
+        "id": "HARM-03",
+        "text": "Construct i\u2013VII\u2013VI\u2013VII with exact note starts and durations."
+      },
+      {
+        "id": "HARM-04",
+        "text": "Separate chord root, bass and voicing in a harmonic diagnosis."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Numbers are addresses in a scale",
+        "paragraphs": [
+          "A scale degree tells you where a note sits relative to a home note. It is not a MIDI number. In C# natural minor, list the palette C#, D#, E, F#, G#, A, B and number it 1 through 7. Now 1\u20137\u20136\u20137 gives C#\u2013B\u2013A\u2013B. Those four roots can become a bass line or the foundations of four chords. The numbers alone do not choose rhythm, octave, articulation or instrument.",
+          "A semitone is one adjacent piano-key move, including black keys. Natural minor uses successive moves of 2, 1, 2, 2, 1, 2, 2 semitones to reach the next home note. Starting on A gives A, B, C, D, E, F, G, A. Starting on C# gives the palette above. A different starting note changes the pitches while preserving the pattern of distances."
+        ],
+        "figure": "../../figures/new/minor-degrees.svg"
+      },
+      {
+        "title": "Build a chord without a preset",
+        "paragraphs": [
+          "A triad has three pitch classes that can be arranged as a root, third and fifth. To build minor on C#, keep C# and count three semitones to E and seven from C# to G#. The offsets 0, 3, 7 are all measured from the root. They are not instructions to move three keys and then seven more. For major use 0, 4, 7.",
+          "A pitch class ignores octave: C#4 and C#5 belong to the same pitch class. Moving one chord member by an octave changes its register but retains its harmonic identity. Changing E to F changes a pitch class and therefore changes the harmony. FL labels MIDI 60 C5 and MIDI 69 A5. Other applications may call those C4 and A4; use MIDI numbers when exchanging exact examples."
+        ]
+      },
+      {
+        "title": "Turn the roots into diatonic harmony",
+        "paragraphs": [
+          "Diatonic means drawn from the current scale. Build a triad by choosing a scale note, skipping the next scale note, choosing the next, skipping again and choosing the next. Wrap around the palette when necessary. On C# this gives C#\u2013E\u2013G#. On B it gives B\u2013D#\u2013F#. On A it gives A\u2013C#\u2013E. Count the semitones to confirm that the first is minor and the next two are major.",
+          "We write i\u2013VII\u2013VI\u2013VII when numbering against the natural-minor palette. Lowercase i indicates a minor tonic chord; uppercase VII and VI indicate major chords. Some charts number relative to the parallel major scale and write i\u2013bVII\u2013bVI\u2013bVII. These are different notation conventions for the same chord roots here. Always state the reference scale. A bare 7 does not tell you whether the seventh degree has been raised."
+        ]
+      },
+      {
+        "title": "Program four bars deliberately",
+        "paragraphs": [
+          "Use one chord at each bar start, all lasting four beats. At 96 BPM, one beat is 60/96 = 0.625 seconds; a 4/4 bar is 2.5 seconds. Four bars occupy ten seconds before any release tail. This is a controlled study of harmony, not a prescription for your final arrangement. Use your own drum programming when developing it into a record.",
+          "In FL labels, a clear middle-register example is C#5 E5 G#5, then B4 D#5 F#5, then A4 C#5 E5, then B4 D#5 F#5. The MIDI sets are [61,64,68], [59,63,66], [57,61,64], [59,63,66]. Place them at beat offsets 0,4,8,12, each lasting four beats. If the sound ends early despite long notes, inspect the instrument envelope or sample behavior; do not conclude that the piano-roll duration is wrong."
+        ]
+      },
+      {
+        "title": "Root is a role; bass is the lowest sounding note",
+        "paragraphs": [
+          "The chord C#\u2013E\u2013G# keeps C# as its root even when E is the lowest chord member. That arrangement is an inversion. A separate bass can change the combined harmony: A\u2013C#\u2013E above F# forms F#m7 when heard together. Therefore diagnose bass and chord instruments as a combined texture. A shared scale does not guarantee that every simultaneous note combination serves the intended sound.",
+          "Try holding C# beneath all four chords. That is a pedal tone rather than a root-following bass. It can be intentional. For this exercise, use root-following bass first so you can hear the movement clearly, then compare the pedal version as a separate experiment. Explain what changed instead of labelling either version universally wrong.",
+          "For smoother upper parts, retain common tones or move voices a short distance. For example, C#5 E5 G#5 can move to B4 D#5 F#5, then C#5 E5 A5. The third chord still contains A, C# and E although A is now on top. Listen to the whole bass-plus-chord result before naming its inversion."
+        ]
+      }
+    ],
+    "sourceLinks": [
+      {
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_shot/pianoroll_general.png",
+        "title": "FL Studio Piano roll",
+        "prompt": "Trace note pitch vertically and duration horizontally. The lower editing lane shows note properties.",
+        "publisher": "Image-Line"
+      }
+    ],
+    "questions": [
+      {
+        "id": "HARM-009",
+        "version": 1,
+        "objective": "HARM-02",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "For i\u2013VII\u2013VI\u2013VII in D natural minor, a collaborator supplies C\u2013Eb\u2013G as the second chord. Which repair preserves the intended diatonic triad?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Change G to Gb",
+            "rationale": "That retains the wrong minor third and also changes the fifth."
+          },
+          {
+            "id": "b",
+            "text": "Change C to C#",
+            "rationale": "That changes the intended degree-7 root rather than repairing its third."
+          },
+          {
+            "id": "c",
+            "text": "Move Eb up an octave",
+            "rationale": "An octave move preserves Eb and therefore preserves the unintended chord quality."
+          },
+          {
+            "id": "d",
+            "text": "Change Eb to E",
+            "rationale": "D natural minor contains E; C\u2013E\u2013G is the intended major VII triad."
+          }
+        ],
+        "answer": [
+          "d"
+        ],
+        "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+        "retryGroup": "HARM",
+        "pool": "exam",
+        "remediation": "HARM-02",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      },
+      {
+        "id": "HARM-010",
+        "version": 1,
+        "objective": "HARM-01",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "Which statement resolves i\u2013VII\u2013VI\u2013VII versus i\u2013bVII\u2013bVI\u2013bVII in this lesson?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The flat signs require every chord to be minor",
+            "rationale": "Accidentals on numerals describe root alteration, not automatically chord quality."
+          },
+          {
+            "id": "b",
+            "text": "State whether degrees are counted against natural minor or parallel major",
+            "rationale": "The conventions can describe the same roots; the reference palette makes the notation unambiguous."
+          },
+          {
+            "id": "c",
+            "text": "The two charts necessarily have different rhythms",
+            "rationale": "Roman numerals do not independently establish timing."
+          },
+          {
+            "id": "d",
+            "text": "Both charts specify exact bass octaves",
+            "rationale": "Neither numeral convention fixes register or a separate bass line."
+          }
+        ],
+        "answer": [
+          "b"
+        ],
+        "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+        "retryGroup": "HARM",
+        "pool": "exam",
+        "remediation": "HARM-01",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      },
+      {
+        "id": "HARM-011",
+        "version": 1,
+        "objective": "HARM-04",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "An F# bass sounds below A\u2013C#\u2013E. Which conclusion follows when these parts are heard as one collection?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The texture can form F#m7",
+            "rationale": "F# A C# E supplies root, minor third, fifth and minor seventh of F#m7."
+          },
+          {
+            "id": "b",
+            "text": "The entire texture must remain a three-note A-major triad",
+            "rationale": "The added F# changes the complete collection to four pitch classes."
+          },
+          {
+            "id": "c",
+            "text": "The bass cannot affect perceived harmony",
+            "rationale": "A low chord member can establish a different harmonic interpretation."
+          },
+          {
+            "id": "d",
+            "text": "Every note is necessarily out of key",
+            "rationale": "All four pitches can occur in F# natural minor."
+          }
+        ],
+        "answer": [
+          "a"
+        ],
+        "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+        "retryGroup": "HARM",
+        "pool": "exam",
+        "remediation": "HARM-04",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      }
+    ],
+    "exercise": {
+      "goal": "Transfer the reasoning to a key absent from the worked example.",
+      "scenario": "Create i\u2013VII\u2013VI\u2013VII in D natural minor. Use one chord per bar and a separate root-following bass. A collaborator\u2019s second chord uses C\u2013Eb\u2013G. Diagnose and repair it for the stated diatonic progression.",
+      "deliverables": [
+        "Four roots, four triad pitch-class sets and exact onsets/durations.",
+        "A short explanation of the second chord\u2019s wrong note and the scale evidence.",
+        "Two different voicings with the same four chord identities."
+      ],
+      "rubric": [
+        {
+          "criterion": "Roots and triad membership correct in D minor",
+          "points": 5
+        },
+        {
+          "criterion": "Timing and bass agree with stated task",
+          "points": 2
+        },
+        {
+          "criterion": "Two valid voicings and explained repair",
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "40",
+    "title": "Diagnose a muffled sound before reaching for EQ",
+    "objectives": [
+      {
+        "id": "EQ-01",
+        "text": "Distinguish broad tonal balance, narrow resonance and missing high-frequency content."
+      },
+      {
+        "id": "EQ-02",
+        "text": "Choose filter type, frequency, gain and width for a stated diagnosis."
+      },
+      {
+        "id": "EQ-03",
+        "text": "Compare bypassed and processed sound at comparable level and preserve headroom."
+      },
+      {
+        "id": "EQ-04",
+        "text": "Apply processing to the intended signal path and explain limits of restoration."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Describe the fault before choosing a frequency",
+        "paragraphs": [
+          "Muffled can mean several things. A sound may contain excessive low-mid energy that covers its upper detail. A low-pass filter may be suppressing its high frequencies. The recording may never have contained those frequencies. Another instrument may mask it in context. These explanations call for different experiments. An EQ preset named Clarity cannot tell you which one happened.",
+          "First compare the source alone and in the arrangement at comfortable volume. If its detail returns when a competing part is muted, investigate the interaction. If it remains dull alone, inspect source processing and compare the original. A spectrum can support the diagnosis, but a dark instrument is not defective just because it has little energy above 8 kHz. Ask what role it needs to fulfil."
+        ],
+        "figure": "../../figures/new/eq-diagnosis.svg"
+      },
+      {
+        "title": "Choose a shape that matches the hypothesis",
+        "paragraphs": [
+          "A bell changes a region around a center frequency. A shelf changes a broad area above or below its transition. A high-pass reduces low frequencies; a low-pass reduces high frequencies. A notch targets a narrow region. For a broad low-mid excess, test a modest broad bell cut. For a narrow ringing component, a narrower cut may be appropriate. For an unwanted low-pass, correct the source filter first if it is editable.",
+          "Frequency chooses where; gain chooses how much; width chooses how much neighboring material is affected. In filters using Q, larger Q generally means a narrower band. Fruity Parametric EQ 2 exposes bandwidth controls, so do not copy a Q number directly into a differently scaled bandwidth field. Read the control label and inspect the curve. A low-pass does not become a treble boost because its cutoff is moved higher: it removes less high-frequency content."
+        ]
+      },
+      {
+        "title": "An original test fixture with a known cause",
+        "paragraphs": [
+          "Our browser exercise builds an original harmonic tone from six sine components at 220, 440, 880, 1760, 3520 and 7040 Hz. A synthetic excess around 440 Hz is deliberately added. This is not a commercial sample, a reggaeton transcription or a model of every muffled recording. It provides a known cause against which a correction can be measured.",
+          "Predict what a broad cut around 440 Hz should change. Then audition processed and bypassed versions. The exercise calculates the actual filter response at each known component and renders audio through a Web Audio filter. You can also inspect visual readings when audio is unavailable. The visual route assesses technical diagnosis; it cannot establish that you heard the difference."
+        ]
+      },
+      {
+        "title": "Do not let louder win the comparison",
+        "paragraphs": [
+          "A processor that raises average level may initially seem clearer or more exciting. Compare with an output trim rather than increasing the monitor level of only one version. The exercise optionally matches RMS, the square root of average squared sample values, between versions. RMS matching is useful here because it controls one simple confound. It does not guarantee equal perceived loudness for arbitrary music.",
+          "Decibels express a ratio. For sample amplitude, a change of d dB multiplies amplitude by 10^(d/20). A -6 dB change is approximately half the amplitude. Cutting one frequency region does not require every region to drop by that amount. Inspect the target-to-reference ratio as well as the overall meter. The ratio is unchanged by a global volume adjustment, which prevents merely turning down the whole signal from masquerading as an EQ correction."
+        ]
+      },
+      {
+        "title": "Where the EQ goes matters",
+        "paragraphs": [
+          "Process the source\u2019s own insert when the goal concerns only that source. If two instruments share the insert, both will be affected. An EQ on the master changes every routed part of the mix. In a practical session, confirm the assignment, listen to a second source as a control and verify that its tone remains intact. Naming the EQ Bass does not restrict its input to bass.",
+          "After boosting, inspect output headroom and lower the processor output when needed. A lower speaker volume can protect your listening comfort but cannot repair clipped samples already produced upstream. Likewise, a limiter after a badly chosen boost may hide the peak symptom while altering dynamics. Judge the complete audio path, not merely whether the final meter avoids red."
+        ]
+      },
+      {
+        "title": "Know what a successful repair can prove",
+        "paragraphs": [
+          "If a low-pass has removed useful upper harmonics, a shelf boost may also lift noise and remaining spill while leaving the lost detail absent. EQ changes the balance of available components; it does not recreate a missing performance. Consider the original recording, sample choice or a different arrangement before extreme corrective processing.",
+          "For our fixture, success means reducing the deliberately excessive component relative to 220 Hz while preserving the upper components and keeping output below clipping. Several frequency, width and gain combinations can meet that goal. The grader evaluates those outcomes, not one secret knob setting. A successful fixture repair demonstrates a particular technical skill, not that the setting will improve your next song. Keep a short rationale: observation, hypothesis, test, result and remaining tradeoff."
+        ]
+      }
+    ],
+    "sourceLinks": [
+      {
+        "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/img_plug/plugin_fx_FruityParametricEQ2.png",
+        "title": "Fruity Parametric EQ 2",
+        "prompt": "Locate the band tokens, bandwidth controls, and overall output level. A band adjustment and an output trim have different jobs.",
+        "publisher": "Image-Line"
+      }
+    ],
+    "questions": [
+      {
+        "id": "EQ-009",
+        "version": 1,
+        "objective": "EQ-03",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "A learner lowers all audio by 8 dB and claims the 440 Hz excess is fixed. Which measurement best exposes that shortcut?",
+        "options": [
+          {
+            "id": "a",
+            "text": "440-to-220 Hz component ratio",
+            "rationale": "Global gain changes both components equally, so their relative ratio remains unchanged."
+          },
+          {
+            "id": "b",
+            "text": "The new master peak alone",
+            "rationale": "A lower peak confirms attenuation but not selective correction."
+          },
+          {
+            "id": "c",
+            "text": "The monitor knob position",
+            "rationale": "Monitor position does not establish a frequency-dependent change."
+          },
+          {
+            "id": "d",
+            "text": "The project filename",
+            "rationale": "A label contains no acoustic evidence of repair."
+          }
+        ],
+        "answer": [
+          "a"
+        ],
+        "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+        "retryGroup": "EQ",
+        "pool": "exam",
+        "remediation": "EQ-03",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      },
+      {
+        "id": "EQ-010",
+        "version": 1,
+        "objective": "EQ-01",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "A dark pad has little upper energy but works as a warm background layer. What follows from the spectrum alone?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It requires at least 12 dB of treble boost",
+            "rationale": "A numerical prescription does not follow from a dark spectrum."
+          },
+          {
+            "id": "b",
+            "text": "It is mastered incorrectly",
+            "rationale": "One source spectrum cannot establish a mastering defect."
+          },
+          {
+            "id": "c",
+            "text": "Its brightness must match the lead",
+            "rationale": "Different musical roles may require different tonal balances."
+          },
+          {
+            "id": "d",
+            "text": "It contains little measured upper energy; desirability needs context",
+            "rationale": "The measurement is descriptive and does not by itself diagnose a fault."
+          }
+        ],
+        "answer": [
+          "d"
+        ],
+        "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+        "retryGroup": "EQ",
+        "pool": "exam",
+        "remediation": "EQ-01",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      },
+      {
+        "id": "EQ-012",
+        "version": 1,
+        "objective": "EQ-04",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "A source is clear alone; a competing pad masks it. Which experiment can solve the interaction without mandatory EQ?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Raise every fader equally",
+            "rationale": "This leaves relative balance unchanged and can consume headroom."
+          },
+          {
+            "id": "b",
+            "text": "Move the pad\u2019s register or shorten its overlap, then compare context",
+            "rationale": "Arrangement can reduce simultaneous competition; the result still needs listening verification."
+          },
+          {
+            "id": "c",
+            "text": "Add the same low-pass to both sources",
+            "rationale": "Identical filtering is not a diagnosis and can remove useful detail from both."
+          },
+          {
+            "id": "d",
+            "text": "Rename the source Clear",
+            "rationale": "A label does not alter the signal or arrangement."
+          }
+        ],
+        "answer": [
+          "b"
+        ],
+        "accessibilityAlt": "Read the full scenario and use the labelled answer controls; no drag or color-only information is required.",
+        "retryGroup": "EQ",
+        "pool": "exam",
+        "remediation": "EQ-04",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      }
+    ],
+    "exercise": {
+      "goal": "Diagnose a different source with no magic-frequency recipe.",
+      "scenario": "A stab sounds acceptable alone but loses definition beside a pad. Both instruments share one insert. The pad has a sustained low-mid body you want to preserve.",
+      "deliverables": [
+        "Separate and verify the audio paths before changing tone.",
+        "Compare mute/solo and level-matched full-context versions to test masking.",
+        "Propose and test one frequency-dependent change or an arrangement/register change; explain what evidence would make you reject it."
+      ],
+      "rubric": [
+        {
+          "criterion": "Independent route and unchanged pad verified",
+          "points": 3
+        },
+        {
+          "criterion": "Controlled comparison distinguishes masking from source defect",
+          "points": 4
+        },
+        {
+          "criterion": "Outcome and tradeoff supported; no universal preset claim",
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "19",
+    "title": "Turn one motif into a hook",
+    "objectives": [
+      {
+        "id": "MOT-ID",
+        "text": "Compare motifs by relative onsets, directed intervals and contour."
+      },
+      {
+        "id": "MOT-ADAPT",
+        "text": "Adapt a motif to a changed chord or vocal entrance while preserving its distinguishing feature."
+      },
+      {
+        "id": "MOT-TEST",
+        "text": "Run a controlled listening comparison and defend a revision with observable evidence."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Start with an idea you can repeat",
+        "paragraphs": [
+          "A motif is a short musical idea you can recognize when it comes back. Tap long\u2013short\u2013short from memory. You may reproduce its rhythm even without a tune. Now sing three notes that rise and fall. That shape is the contour. Some hooks are recognized by a special rhythm, others by their pitch shape or accent. Ask what listeners can repeat after one pass, then preserve that feature when you make a variation.",
+          "In a reggaeton loop, a short pluck reply can be more memorable than continuously layering a lead. Count over your own existing groove. Identify where there is room for a sound to enter, especially if a vocalist is likely to use the same register or attack. Silence is an arranging decision. Try leaving one phrase unanswered to see whether the next answer gains weight."
+        ]
+      },
+      {
+        "title": "Write the identity in three coordinates",
+        "paragraphs": [
+          "Onset is when a note starts. Duration is how long it is held. Pitch is its height. Count positions as zero-based beats from the bar start so beat 0 is the first quarter-note pulse and 1.5 is halfway between the second and third pulses. Convert an FL piano roll note to MIDI when octave naming could be ambiguous. The sequence 64, 67, 69 has directed intervals +3 and +2 semitones. The word directed records the plus or minus sign, while contour only records whether the movement is up, down or level.",
+          "For an exact chromatic transposition, add the same semitone amount to every pitch. That preserves exact intervals, though some moved notes may fall outside the current chord or scale. To preserve only contour, keep the movement directions while changing the sizes of individual steps. To shift an entire cue one beat later, add one beat to every onset while preserving durations. That leaves the internal spacing unchanged and changes the relationship to the groove."
+        ]
+      },
+      {
+        "title": "Create variation with a purpose",
+        "paragraphs": [
+          "In A minor, use E5, G5 and A5 at beats 0, 1.5 and 2.5, with lengths 0.5, 0.25 and 0.5 beats. These are MIDI 64, 67 and 69. The G can act as a color against Am before A arrives. Over F major, retain the rhythm and try E5, F5, A5. With A as the intended landing, the note belongs to both underlying triads. If you need another kind of arrival, test moving the final pitch to a nearby chord member. A nonchord note can work as tension when its context and timing make the resolution audible.",
+          "Fragmentation uses a smaller piece of a recognizable idea. Try using the first two attacks near the end of a four-bar loop and leave a longer rest afterward. If both attacks sound like a new riff, consider repeating the complete motif clearly before introducing the fragment. Classical form examples often use repetition and fragmentation to establish and then develop an idea. Use the concept as a listening and writing tool in this loop without assuming the styles share a fixed formal template."
+        ]
+      },
+      {
+        "title": "Test context and closure",
+        "paragraphs": [
+          "Make A and A\u2032 in the same register with the same patch and loudness. Keep the backing, tempo and playback starting point fixed. Change one attribute such as the final note, the final release, or where the whole answer starts. In a working project, compare both with the intended foreground and then solo. A variation that sounds strong alone can steal a vocal entrance when reintroduced to the mix.",
+          "Ask a listener to tap the opening or sing the contour back. Record which version left a clearer ending or a cleaner vocal gap. Use a timestamp or bar number to tie the comment to evidence. A listener\u2019s preference is one observation, not a universal ranking. If they only prefer the louder clip, match level and retry before interpreting that preference as a writing decision."
+        ]
+      }
+    ],
+    "sourceLinks": [
+      {
+        "id": "OMT-SENTENCE",
+        "title": "Open Music Theory: The Sentence",
+        "url": "https://hybrid-pedagogy.github.io/openmusictheory/sentence.html",
+        "summary": "Repetition, motivic contour and fragmentation in classical form."
+      },
+      {
+        "id": "ABLETON-PLAYGROUND",
+        "title": "Ableton Learn",
+        "url": "https://learn.ableton.com/",
+        "summary": "Original browser exercises for building rhythms and melodies."
+      }
+    ],
+    "questions": [
+      {
+        "id": "MOT-004",
+        "version": 1,
+        "objective": "MOT-ID",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "A cell uses beats 0.5, 1.5, 3 and pitches 63, 67, 65. Its variant uses beats 0.5, 1.5, 3 and pitches 65, 70, 67. What is preserved?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The onset pattern and contour, but not exact intervals",
+            "rationale": "Both rise then fall. The directed intervals change from +4, \u22122 to +5, \u22123."
+          },
+          {
+            "id": "b",
+            "text": "An exact chromatic transposition",
+            "rationale": "The per-note shifts are +2, +3 and +2 semitones, so the shift is unequal."
+          },
+          {
+            "id": "c",
+            "text": "Exact pitches at every onset",
+            "rationale": "All three MIDI pitches change."
+          },
+          {
+            "id": "d",
+            "text": "Only the note count",
+            "rationale": "The starts and up/down directions are also invariant."
+          }
+        ],
+        "answer": [
+          "a"
+        ],
+        "accessibilityAlt": "Use the supplied text and labelled choices.",
+        "retryGroup": "MOT",
+        "pool": "exam",
+        "remediation": "MOT-ID",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      },
+      {
+        "id": "MOT-005",
+        "version": 1,
+        "objective": "MOT-ADAPT",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "Your sung phrase has consonants and a pickup from beat 3.5 through the next downbeat. A pluck answer begins on beat 3.5. You must preserve the answer\u2019s internal rhythm. Which revision meets both aims?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Turn up the pluck during the pickup",
+            "rationale": "Higher level increases the chance of masking without addressing overlap."
+          },
+          {
+            "id": "b",
+            "text": "Delete its central note",
+            "rationale": "Deleting a note changes the internal onset pattern."
+          },
+          {
+            "id": "c",
+            "text": "Shift the whole answer to the first available gap, preserving its relative onset spacings",
+            "rationale": "This protects the pickup and preserves the answer\u2019s internal rhythm. Check remaining room before the next entry."
+          },
+          {
+            "id": "d",
+            "text": "Stretch every gap inside the answer to one beat",
+            "rationale": "Regularizing the gaps changes the very feature you aim to preserve."
+          }
+        ],
+        "answer": [
+          "c"
+        ],
+        "accessibilityAlt": "Use the supplied text and labelled choices.",
+        "retryGroup": "MOT",
+        "pool": "exam",
+        "remediation": "MOT-ADAPT",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      },
+      {
+        "id": "MOT-006",
+        "version": 1,
+        "objective": "MOT-TEST",
+        "difficulty": 3,
+        "cognitive": "analyze",
+        "type": "single",
+        "stem": "Listeners recognize A and A\u2032 from rhythm alone, but their endings feel identical. How would you test whether a new ending is clearer?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Change the opening rhythm of A\u2032 and move it to another section",
+            "rationale": "This removes a known identity feature and changes context."
+          },
+          {
+            "id": "b",
+            "text": "Raise the entire pluck bus by 5 dB",
+            "rationale": "Overall gain may bias preference without producing a different ending."
+          },
+          {
+            "id": "c",
+            "text": "Replace the whole motif with a longer melody",
+            "rationale": "The test would combine multiple pitch, rhythm and length changes."
+          },
+          {
+            "id": "d",
+            "text": "Keep the shared opening, change one landing attribute, and compare matched excerpts",
+            "rationale": "Isolating final pitch, release or placement lets you judge closure while preserving the recognizable opening."
+          }
+        ],
+        "answer": [
+          "d"
+        ],
+        "accessibilityAlt": "Use the supplied text and labelled choices.",
+        "retryGroup": "MOT",
+        "pool": "exam",
+        "remediation": "MOT-TEST",
+        "provenance": {
+          "author": "Work",
+          "reviewedBy": null,
+          "status": "draft",
+          "kind": "original-scenario"
+        }
+      }
+    ],
+    "exercise": {
+      "goal": "Write a call and response that leaves room for a vocal pickup",
+      "scenario": "A guide vocal enters halfway between beats 3 and 4 and continues through beat 1 of the next bar. The current pluck response begins with the pickup. You need to preserve the reply\u2019s internal rhythm.",
+      "deliverables": [
+        "Give original and revised MIDI pitches, durations and beat positions.",
+        "Create an A/B loop with the same patch and backing. Identify the audible change and a tradeoff.",
+        "Log whether the listener identifies the motif in both versions and hears the entrance clearly."
+      ],
+      "rubric": [
+        {
+          "criterion": "Motif remains recognizable with well documented invariants",
+          "points": 4
+        },
+        {
+          "criterion": "New placement clears the vocal and fits harmonic context",
+          "points": 4
+        },
+        {
+          "criterion": "Controlled comparison and cited listening evidence",
+          "points": 2
+        }
+      ]
+    }
+  }
+]

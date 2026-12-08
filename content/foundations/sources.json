@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "id": "IMAGE-LINE-AUDIO",
+      "title": "Image-Line FL Studio Manual: Audio Settings",
+      "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/envsettings_audio.htm",
+      "summary": "Device selection, buffer length, stability and underrun counter."
+    },
+    {
+      "id": "IMAGE-LINE-RECORD",
+      "title": "Image-Line FL Studio Manual: Audio Recording",
+      "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/recording_audio.htm",
+      "summary": "Direct and software monitoring paths and their tradeoffs."
+    },
+    {
+      "id": "OMT-SENTENCE",
+      "title": "Open Music Theory: The Sentence",
+      "url": "https://hybrid-pedagogy.github.io/openmusictheory/sentence.html",
+      "summary": "Repetition, motivic contour and fragmentation in classical form."
+    },
+    {
+      "id": "ABLETON-PLAYGROUND",
+      "title": "Ableton Learn",
+      "url": "https://learn.ableton.com/",
+      "summary": "Original browser exercises for building rhythms and melodies."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Producer Academy video segment v1","type":"object","required":["id","provider","videoId","objective","start","end","verified","checkpoints","fallback"],
+"properties":{"id":{"type":"string"},"provider":{"enum":["youtube"]},"videoId":{"type":"string"},"publisher":{"type":"string"},"objective":{"type":"string"},"start":{"type":"number","minimum":0},"end":{"type":"number"},
+"verified":{"oneOf":[{"type":"null"},{"type":"object","required":["by","at","method"],"properties":{"by":{"type":"string"},"at":{"type":"string"},"method":{"type":"string"}}}]},
+"checkpoints":{"type":"array","items":{"type":"object","required":["at","itemId"],"properties":{"at":{"type":"number"},"itemId":{"type":"string"}}}},
+"fallback":{"type":"object","required":["kind","activityId"]}}}

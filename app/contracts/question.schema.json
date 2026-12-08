@@ -1,0 +1,7 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Producer Academy question v1","type":"object","required":["id","version","objective","type","stem","options","answer","provenance"],
+"properties":{"id":{"type":"string","pattern":"^[A-Z0-9-]+$"},"version":{"type":"integer","minimum":1},"objective":{"type":"string"},"difficulty":{"enum":[1,2,3]},"cognitive":{"enum":["recall","apply","analyze","synthesize"]},
+"type":{"enum":["single","multi","numeric","order","match","hotspot","pbq-ref"]},"stem":{"type":"string","minLength":8},
+"options":{"type":"array","minItems":3,"maxItems":6,"items":{"type":"object","required":["id","text","rationale"],"properties":{"id":{"type":"string"},"text":{"type":"string"},"rationale":{"type":"string","minLength":10}}}},
+"answer":{"oneOf":[{"type":"array","items":{"type":"string"},"minItems":1},{"type":"object","required":["value","tolerance"],"properties":{"value":{"type":"number"},"tolerance":{"type":"number"}}}]},
+"accessibilityAlt":{"type":"string"},"retryGroup":{"type":"string"},
+"provenance":{"type":"object","required":["author","status"],"properties":{"author":{"type":"string"},"reviewedBy":{"type":["string","null"]},"status":{"enum":["draft","reviewed","approved"]}}}}}
