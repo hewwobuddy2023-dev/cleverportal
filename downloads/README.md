@@ -1,0 +1,1 @@
+Eight original theory MIDI exercises, not finished song ideas. Import into a neutral instrument, set 96 BPM, and compare the events to exercise_notes.csv. Use your own sounds. The sub register example is intended for an oscillator, not the piano. The interval example changes every beat; other examples change each bar. All files round-trip verified for note counts.
