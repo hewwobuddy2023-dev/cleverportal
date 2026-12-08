@@ -16,7 +16,7 @@
           "7",
           "8"
         ],
-        "explanation": "Octave = 12 semitones."
+        "explanation": "The keyboard pattern repeats after 12 adjacent-key moves. Count from C to the next C: there are 12 semitones, even though only 7 letter names recur."
       },
       {
         "q": "Which FL note is MIDI 69?",
@@ -26,7 +26,7 @@
           "A4",
           "C5"
         ],
-        "explanation": "A5 is 440 Hz."
+        "explanation": "MIDI note 69 is the standard 440 Hz A. FL names this A5; scientific notation names it A4."
       },
       {
         "q": "A tone at 220 Hz moved up an octave has what frequency?",
@@ -36,7 +36,7 @@
           "232 Hz",
           "330 Hz"
         ],
-        "explanation": "MIDI 60 is 261.626 Hz; MIDI 61 is 277.183 Hz. Multiply by 2^(1/12) for each upward semitone. MIDI 72 is twice MIDI 60. On a sine oscillator these values are easy to verify with a spectrum meter; a bright saw will also show integer multiples."
+        "explanation": "Moving up an octave doubles the frequency. 220 × 2 = 440 Hz."
       },
       {
         "q": "Which is middle C in FL Studio?",
@@ -150,7 +150,7 @@
           "5 semitones",
           "12 semitones"
         ],
-        "explanation": "The perfect fifth is seven adjacent keys."
+        "explanation": "Count seven moves including black keys: C→C#→D→D#→E→F→F#→G. This is a perfect fifth."
       },
       {
         "q": "Using interval spelling, C to Eb is a…",
@@ -170,7 +170,7 @@
           "Perfect fourth",
           "Minor sixth"
         ],
-        "explanation": "C#4 to E4 is 3 semitones; E4 to G#4 is 4. C#4 to G#4 is 7. C#4 to D#5 is 14, a major ninth. Invert a minor third by moving its bottom note above the other: the result is a major sixth, 9 semitones."
+        "explanation": "A minor third spans 3 semitones. Moving the lower note above the upper note leaves 12 − 3 = 9 semitones, a major sixth."
       }
     ],
     "resources": [
@@ -268,7 +268,7 @@
           "2.4 seconds",
           "16 seconds"
         ],
-        "explanation": "At 96 BPM, 60/96 = 0.625 s per beat. Eight bars of 4/4 are 20 seconds. Step 7 (one-indexed) is beat 2-and: time 6 × 0.15625 = 0.9375 s after the bar begins. A dotted eighth is three sixteenths, 468.75 ms."
+        "explanation": "At 100 BPM, one quarter-note beat lasts 60/100 = 0.6 s. Four bars of 4/4 contain 16 beats, so 16 × 0.6 = 9.6 s."
       }
     ],
     "resources": [
@@ -333,7 +333,7 @@
           "MIDI file name",
           "Tempo alone"
         ],
-        "explanation": "A MIDI-60 sample has a C5 root in FL. If assigned root C3 incorrectly, playing C5 transposes it two octaves. Check root and coarse pitch independently. A 2-second sample at +12 semitones played by resampling lasts about 1 second unless stretched or looped."
+        "explanation": "Release controls how long a synthesizer fades after receiving note-off. It does not control how long the key was held; that is the MIDI note duration."
       }
     ],
     "resources": [
@@ -393,7 +393,7 @@
           "Different instruments and unrelated roots",
           "Always listen to the same exact recording"
         ],
-        "explanation": "Play C5, then G5. Sing the upper note before replaying. Now use F#4 to C#5: the same perfect fifth. Compare a major triad and a minor triad with the same root and volume. Finally use the same chord in first inversion: identify quality despite bass movement."
+        "explanation": "If the root, instrument and perceived level stay constant, you hear the effect of moving the third by one semitone rather than confusing it with a new key or louder sound."
       }
     ],
     "resources": [
@@ -458,7 +458,7 @@
           "The song key",
           "The note names"
         ],
-        "explanation": "Make Lead, Chords and Bass channels, assign separate inserts, and route them to a Music bus. Keep the bus routed to Master. If a channel is also directly routed to Master unintentionally, the same sound may be doubled. Solo and mute each insert to verify the graph."
+        "explanation": "If an insert reaches the master through a bus and also directly, its signal can be summed twice. Inspect both routes and keep only the intended one."
       }
     ],
     "resources": [
@@ -502,7 +502,7 @@
           "48",
           "69"
         ],
-        "explanation": "A treble-clef note on the first line is E4 in scientific notation, MIDI 64, FL E5. In bass clef the second space from bottom is C3, MIDI 48, FL C4. Translate by MIDI rather than octave labels."
+        "explanation": "Middle C is MIDI note 60, approximately 261.63 Hz. FL Studio calls it C5; scientific notation calls it C4."
       },
       {
         "q": "FL C4 corresponds to which MIDI number?",
@@ -584,7 +584,7 @@
           "3",
           "6"
         ],
-        "explanation": "At a dotted-quarter pulse of 80 BPM, each 6/8 bar lasts 1.5 s; at quarter=80 in 3/4 each bar lasts 2.25 s. A dotted quarter equals three eighths."
+        "explanation": "Six eighth notes in 6/8 normally form two groups of three. Each group is one dotted-quarter beat, so there are two main beats."
       },
       {
         "q": "A dotted quarter equals how many eighths?",
@@ -719,7 +719,7 @@
           "Always C",
           "The loudest note"
         ],
-        "explanation": "In major, sing do–mi–sol–mi–do; in do-based minor, do–me–sol–me–do. Verify after attempting, not before. Shift the root by a tone and retain the interval relationships."
+        "explanation": "In movable-do solfège, do labels the tonic (the home note), regardless of absolute pitch. If the key changes, the note called do changes too."
       },
       {
         "q": "What changes when a movable-do exercise is transposed?",
@@ -789,7 +789,7 @@
           "Add mastering effects",
           "Guess the artist"
         ],
-        "explanation": "Use the original interval MIDI exercise, have someone play a random sequence or use the ear trainer, then write the intervals without seeing the answers. For chords, predict bass and quality before checking."
+        "explanation": "Identify the pulse first so you can place note onsets in time. A reference pitch helps you hear relative pitch distances before identifying each note."
       },
       {
         "q": "What can you compare to ground truth?",
@@ -882,7 +882,7 @@
           "F# major",
           "D major"
         ],
-        "explanation": "C# natural minor: C# D# E F# G# A B. E major uses exactly these notes but begins on E. C# major instead contains E#, A#, B# (FL displays enharmonic equivalents). Make two loops using the same seven keys, one ending on C# and another emphasizing E."
+        "explanation": "The relative major is three semitones above the natural-minor tonic. F#→G→G#→A, so F# minor and A major have the same seven natural-scale pitches."
       }
     ],
     "resources": [
@@ -932,7 +932,7 @@
           "C# A B A",
           "C# D# E F#"
         ],
-        "explanation": "Count within the natural minor scale."
+        "explanation": "Number the C# natural minor scale C# D# E F# G# A B from 1 to 7. Select 1, 7, 6, 7: C#, B, A, B."
       },
       {
         "q": "Does the numeric progression specify note lengths?",
@@ -942,7 +942,7 @@
           "Yes, always one bar",
           "Yes, always eighths"
         ],
-        "explanation": "Rhythm is a separate decision."
+        "explanation": "The numbers identify scale degrees or chord roots; you can hold them for any duration or play them as stabs. Rhythm is a separate instruction."
       },
       {
         "q": "In F# minor, degree 7 is what note?",
@@ -952,7 +952,7 @@
           "D",
           "G#"
         ],
-        "explanation": "In C# minor: 1 C#, 7 B, 6 A. Stack every other scale note from each: C# E G#; B D# F#; A C# E; B D# F#. Bass roots C#3 B2 A2 B2 yield roughly 69.3, 61.7, 55.0, 61.7 Hz. Transpose to F# minor: F#m, E, D, E. Preserve the shape, not the absolute keys."
+        "explanation": "F# natural minor contains F# G# A B C# D E. Counting the notes gives E as degree 7."
       },
       {
         "q": "In A natural minor, 1–7–6–7 gives which roots?",
@@ -1146,7 +1146,7 @@
           "0 4 7",
           "0 3 6"
         ],
-        "explanation": "Minor third plus perfect fifth."
+        "explanation": "A minor triad uses its root, a note 3 semitones higher and a note 7 semitones higher. All offsets are measured from the root."
       },
       {
         "q": "C# E G# is...",
@@ -1166,7 +1166,7 @@
           "0, 3, 7",
           "0, 4, 7"
         ],
-        "explanation": "F# minor is F# A C#. F# major replaces A with A#. F# diminished instead uses F# A C. Play these at matched loudness and identical rhythm. The altered third distinguishes major/minor; the lowered fifth makes the diminished triad less stable in tonal contexts."
+        "explanation": "An augmented triad is a major triad with its fifth raised one semitone: 0, 4, 8. For C, that is C, E, G#."
       }
     ],
     "resources": [
@@ -1416,7 +1416,7 @@
           "Eight",
           "Four"
         ],
-        "explanation": "Hold C#m for two bars, A for one and B for one. The harmonic rhythm is 2+1+1 bars. Then play the same four bars with offbeat stabs. The harmonic identities are unchanged. Next compare C#m–B–A–B at one chord per bar with the same progression twice as fast."
+        "explanation": "Re-striking the same chord changes its articulation, not its harmonic identity. No new chord replaces the original, so there are zero harmonic changes."
       }
     ],
     "resources": [
@@ -1655,7 +1655,7 @@
           "Cadd9 uses a minor third",
           "They always contain the same notes"
         ],
-        "explanation": "C#m9 = C# E G# B D#. Use C#3 sub and E4 G#4 B4 D#5 on the keys. Compare with C#m (remove B and D#) and C#m7 (remove D# only). D# is a major ninth relative to C#; it does not make the chord major."
+        "explanation": "Cadd9 is C E G D; Cmaj9 is C E G B D. The added B is the major seventh that distinguishes the two chord symbols."
       }
     ],
     "resources": [
@@ -2076,7 +2076,7 @@
           "3 rises",
           "2 lowers"
         ],
-        "explanation": "F# natural minor F# G# A B C# D E; harmonic minor E# replaces E; Dorian replaces D with D#; Phrygian replaces G# with G. Try a repeated F# pedal with a G natural upper tone, then G#; compare close dissonance with a whole step."
+        "explanation": "Dorian raises scale degree 6 relative to natural minor. In F# minor that changes D to D#, while the minor third A stays unchanged."
       }
     ],
     "resources": [
@@ -2158,7 +2158,7 @@
           "Raise its third a semitone",
           "Replace its root"
         ],
-        "explanation": "Compare F#2 A2 C#3 E3 with F#2 bass plus A4 C#5 E5. Both imply F#m7, but the second leaves low-frequency space. Try moving just E5 down to E4, keeping everything else constant. The perceived upper melody changes."
+        "explanation": "Moving a note by 12 semitones changes its register, not its pitch class. C#4 and C#5 are both C#."
       },
       {
         "q": "Moving C#5 to D5 changes the voice by…",
@@ -2324,7 +2324,7 @@
           "Voices move in exact parallel",
           "Both voices hold"
         ],
-        "explanation": "Against bass C4–D4–E4–F4, try upper E4–F4–G4–A4 (parallel thirds), then upper G4–F4–G4–A4 (vary motion). Sing each separately and compare independence. End on a stable interval."
+        "explanation": "In contrary motion, one voice rises while the other falls. Parallel motion would move both in the same direction while preserving their interval."
       },
       {
         "q": "One voice holds while the other moves. What motion?",
@@ -2529,7 +2529,7 @@
           "i to iv",
           "A full modulation necessarily"
         ],
-        "explanation": "In A minor use E7→Am (primary dominant), then A7→Dm (V7/iv). A7 contains C#, leading to D. Return via E7 to Am. Compare Dm preceded by diatonic Am versus A7."
+        "explanation": "In C major, G is V. D7 (D F# A C) is the dominant seventh that leads to G, so it is written V7/V."
       },
       {
         "q": "A7 resolving to Dm in A minor is what?",
@@ -2865,7 +2865,7 @@
           "G and D",
           "A and E"
         ],
-        "explanation": "Dm7 (D F A C) → G7 (G B D F) → Cmaj7 (C E G B). Play only F4 C5 → F4 B4 → E4 B4 with separate bass D3 G2 C3. Hear how little motion conveys the progression."
+        "explanation": "The third B and minor seventh F reveal the dominant-seventh quality of G7. In a resolution to C, F often falls to E and B may rise to C."
       },
       {
         "q": "What can a shell voicing omit?",
@@ -3913,7 +3913,7 @@
           "Absolute frequency",
           "Instrument preset"
         ],
-        "explanation": "Write a three-note ascending motif A4 C5 D5 and a diatonic sequence C5 E5 F5. Save G5 as the only peak in bar 4, then descend. Compare to a version starting at G5."
+        "explanation": "Contour is the sequence of directions (up, down, same). Exact transposition preserves both contour and interval sizes; a diatonic sequence may preserve contour but alter interval sizes."
       },
       {
         "q": "Rhythm stays fixed but a motif moves up in pitch. What technique?",
@@ -4486,7 +4486,7 @@
           "Vibrato",
           "Portamento"
         ],
-        "explanation": "At 96 BPM a one-bar LFO cycle lasts 2.5 s, rate 0.4 Hz. An eighth-note cycle lasts 0.3125 s, rate 3.2 Hz. Modulate a pad's cutoff gently with the first; compare pitch modulation of ±5 cents and ±100 cents."
+        "explanation": "An LFO that changes amplitude creates periodic changes in volume, called tremolo. Vibrato changes pitch instead."
       }
     ],
     "resources": [
@@ -4808,7 +4808,7 @@
           "Root note",
           "Sample bit depth"
         ],
-        "explanation": "At 96 BPM, quarter delay=625 ms, eighth=312.5 ms, dotted eighth=468.75 ms. Play one short note with low feedback, then compare 20% versus 60%. Use a send with a high-pass on the effect return to reduce low-frequency accumulation."
+        "explanation": "Feedback sends part of the delayed signal back into the delay input, creating additional decaying repeats. Higher feedback usually creates more audible repeats."
       }
     ],
     "resources": [
@@ -5682,7 +5682,7 @@
           "10 dB",
           "20 dB"
         ],
-        "explanation": "Threshold −18 dBFS, input −10, ratio 4:1: static output −16, reduction 6 dB. Set a slow attack on your own snare, then fast attack, match output and compare transient. Use meter readings as evidence but judge the mix."
+        "explanation": "For a settled signal with a hard knee, divide the level above threshold by the ratio: 10/2 = 5 dB above threshold before makeup gain."
       },
       {
         "q": "Threshold −18 dBFS, steady input −6 dBFS, ratio 3:1. Output before makeup is…",
@@ -6002,7 +6002,7 @@
           "MIDI velocity",
           "Tempo"
         ],
-        "explanation": "Drive a sine into soft saturation and observe new harmonics. Compare clipped vs unclipped kick at equal perceived loudness. Export a premaster and a limited version; record peak, true peak and integrated loudness if available. Listen for transient loss and fatigue."
+        "explanation": "A true-peak meter estimates the highest level of the reconstructed waveform between samples. A sample-peak meter only examines the stored sample values."
       }
     ],
     "resources": [
@@ -6067,7 +6067,7 @@
           "44.1 kHz",
           "88.2 kHz"
         ],
-        "explanation": "At 48 kHz, Nyquist=24 kHz. A naive 30 kHz sinusoid samples as an 18 kHz alias. At 16 bits theoretical SNR is about 98 dB for the stated conditions. Record a dry vocal or room sound at conservative level; inspect noise and clipping."
+        "explanation": "The Nyquist frequency is half the sample rate. 44.1/2 = 22.05 kHz."
       }
     ],
     "resources": [
@@ -6413,7 +6413,7 @@
           "89%",
           "100%"
         ],
-        "explanation": "Our previous YourMT3 synthetic benchmark reported 94.85% note-onset F1 at 100 ms tolerance. That is not commercial-song accuracy. If 90 predictions match 80 true notes out of 100, precision=80/90, recall=80/100 and F1=2PR/(P+R). Check pitch and onset together."
+        "explanation": "Recall is the fraction of actual notes successfully detected. 80 matched / 100 actual = 0.8, or 80%. False extra notes affect precision instead."
       }
     ],
     "resources": [
@@ -6629,7 +6629,7 @@
           "Quiz completion alone",
           "Buying more presets"
         ],
-        "explanation": "For an original three-minute track, keep FLP, bounced stems aligned from bar one, premaster, master, MIDI, a notes file, and rights/credits ledger. Ask a listener to identify the strongest and weakest sections without telling them which version is newest. Compare revisions at matched loudness."
+        "explanation": "A finished original track plus before/after revisions shows composition, sound selection, arrangement, mixing and the ability to respond to critique. A quiz alone cannot establish those skills."
       }
     ],
     "resources": [
@@ -6685,7 +6685,7 @@
           "A synthetic transcription F1 alone",
           "Number of plugins"
         ],
-        "explanation": "For three original records, prepare a two-minute explanation of each hook, harmony, bass, arrangement and mix. Include one rejected version and why it failed. Invite independent listeners to evaluate without seeing your self-rating."
+        "explanation": "Independent listeners and documented revisions assess how the music communicates its intended effect. Technical measurements can catch defects, but cannot determine whether a melody or arrangement is artistically successful."
       },
       {
         "q": "Which defect is objectively checkable?",
