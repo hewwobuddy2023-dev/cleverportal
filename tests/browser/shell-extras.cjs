@@ -120,6 +120,30 @@ const expectedMiss = u => u.endsWith('/favicon.ico') || /\/content\/video\/lesso
     assert.equal(pf[0].objectiveId, 'portfolio:04');
     console.log('ok - #/portfolio: reflection of ' + reflection.length + ' characters persisted after reload');
 
+    // ---- 2b. Portfolio timeline (T-24): saved entries, newest first, read-only; S4-PORTFOLIO links to it ----
+    await p.goto(U + '#/portfolio');
+    await p.waitForSelector('#pf-tl li');
+    assert.equal(await p.locator('#pf-tl li').count(), 1, 'the saved entry is listed on the timeline');
+    assert.match(await p.locator('#pf-tl li').first().innerText(), /Gate timing check/);
+    assert.match(await p.locator('#pf-tl li').first().innerText(), /Lesson 04/);
+    await p.fill('#pf-title', 'Mix bus check');
+    await p.selectOption('#pf-lesson-sel', '06');
+    await p.fill('#pf-reflection', 'I compared the bus meter with the reference and kept the level that matched the route.');
+    await p.check('#pf-c-exported');
+    await p.check('#pf-c-reflected');
+    await p.click('#pf-save');
+    await p.waitForFunction(() => document.querySelectorAll('#pf-tl li').length === 2);
+    assert.match(await p.locator('#pf-tl li').first().innerText(), /Mix bus check/, 'newest entry first');
+    assert.equal(await p.locator('#pf-timeline input, #pf-timeline textarea, #pf-timeline select, #pf-timeline button').count(), 0, 'timeline is review only: no edit controls');
+    await p.reload();
+    await p.waitForSelector('#pf-tl li');
+    assert.equal(await p.locator('#pf-tl li').count(), 2, 'timeline entries survive reload');
+    await p.goto(U + '#/stage/S4-PORTFOLIO');
+    await p.waitForSelector('#stg-h');
+    assert.equal(await p.locator('main a[href="#/portfolio"]').count(), 1, 'S4-PORTFOLIO links to the portfolio page');
+    assert.match(await p.textContent('main'), /2 entries saved/, 'stage page counts the saved entries');
+    console.log('ok - #/portfolio timeline: entries listed newest first, review only, survive reload; S4-PORTFOLIO links to it');
+
     // ---- 3. AcademyAudio stopAll on route change ----
     await p.goto(U + '#/progress');
     await p.waitForFunction(() => window.AcademyShell && typeof AcademyShell.audio === 'function' && AcademyShell.audio());

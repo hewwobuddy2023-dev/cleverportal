@@ -231,6 +231,95 @@ const expectedMiss = u => u.endsWith('/favicon.ico') || /\/content\/video\/lesso
     console.log('ok - 320, 390 and 1280 px: no horizontal overflow on welcome, stage (locked and elective) and lesson with nav');
 
     });
+    // ---- 8. T-29: reduced motion on the outline sheet, 200% zoom proxy, and a no-op button audit ----
+    await run('T-29 reduced motion covers the outline sheet', async () => {
+      const r = await (await b.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' })).newPage();
+      await r.goto(U + '#/lesson/06');
+      await r.waitForSelector('#lesson-h');
+      await r.click('#menu');
+      await r.waitForSelector('#outline.open');
+      const d = await r.evaluate(() => { const o = document.getElementById('outline'), t = o.querySelector('.stg-t'); const cs = getComputedStyle(o), ct = getComputedStyle(t); return [cs.transitionDuration, cs.animationDuration, ct.transitionDuration, ct.animationDuration]; });
+      assert.deepEqual(d, ['0s', '0s', '0s', '0s'], 'outline and stage rows have no transition or animation under reduced motion');
+      console.log('ok - T-29 reduced motion: outline sheet and its stage rows have 0s transitions and animations');
+    });
+    await run('T-29 200% zoom proxy (640x480 at deviceScaleFactor 2): no horizontal overflow', async () => {
+      const ctx = await b.newContext({ viewport: { width: 640, height: 480 }, deviceScaleFactor: 2 });
+      const z = await ctx.newPage();
+      z.on('pageerror', e => errs.push(e.message));
+      z.on('console', m => { if (m.type() === 'error' && !expectedMiss(m.location().url || '')) errs.push(m.text()); });
+      await z.addInitScript(() => { if (!localStorage.getItem('producer-academy-prefs-v1')) localStorage.setItem('producer-academy-prefs-v1', JSON.stringify({ schema: 1, experience: '', welcome: 'done' })); });
+      const routes = ['#/', '#/welcome', '#/stage/S1-GRID', '#/lesson/06', '#/search/eq', '#/portfolio', '#/progress', '#/notes', '#/review'];
+      const bad = [];
+      for (const route of routes) {
+        await z.goto(U + route);
+        await z.waitForSelector('h1');
+        await z.waitForTimeout(120);
+        const over = await z.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        if (over > 0) bad.push(route + ' +' + over + 'px');
+      }
+      await z.goto(U + '#/lesson/06');
+      await z.waitForSelector('#lesson-h');
+      await z.click('#menu');
+      await z.waitForSelector('#outline.open');
+      if ((await z.evaluate(() => document.documentElement.scrollWidth - innerWidth)) > 0) bad.push('outline sheet open');
+      await ctx.close();
+      assert.deepEqual(bad, [], 'overflow at 200% proxy');
+      console.log('ok - T-29 200% zoom proxy: no horizontal overflow on ' + routes.length + ' routes and the open outline sheet');
+    });
+    await run('T-29 no-op audit: each enabled button on the main routes changes something; each disabled button gives a reason', async () => {
+      const routes = [
+        { hash: '#/', cursor: null }, { hash: '#/welcome', cursor: null }, { hash: '#/stage/S1-SETUP', cursor: null }, { hash: '#/stage/E-LITERACY', cursor: null },
+        { hash: '#/lesson/06', cursor: null }, { hash: '#/lesson/06', cursor: 'try' }, { hash: '#/lesson/06', cursor: 'check' }, { hash: '#/lesson/06', cursor: 'reflect' }, { hash: '#/lesson/06', cursor: 'sources' },
+        { hash: '#/lesson/40', cursor: null }, { hash: '#/search/eq', cursor: null }, { hash: '#/progress', cursor: null }, { hash: '#/notes', cursor: null },
+        { hash: '#/portfolio', cursor: null }, { hash: '#/review', cursor: null }, { hash: '#/exam/S1-SETUP', cursor: null }
+      ];
+      const dead = [], unexplained = [], counted = [];
+      const probe = async (route, index) => {
+        const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+        await ctx.addInitScript(c => { localStorage.setItem('producer-academy-prefs-v1', JSON.stringify({ schema: 1, experience: '', welcome: 'done' })); if (c) localStorage.setItem('academy-cursor:06', c); }, route.cursor);
+        const p = await ctx.newPage();
+        const local = [];
+        p.on('pageerror', e => errs.push(e.message));
+        p.on('console', m => { if (m.type() === 'error' && !expectedMiss(m.location().url || '')) errs.push(m.text()); });
+        let downloads = 0;
+        p.on('download', () => { downloads++; });
+        await p.goto(U + route.hash);
+        await p.waitForSelector('h1');
+        await p.waitForTimeout(150);
+        const list = await p.evaluate(() => {
+          const btns = [...document.querySelectorAll('button')].filter(x => x.getClientRects().length > 0);
+          const enabled = btns.filter(x => !x.disabled), disabled = btns.filter(x => x.disabled);
+          const reason = x => { if (x.title) return true; const d = x.getAttribute('aria-describedby'); return !!(d && (document.getElementById(d) || {}).textContent && document.getElementById(d).textContent.trim()); };
+          enabled.forEach((x, i) => x.setAttribute('data-probe', String(i)));
+          return { enabled: enabled.length, disabledNoReason: disabled.filter(x => !reason(x)).map(x => (x.id || x.textContent.trim()).slice(0, 40)) };
+        });
+        if (index === 0) { if (list.disabledNoReason.length) unexplained.push(route.hash + (route.cursor ? ' [' + route.cursor + ']' : '') + ': ' + list.disabledNoReason.join(', ')); }
+        if (index >= list.enabled) { await ctx.close(); return { n: list.enabled }; }
+        await p.evaluate(() => {
+          window.__fx = 0;
+          new MutationObserver(() => { window.__fx++; }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+          window.addEventListener('hashchange', () => { window.__fx++; });
+          document.addEventListener('focusin', () => { window.__fx++; });
+        });
+        const label = await p.evaluate(i => (document.querySelector('[data-probe="' + i + '"]').textContent.trim() || document.querySelector('[data-probe="' + i + '"]').id || '(unnamed)').slice(0, 50), index);
+        await p.click('[data-probe="' + index + '"]');
+        await p.waitForTimeout(300);
+        const fx = await p.evaluate(() => window.__fx);
+        const effect = fx > 0 || downloads > 0;
+        if (!effect) dead.push(route.hash + (route.cursor ? ' [' + route.cursor + ']' : '') + ' "' + label + '"');
+        else counted.push(1);
+        await ctx.close();
+        return { n: list.enabled };
+      };
+      for (const route of routes) {
+        const first = await probe(route, 0);
+        for (let i = 1; i < first.n; i++) await probe(route, i);
+      }
+      assert.deepEqual(unexplained, [], 'disabled buttons without a reason: ' + unexplained.join(' | '));
+      assert.deepEqual(dead, [], 'enabled buttons with no visible effect (no-op): ' + dead.join(' | '));
+      console.log('ok - T-29 no-op audit: ' + counted.length + ' enabled buttons clicked on ' + routes.length + ' route states, each with a visible effect; no console or page errors');
+    });
+
     if (failures.length) throw new Error('failed sections: ' + failures.join(' | '));
     assert.deepEqual(errs, [], 'no page errors: ' + errs.join(' | '));
     console.log('shell-ux browser test passed');

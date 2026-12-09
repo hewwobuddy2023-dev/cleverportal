@@ -222,7 +222,7 @@
       getDraft: function () { return Object.assign({}, draft); },
       submit: doSave,
       timeline: refreshTimeline,
-      destroy: function () { if (root_.parentNode) root_.parentNode.removeChild(root_); }
+      destroy: function () { if (root_.parentNode) root_.parentNode.removeChild(root_); if (tl.parentNode) tl.parentNode.removeChild(tl); }
     };
   }
 

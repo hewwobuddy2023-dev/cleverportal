@@ -190,5 +190,24 @@ t('loads as plain browser scripts (AcademyState global) and saves through it', (
   eq(AS.loadCanonical(st).state.evidence.filter(x => x.method === 'portfolio').length, 1);
 });
 
+console.log('# timeline (T-24)');
+t('timelineOf lists only portfolio entries, newest first, with title, checklist count, reflection and file name only', () => {
+  const mk = (at, id, extra) => AS.makeEvidence(Object.assign({ lessonId: '04', objectiveId: 'portfolio:04', attemptId: 'portfolio-' + at, method: 'portfolio', origin: 'portfolio', at, rubricVersion: 'portfolio-v1',
+    outcome: { pass: true, checked: 4, total: 4, manual: true, title: 'Entry ' + id, reflection: REFLECTION, reflectionChars: REFLECTION.length, file: { name: 'drums.flp', size: 2048, type: '', lastModified: 0 } } }, extra || {}));
+  const quiz = AS.makeEvidence({ lessonId: '04', objectiveId: '04:check', attemptId: 'q1', method: 'quiz', outcome: { pass: true } });
+  const items = [mk(1767225600000, 'old'), quiz, mk(1767312000000, 'new', { outcome: { pass: false, checked: 2, total: 4, manual: true, title: 'New one', reflection: REFLECTION, reflectionChars: REFLECTION.length, file: null } })].map(x => x.data || x);
+  const list = P.timelineOf(items);
+  eq(list.length, 2, 'quiz evidence is not on the portfolio timeline');
+  eq(list.map(x => x.title), ['New one', 'Entry old'], 'newest first');
+  eq(list[0].checked + '/' + list[0].total, '2/4');
+  eq(list[1].file, 'drums.flp', 'file name only');
+  eq(list[0].date, '2026-01-02', 'date from the saved time');
+  ok(!('content' in list[1]) && !('size' in list[1]), 'no file contents or sizes are carried into the timeline');
+});
+t('timelineOf tolerates missing or malformed input', () => {
+  eq(P.timelineOf(undefined), []);
+  eq(P.timelineOf([null, 'x', { method: 'portfolio' }]), []);
+});
+
 console.log('\n' + pass + ' pass, ' + fail + ' fail');
 if (fail) process.exit(1);

@@ -84,6 +84,11 @@ function render(el,l,ctx){
     /* Start/Resume only moves focus to the lab; the lab stays mounted and nothing is gated by the intro. */
     s.querySelectorAll('[data-lab-start]').forEach(b=>b.onclick=()=>{const box=$('#practical-box-'+b.dataset.labStart);if(box){box.focus();box.scrollIntoView&&box.scrollIntoView({block:'start'});}});
     prs.forEach((pr,i)=>{const r=pr.mount($('#practical-box-'+i));if(typeof r==='function')cleanups.push(r);else if(r&&typeof r.destroy==='function')cleanups.push(()=>r.destroy());});
+    /* A disabled Submit must say why (no-op audit, T-29). The Score Lab draws its button; this keeps a reason on it while it is disabled. */
+    const WHY='Enabled only after a passing Score Lab result for the current attempt. Press Score Lab first.';
+    const explainSubmit=()=>{s.querySelectorAll('button[id^="sl-submit"]').forEach(b=>{if(b.disabled&&b.title!==WHY)b.title=WHY;else if(!b.disabled&&b.title===WHY)b.removeAttribute('title');});};
+    explainSubmit();
+    if(typeof MutationObserver==='function'&&prs.length){const ob=new MutationObserver(explainSubmit);ob.observe(s,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']});cleanups.push(()=>ob.disconnect());}
     $('#pr').onchange=e=>{ctx.setPractice(l.id,e.target.checked);draw();};wire(s);}
   function check(s){const attempt=ev().attempts||0,seed=attempt*7919+parseInt(l.id,10)*31+1,qs=(l.questions||[]).map((q,i)=>presentQuestion(q,seed+i)),m=parts();
     s.innerHTML=`<article><h2>Knowledge check</h2><p>All ${qs.length} must be correct. ${m.quiz?'<b>Passed ✓</b> for the current question bank.':''}</p><form id="qf">${qs.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.options.map(o=>`<label><input type="radio" name="q${i}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}<div class="fb" aria-live="polite"></div></fieldset>`).join('')}<button class="primary" type="submit">Submit answers</button></form><div id="qr"></div></article>`;
@@ -92,6 +97,8 @@ function render(el,l,ctx){
       ctx.recordQuiz(l.id,{right:g.right,total:g.total,sig:bankSig(l),passed:g.right===g.total,results:g.results.map(r=>r.ok)});
       if(ctx.announceResult)ctx.announceResult(g.right===g.total?'Knowledge check passed: '+g.right+' of '+g.total+' correct.':'Knowledge check: '+g.right+' of '+g.total+' correct. 100% is required; retry is available.');$('#qr').innerHTML=g.right===g.total?'<b>100% — passed.</b>'+next():`<b>${g.right}/${g.total}.</b> 100% is required; retry reshuffles options. <button type="button" id="rt">Retry</button>`;if($('#rt'))$('#rt').onclick=()=>draw();wire($('#qr'));};}
   function reflect(s){const saved=ev().note||'',dr=ctx.draft&&ctx.draft.get(l.id),restored=!!dr&&dr.text!==saved;
+    /* A restored draft is saved as the note, the same way typing is (a reload drops the pending save). */
+    if(restored)ctx.setNote(l.id,dr.text);
     s.innerHTML=`<article><h2>Reflect</h2><p>Write what you did, what you observed and what you would change (20+ characters; self-reported).</p>${restored?'<p class="draft-note" role="status">Restored an unsaved draft of this note from this browser.</p>':''}<textarea id="note" rows="6">${esc(restored?dr.text:saved)}</textarea></article>${next()}`;$('#note').oninput=e=>{ctx.setNote(l.id,e.target.value);const st=el.querySelector('.mastery');const m=parts();st.innerHTML=m.mastered?'<b>Lesson mastered ✓</b>':st.innerHTML;};wire(s);}
   function sources(s){s.innerHTML=`<article><h2>Sources and further study</h2><ul>${(l.resources||[]).map(r=>`<li><a href="${esc(r[1])}" target="_blank" rel="noopener noreferrer">${esc(r[0])} ↗</a>${r[2]?' — '+esc(r[2]):''}</li>`).join('')}</ul><p>${esc(l.reading_task||'')}</p></article>`;}
   draw();
