@@ -275,3 +275,45 @@ const itemMap = {
 };
 fs.writeFileSync(path.join(root, 'app/data/item-map.json'), JSON.stringify(itemMap, null, 1) + '\n');
 console.log(`item-map.json: ${items.length} items, ${itemMap['lab-or-practice-only'].length} lab-or-practice-only objectives`);
+
+// ---------- 8. glossary + headings derived from root curriculum.json (app/data/glossary.json) ----------
+// Glossary: a sentence in a lesson's explanatory fields (lecture, body, detail, worked) that defines a term with
+//   "<Term> is|are|means|refers to ..." (optional leading The/A/An). The entry stores that whole sentence verbatim as
+//   `definition` plus the field it came from; tests/course.test.js checks every definition occurs verbatim in that field.
+//   Sentences that negate ("X is not ..."), contain digits in the term, or start with a determiner/pronoun are skipped.
+// Headings: the lesson title, the demo title (if any) and each linked resource title, all verbatim from curriculum.json.
+//   No text is written by hand; a lesson with fewer than three usable headings is reported, not padded.
+const GLOSS_FIELDS = ['lecture', 'body', 'detail', 'worked'];
+const GLOSS_RE = /^(?:(?:The|A|An) )?([A-Za-z][A-Za-z0-9#\/\-]*(?: [A-Za-z0-9#\/\-]+){0,2}) (is|are|means|refers to|measures|describes|names|counts|denotes|controls|determines) (.+)$/;
+const NOT_TERM = new Set('this that these those it its there here each every both one two three four five six seven eight nine ten which what who whom when where if then also note such same their they he she we you your our not no all some many most any other next once from in on for with at by to of as after before during while below above'.split(' '));
+const TERM_BAD = new Set('the of to is are was be do does did have has had can will would should may might must whether treats decide detected existing make makes use uses get gets let lets need needs keep keeps which that for in on at by with from or and'.split(' '));
+const splitSentences = t => String(t || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-Z])/).map(s => s.trim()).filter(Boolean);
+const glossaryOut = {}, headingsOut = {};
+for (const l of cur) {
+  const seen = new Set(), entries = [];
+  for (const field of GLOSS_FIELDS) for (const sent of splitSentences(l[field])) {
+    const m = sent.match(GLOSS_RE);
+    if (!m) continue;
+    const [, term, verb, rest] = m;
+    if (/\d/.test(term) || NOT_TERM.has(term.split(' ')[0].toLowerCase()) || term.split(' ').some(w => TERM_BAD.has(w.toLowerCase())) || /^not\b/.test(rest) || rest.length < 12 || sent.length > 260) continue;
+    const key = term.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    entries.push({ term, definition: sent, source: 'curriculum.json', field });
+  }
+  glossaryOut[l.id] = entries;
+  const hs = [];
+  const addH = (heading, field) => { if (typeof heading === 'string' && heading.trim() && !hs.some(h => h.heading === heading)) hs.push({ heading: heading.trim(), source: 'curriculum.json', field }); };
+  addH(l.title, 'title');
+  if (l.demo && typeof l.demo.title === 'string') addH(l.demo.title, 'demo.title');
+  (l.resources || []).forEach((r, i) => addH(r[0], `resources[${i}][0]`));
+  headingsOut[l.id] = hs;
+}
+const glossaryDoc = {
+  schemaVersion: 1, generatedBy: 'app/data/build-course.mjs', source: 'curriculum.json (root, read-only)',
+  rule: 'glossary: defining sentence "<Term> is|are|means|refers to ..." in lecture/body/detail/worked, stored verbatim; headings: title, demo.title, resources[i][0] verbatim',
+  glossary: glossaryOut, headings: headingsOut,
+};
+fs.writeFileSync(path.join(root, 'app/data/glossary.json'), JSON.stringify(glossaryDoc, null, 1) + '\n');
+const gCount = Object.values(glossaryOut).filter(e => e.length >= 3).length, hCount = Object.values(headingsOut).filter(e => e.length >= 3).length;
+console.log(`glossary.json: ${Object.values(glossaryOut).reduce((a, e) => a + e.length, 0)} terms; >=3 terms in ${gCount}/72 lessons; >=3 headings in ${hCount}/72 lessons`);

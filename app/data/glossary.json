@@ -1,0 +1,2315 @@
+{
+ "schemaVersion": 1,
+ "generatedBy": "app/data/build-course.mjs",
+ "source": "curriculum.json (root, read-only)",
+ "rule": "glossary: defining sentence \"<Term> is|are|means|refers to ...\" in lecture/body/detail/worked, stored verbatim; headings: title, demo.title, resources[i][0] verbatim",
+ "glossary": {
+  "10": [],
+  "11": [
+   {
+    "term": "Harmonic rhythm",
+    "definition": "Harmonic rhythm is how often chord identity changes, independent of how often notes are struck.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Harmony",
+    "definition": "Harmony is the relationship of simultaneous pitches and their progression through time.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "12": [
+   {
+    "term": "Voice leading",
+    "definition": "Voice leading describes the path of each individual chord voice from one harmony to the next.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Inversion",
+    "definition": "Inversion describes the lowest sounding chord member: root position, first inversion (third in bass), second inversion (fifth in bass).",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "13": [
+   {
+    "term": "D#",
+    "definition": "D# is a major ninth relative to C#; it does not make the chord major.",
+    "source": "curriculum.json",
+    "field": "worked"
+   }
+  ],
+  "14": [
+   {
+    "term": "Slash notation",
+    "definition": "Slash notation names a bass note: C#m/E is C#m with E in the bass.",
+    "source": "curriculum.json",
+    "field": "body"
+   },
+   {
+    "term": "C/E",
+    "definition": "C/E means C triad over E bass; C/D produces a different sonority with D below the triad.",
+    "source": "curriculum.json",
+    "field": "worked"
+   }
+  ],
+  "15": [
+   {
+    "term": "cadence",
+    "definition": "A cadence is a phrase-ending event rather than every adjacent chord pair.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "16": [
+   {
+    "term": "Modes",
+    "definition": "Modes are interval patterns relative to a tonal center: Dorian has a raised 6 versus natural minor; Phrygian has a lowered 2.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Borrowing",
+    "definition": "Borrowing is a deliberate change to expected harmony.",
+    "source": "curriculum.json",
+    "field": "detail"
+   }
+  ],
+  "17": [
+   {
+    "term": "Voicing",
+    "definition": "Voicing is the distribution of chord notes across registers.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "18": [],
+  "19": [
+   {
+    "term": "motif",
+    "definition": "A motif is a recognizable unit of musical identity, often shorter than a bar.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "20": [
+   {
+    "term": "phrase",
+    "definition": "A phrase is a coherent musical thought whose boundaries can be marked by rest, rhythmic closure, cadence or arrival on a stable tone.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "21": [
+   {
+    "term": "Appoggiaturas",
+    "definition": "Appoggiaturas are accented tensions often resolved by step.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "22": [
+   {
+    "term": "Rhythm",
+    "definition": "Rhythm is a compositional choice, not an excuse for random timing offsets.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "23": [],
+  "24": [
+   {
+    "term": "Root notes",
+    "definition": "Root notes are a starting point, not a universal rule; fifths, inversions, passing notes and pedal tones can alter how a chord is heard.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Bass rhythm",
+    "definition": "Bass rhythm is a dialogue with the user's percussion, not an automatically generated fixed pattern.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "25": [
+   {
+    "term": "countermelody",
+    "definition": "A countermelody is an independent melodic voice, not merely a doubled hook.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "26": [
+   {
+    "term": "Arrangement",
+    "definition": "Arrangement is larger-scale organization of those changes.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "27": [
+   {
+    "term": "sine",
+    "definition": "A sine is a single frequency; ideal square and triangle contain odd harmonics, with triangle harmonics decaying faster.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "28": [
+   {
+    "term": "envelope",
+    "definition": "An envelope describes how a parameter changes after a trigger.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Attack",
+    "definition": "Attack is the time to rise; decay moves from peak to sustain; sustain is a level held while a note is pressed; release controls the fade after note-off.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "29": [],
+  "30": [
+   {
+    "term": "Modulation",
+    "definition": "Modulation is a control signal altering a parameter.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Rate",
+    "definition": "Rate determines cycles per second; depth determines amount.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "envelope",
+    "definition": "An envelope is triggered by events rather than continuously cycling by default.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "LFO",
+    "definition": "An LFO is a low-frequency oscillator often used to control another parameter.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "31": [
+   {
+    "term": "Sub-bass",
+    "definition": "Sub-bass is the low-frequency foundation, not a preset category.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "32": [],
+  "33": [],
+  "34": [
+   {
+    "term": "Wet/dry",
+    "definition": "Wet/dry determines processed versus original balance.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "35": [
+   {
+    "term": "Critical listening",
+    "definition": "Critical listening means isolating a question: arrangement, register, groove, sound choice, stereo or dynamics.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "36": [
+   {
+    "term": "Song form",
+    "definition": "Song form describes sections and their relationships.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "useful energy map",
+    "definition": "A useful energy map describes density, low-end weight, brightness, loudness, rhythmic activity and anticipation separately.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "37": [],
+  "38": [],
+  "39": [
+   {
+    "term": "Gain staging",
+    "definition": "Gain staging controls signal level through a chain. dBFS is relative to digital full scale; amplitude ratios use 20 log10(A2/A1).",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Peak level",
+    "definition": "Peak level measures instantaneous amplitude; RMS approximates average power; integrated LUFS estimates perceived loudness across a program.",
+    "source": "curriculum.json",
+    "field": "detail"
+   }
+  ],
+  "40": [
+   {
+    "term": "Masking",
+    "definition": "Masking is reduced audibility due to competing sounds and depends on time, level and spectral overlap.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "41": [],
+  "42": [],
+  "43": [],
+  "44": [
+   {
+    "term": "Saturation",
+    "definition": "Saturation is nonlinear transfer that adds harmonics and alters dynamics; clipping limits excursions sharply or smoothly; limiting controls peaks dynamically.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Mastering",
+    "definition": "Mastering is final quality control and translation, not rescue of composition or mix.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Integrated loudness",
+    "definition": "Integrated loudness measures a weighted time-averaged quantity; true peak estimates intersample peaks.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "45": [
+   {
+    "term": "Sample rate",
+    "definition": "Sample rate is samples per second; bit depth controls quantization resolution for integer PCM.",
+    "source": "curriculum.json",
+    "field": "body"
+   },
+   {
+    "term": "Nyquist frequency",
+    "definition": "Nyquist frequency is half the sample rate.",
+    "source": "curriculum.json",
+    "field": "body"
+   },
+   {
+    "term": "Aliasing",
+    "definition": "Aliasing is spectral folding when out-of-band content is sampled or processed improperly.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "46": [],
+  "47": [
+   {
+    "term": "Corroboration",
+    "definition": "Corroboration means distinct evidence supports the same observation, not simply multiple tables copied from one model.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "analysis table",
+    "definition": "An analysis table is evidence, not the final explanation.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "48": [],
+  "49": [
+   {
+    "term": "Middle C",
+    "definition": "Middle C is MIDI 60 (FL C5) and uses a ledger line between staves.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "50": [],
+  "51": [
+   {
+    "term": "circle",
+    "definition": "The circle describes pitch relationships, common chord resources and efficient transposition, not mandatory progressions.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "52": [
+   {
+    "term": "Movable-do solfege",
+    "definition": "Movable-do solfege names scale relationships.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "53": [],
+  "54": [],
+  "55": [],
+  "56": [],
+  "57": [],
+  "58": [],
+  "59": [],
+  "60": [
+   {
+    "term": "Contour",
+    "definition": "Contour is the shape of pitch movement, distinct from exact intervals.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "61": [],
+  "62": [
+   {
+    "term": "Texture",
+    "definition": "Texture describes how musical lines combine: monophony, homophony, polyphony and related textures.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "63": [],
+  "64": [],
+  "65": [],
+  "66": [],
+  "67": [],
+  "68": [],
+  "69": [],
+  "70": [],
+  "71": [],
+  "72": [],
+  "01": [
+   {
+    "term": "Pitch",
+    "definition": "Pitch is a perceptual property associated with periodic vibration.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Frequency",
+    "definition": "Frequency is physical cycles per second; a complex sound can contain many frequencies while still suggesting one pitch.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "FL octave convention",
+    "definition": "The FL octave convention is a display convention, not a change in the sound itself.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "02": [
+   {
+    "term": "interval",
+    "definition": "An interval measures the distance between two notes, not the number of white keys.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "03": [
+   {
+    "term": "sixteenth-note grid",
+    "definition": "A sixteenth-note grid is a convenient representation, not a requirement that every sound start on a grid point.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "beat",
+    "definition": "A beat is a regular pulse.",
+    "source": "curriculum.json",
+    "field": "body"
+   },
+   {
+    "term": "BPM",
+    "definition": "BPM counts pulses per minute.",
+    "source": "curriculum.json",
+    "field": "body"
+   },
+   {
+    "term": "dotted eighth",
+    "definition": "A dotted eighth is three sixteenths, 468.75 ms.",
+    "source": "curriculum.json",
+    "field": "worked"
+   }
+  ],
+  "04": [
+   {
+    "term": "MIDI",
+    "definition": "MIDI is a set of performance instructions, including pitch, start, duration, velocity and channel.",
+    "source": "curriculum.json",
+    "field": "body"
+   },
+   {
+    "term": "Audio",
+    "definition": "Audio is a sampled pressure waveform.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "05": [
+   {
+    "term": "Chord quality",
+    "definition": "Chord quality is recognized by the intervals relative to the root, not by brightness of a particular instrument.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "06": [
+   {
+    "term": "Playlist",
+    "definition": "The Playlist controls when patterns and audio occur.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "Automation",
+    "definition": "Automation is parameter data, not audio.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "07": [
+   {
+    "term": "scale",
+    "definition": "A scale is ordered interval structure.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ],
+  "08": [
+   {
+    "term": "progression",
+    "definition": "A progression is an ordered series of chords, often named by the scale degree of each root.",
+    "source": "curriculum.json",
+    "field": "body"
+   }
+  ],
+  "09": [
+   {
+    "term": "triad",
+    "definition": "A triad is formed from two stacked thirds.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   },
+   {
+    "term": "chord root",
+    "definition": "A chord root is the note the structure is built on, not always its lowest sounding note.",
+    "source": "curriculum.json",
+    "field": "lecture"
+   }
+  ]
+ },
+ "headings": {
+  "10": [
+   {
+    "heading": "Diatonic chords and Roman numerals",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — Triads and seventh chords",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "11": [
+   {
+    "heading": "Chord progressions and harmonic rhythm",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — Harmony in pop/rock music",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "12": [
+   {
+    "heading": "Inversions and voice leading",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Voice leading",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Melodic keyboard-style voice-leading",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "The Keys Coach — How to Master Chord Inversions on Piano",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[4][0]"
+   }
+  ],
+  "13": [
+   {
+    "heading": "Sevenths and ninths",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Triad, seventh, ninth",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Triads and seventh chords",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "14": [
+   {
+    "heading": "Suspensions, added tones and slash chords",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Suspended fourth resolving",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "15": [
+   {
+    "heading": "Harmonic function and cadences",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Minor-key cadence",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Harmony in pop/rock music",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "16": [
+   {
+    "heading": "Harmonic minor, modes and borrowing",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — Modal mixture",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — Harmony in pop/rock music",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "17": [
+   {
+    "heading": "Register, spacing and voicing",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "The Keys Coach — How to Master Chord Inversions on Piano",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "18": [
+   {
+    "heading": "Modulation and harmonic contrast",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — Modulation",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — Harmony in pop/rock music",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "19": [
+   {
+    "heading": "Motifs and melodic identity",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Motif and variant",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "20": [
+   {
+    "heading": "Phrase, question and answer",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — The period",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "21": [
+   {
+    "heading": "Chord tones and non-chord tones",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Passing and neighbor tones",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Embellishing tones",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "22": [
+   {
+    "heading": "Melodic rhythm and syncopation",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Rhythmic displacement",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Syncopation in pop/rock",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "23": [
+   {
+    "heading": "Arpeggios and chord stabs",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Chord and arpeggio",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "24": [
+   {
+    "heading": "Basslines that serve harmony",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Sub register comparison",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "25": [
+   {
+    "heading": "Countermelody and negative space",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "26": [
+   {
+    "heading": "Repetition, variation and arrangement",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — Pop/rock form notation",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "27": [
+   {
+    "heading": "Waveforms and harmonics",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — Sound Design and Synth Fundamentals",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "28": [
+   {
+    "heading": "ADSR and articulation",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — Sound Design and Synth Fundamentals",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "29": [
+   {
+    "heading": "Filters and resonance",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — Sound Design and Synth Fundamentals",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "30": [
+   {
+    "heading": "LFOs, modulation and movement",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — Sound Design and Synth Fundamentals",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "31": [
+   {
+    "heading": "Sub, Reese and distorted bass",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — Sound Design and Synth Fundamentals",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "32": [
+   {
+    "heading": "Plucks, pads and synth stabs",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — Sound Design and Synth Fundamentals",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "33": [
+   {
+    "heading": "Sampling, tuning and envelopes",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Image-Line — Learn FL Studio beginner series",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "34": [
+   {
+    "heading": "Delay, reverb and spatial design",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — Sound Design and Synth Fundamentals",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "35": [
+   {
+    "heading": "Critical listening and references",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Pitchfork — Tainy creates a reggaetón track",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — Pop/rock form notation",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Open Music Theory — Harmony in pop/rock music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "36": [
+   {
+    "heading": "Form and energy mapping",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Pitchfork — Tainy creates a reggaetón track",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — Pop/rock form notation",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Open Music Theory — Harmony in pop/rock music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "37": [
+   {
+    "heading": "Beat switches and tempo changes",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "38": [
+   {
+    "heading": "Vocal-ready instrumental arrangement",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Pitchfork — Tainy creates a reggaetón track",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — Pop/rock form notation",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Open Music Theory — Harmony in pop/rock music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "39": [
+   {
+    "heading": "Gain staging, routing and headroom",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Image-Line — Mixing Basics: Levels",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "In The Mix — EQ Masterclass",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "In The Mix — How to Hear Compression",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   },
+   {
+    "heading": "Image-Line — mixer routing",
+    "source": "curriculum.json",
+    "field": "resources[4][0]"
+   }
+  ],
+  "40": [
+   {
+    "heading": "EQ and masking",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — EQ Masterclass",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Image-Line — Fruity Parametric EQ 2",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — built-in three-band mixer EQ",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "41": [
+   {
+    "heading": "Compression and transients",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — How to Hear Compression",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "42": [
+   {
+    "heading": "Kick/sub interaction and sidechain",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — Sidechain third-party plugins in FL Studio",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "In The Mix — How to Hear Compression",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "43": [
+   {
+    "heading": "Stereo, phase and mono compatibility",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — EQ Masterclass",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "In The Mix — How to Hear Compression",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "44": [
+   {
+    "heading": "Saturation, clipping, limiting and mastering",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — EQ Masterclass",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "In The Mix — How to Hear Compression",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "45": [
+   {
+    "heading": "Audio fundamentals and recording",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "46": [
+   {
+    "heading": "Transcription and source separation",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "YourMT3 — project and model documentation",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "47": [
+   {
+    "heading": "Reference forensics and reproducibility",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "YourMT3 — project and model documentation",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "48": [
+   {
+    "heading": "Portfolio, critique and producer identity",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Berklee — music production degree curriculum",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "49": [
+   {
+    "heading": "Staff notation and clefs",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — Basic notation",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "50": [
+   {
+    "heading": "Rhythmic notation, ties and compound meter",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — Basic notation",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "51": [
+   {
+    "heading": "Key signatures and the circle of fifths",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "52": [
+   {
+    "heading": "Sight-singing and solfege",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — Scales and scale degrees",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "53": [
+   {
+    "heading": "Melodic and harmonic dictation",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "54": [
+   {
+    "heading": "Two-voice counterpoint",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — First-species counterpoint",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "55": [
+   {
+    "heading": "Four-part writing and chord resolution",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Guide-tone resolution",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Melodic keyboard-style voice-leading",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "The Keys Coach — How to Master Chord Inversions on Piano",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[4][0]"
+   }
+  ],
+  "56": [
+   {
+    "heading": "Secondary dominants and tonicization",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Secondary dominant",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Applied chords",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "57": [
+   {
+    "heading": "Borrowed chords and chromatic color",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Modal mixture",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Modal mixture",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "58": [
+   {
+    "heading": "Jazz color and guide tones",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Guide tones in ii–V–I",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "The Keys Coach — How to Master Chord Inversions on Piano",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "59": [
+   {
+    "heading": "Harmonic analysis of loop-based music",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — The lament progression",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — Harmony in pop/rock music",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "60": [
+   {
+    "heading": "Melodic contour, sequence and climax",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Sequence and melodic climax",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — The sentence",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — Pop/rock form notation",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "61": [
+   {
+    "heading": "Phrase rhythm and hypermeter",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — The period",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — Pop/rock form notation",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "62": [
+   {
+    "heading": "Texture, orchestration and register",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — Pop/rock form notation",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "63": [
+   {
+    "heading": "Reggaeton history and stylistic analysis",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Pitchfork — Tainy creates a reggaetón track",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — Pop/rock form notation",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Open Music Theory — Harmony in pop/rock music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "64": [
+   {
+    "heading": "Amplitude and frequency modulation",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — Sound Design and Synth Fundamentals",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "65": [
+   {
+    "heading": "Wavetable, additive and waveshaping synthesis",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — Sound Design and Synth Fundamentals",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "66": [
+   {
+    "heading": "Sampling, granular methods and resynthesis",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "67": [
+   {
+    "heading": "Digital filters, aliasing and oversampling",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Ableton — Learning Synths",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "68": [
+   {
+    "heading": "Recording, microphones and room acoustics",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "MIT OCW — Sound Design: lecture notes",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "69": [
+   {
+    "heading": "Dynamics, loudness and perceptual listening",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "In The Mix — EQ Masterclass",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "In The Mix — How to Hear Compression",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "70": [
+   {
+    "heading": "Automation, editing and delivery",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Image-Line — Learn FL Studio beginner series",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "71": [
+   {
+    "heading": "Rights, credits and collaboration",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Berklee — music production degree curriculum",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "72": [
+   {
+    "heading": "Capstone defense and professional critique",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Berklee — music production degree curriculum",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "01": [
+   {
+    "heading": "Pitch and the keyboard",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Octaves and semitone ratios",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Pitch and notation",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "02": [
+   {
+    "heading": "Intervals and distance",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Minor and major thirds",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Intervals and dyads",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "03": [
+   {
+    "heading": "Pulse, tempo and meter",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "04": [
+   {
+    "heading": "MIDI versus audio",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Image-Line — Learn FL Studio beginner series",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "05": [
+   {
+    "heading": "Ear training and relative pitch",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   }
+  ],
+  "06": [
+   {
+    "heading": "FL Studio workflow",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Image-Line — Learn FL Studio beginner series",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Image-Line — official FL Studio workflow and videos",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   }
+  ],
+  "07": [
+   {
+    "heading": "Major and natural minor scales",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Open Music Theory — Scales and scale degrees",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "08": [
+   {
+    "heading": "Scale degrees and 1–7–6–7",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "1–7–6–7 in C# minor",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Scales and scale degrees",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ],
+  "09": [
+   {
+    "heading": "Triads: major, minor and diminished",
+    "source": "curriculum.json",
+    "field": "title"
+   },
+   {
+    "heading": "Four triad qualities",
+    "source": "curriculum.json",
+    "field": "demo.title"
+   },
+   {
+    "heading": "Open Music Theory — Triads and seventh chords",
+    "source": "curriculum.json",
+    "field": "resources[0][0]"
+   },
+   {
+    "heading": "Open Music Theory — undergraduate textbook and workbook",
+    "source": "curriculum.json",
+    "field": "resources[1][0]"
+   },
+   {
+    "heading": "MIT OCW — Harmony and Counterpoint I: syllabus, exercises and exams",
+    "source": "curriculum.json",
+    "field": "resources[2][0]"
+   },
+   {
+    "heading": "Ableton — Learning Music",
+    "source": "curriculum.json",
+    "field": "resources[3][0]"
+   }
+  ]
+ }
+}

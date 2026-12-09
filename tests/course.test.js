@@ -178,5 +178,56 @@ t('objectives do not contain removed pitch prescription for L19 anywhere in the 
   assert.ok(!JSON.stringify(course).includes('E5 G5 A5'));
 });
 
+console.log('# glossary and headings (derived from curriculum.json by app/data/build-course.mjs)');
+const glossDoc = JSON.parse(fs.readFileSync(path.join(root, 'app/data/glossary.json'), 'utf8'));
+const curById = Object.fromEntries(cur.map(l => [l.id, l]));
+const collapse = s => String(s || '').replace(/\s+/g, ' ');
+const GLOSS_FIELDS = ['lecture', 'body', 'detail', 'worked'];
+t('glossary.json covers all 72 lesson ids in both maps, no unknown ids', () => {
+  assert.deepStrictEqual(Object.keys(glossDoc.glossary).sort(), cur.map(l => l.id).sort());
+  assert.deepStrictEqual(Object.keys(glossDoc.headings).sort(), cur.map(l => l.id).sort());
+});
+t('every glossary entry: source field exists, definition occurs verbatim in it, term starts the definition', () => {
+  let n = 0;
+  Object.entries(glossDoc.glossary).forEach(([id, entries]) => entries.forEach(e => {
+    n++;
+    assert.strictEqual(e.source, 'curriculum.json', id + ' source');
+    assert.ok(GLOSS_FIELDS.includes(e.field), id + ' field ' + e.field);
+    const src = collapse(curById[id][e.field]);
+    assert.ok(src.includes(e.definition), `definition not verbatim in lesson ${id} ${e.field}: "${e.definition}"`);
+    assert.ok(e.definition.replace(/^(The|A|An) /, '').startsWith(e.term), id + ' term "' + e.term + '" not at start of definition');
+    assert.ok(e.definition.length <= 260 && e.term.split(' ').length <= 3, id + ' term/definition too long');
+    assert.ok(!/\d/.test(e.term), id + ' term has a digit: ' + e.term);
+  }));
+  assert.ok(n >= 50, 'glossary entries: ' + n);
+});
+t('glossary entries are unique per lesson (case-insensitive term)', () => {
+  Object.entries(glossDoc.glossary).forEach(([id, entries]) => {
+    const keys = entries.map(e => e.term.toLowerCase());
+    assert.strictEqual(new Set(keys).size, keys.length, 'duplicate term in lesson ' + id);
+  });
+});
+t('every heading is verbatim from its curriculum.json field (title, demo.title or resources[i][0])', () => {
+  Object.entries(glossDoc.headings).forEach(([id, hs]) => hs.forEach(h => {
+    assert.strictEqual(h.source, 'curriculum.json', id);
+    const l = curById[id];
+    let want;
+    if (h.field === 'title') want = l.title;
+    else if (h.field === 'demo.title') want = l.demo && l.demo.title;
+    else { const m = h.field.match(/^resources\[(\d+)\]\[0\]$/); assert.ok(m, id + ' field ' + h.field); want = (l.resources[+m[1]] || [])[0]; }
+    assert.strictEqual(h.heading, want, `heading mismatch in lesson ${id} (${h.field})`);
+  }));
+});
+t('headings: every lesson has at least three (title plus demo/resource titles)', () => {
+  cur.forEach(l => assert.ok(glossDoc.headings[l.id].length >= 3, 'lesson ' + l.id + ' has ' + glossDoc.headings[l.id].length));
+});
+t('glossary coverage is what the source supports (pinned; a change must be deliberate)', () => {
+  const withAny = cur.filter(l => glossDoc.glossary[l.id].length > 0).length;
+  const withThree = cur.filter(l => glossDoc.glossary[l.id].length >= 3).map(l => l.id);
+  assert.strictEqual(withAny, 40, 'lessons with at least one term');
+  assert.deepStrictEqual(withThree, ['01', '03', '30', '44', '45'], 'lessons with three or more terms');
+  console.log('      coverage: glossary >=1 term in ' + withAny + '/72; >=3 terms in ' + withThree.length + '/72 (' + withThree.join(',') + '); headings >=3 in ' + cur.filter(l => glossDoc.headings[l.id].length >= 3).length + '/72');
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

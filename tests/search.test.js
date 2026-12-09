@@ -90,4 +90,46 @@ t('module-level init/page/bookmark wrappers', () => {
   AcademySearch.init({ course, curriculum: cur });
   const p = AcademySearch.page('sound', { pageSize: 2 }); assert.ok(AcademySearch.bookmark('sound', p.results[0]));
 });
+console.log('# glossary and heading index');
+const gloss = JSON.parse(fs.readFileSync(path.join(root, 'app/data/glossary.json'), 'utf8'));
+const sg = AcademySearch.create({ course, curriculum: cur, glossary: gloss });
+t('glossary facet: page() counts glossary vs lesson hits, which sum to total', () => {
+  const p = sg.page('pitch', { pageSize: 100 });
+  assert.strictEqual(p.facets.match.glossary + p.facets.match.lesson, p.total);
+  assert.ok(p.facets.match.glossary >= 1);
+});
+t('match facet filters to glossary hits and to lesson hits; counts ignore own filter', () => {
+  const all = sg.page('pitch', { pageSize: 100 });
+  const g = sg.page('pitch', { match: ['glossary'], pageSize: 100 }), l = sg.page('pitch', { match: 'lesson', pageSize: 100 });
+  assert.ok(g.results.length > 0 && g.results.every(x => x.matchedOn === 'glossary'));
+  assert.ok(l.results.every(x => x.matchedOn !== 'glossary'));
+  assert.strictEqual(g.total + l.total, all.total);
+  assert.deepStrictEqual(g.facets.match, all.facets.match);
+});
+t('glossary hit shows "Glossary: term" context with the defining sentence and opens its lesson', () => {
+  const r = sg.query('pitch', { limit: 5 })[0];
+  assert.strictEqual(r.lessonId, '01');
+  assert.strictEqual(r.matchedOn, 'glossary');
+  assert.ok(r.snippet.startsWith('Glossary: Pitch: Pitch is a perceptual property'), r.snippet);
+  assert.ok(r.snippet.length <= 140);
+});
+t('derived glossary terms are searchable (lesson 51 "circle", lesson 45 "Nyquist")', () => {
+  assert.strictEqual(sg.query('circle', { limit: 3 })[0].lessonId, '51');
+  assert.ok(sg.query('nyquist', { limit: 3 }).some(r => r.lessonId === '45'));
+});
+t('derived headings (resource / demo titles) are searchable at lower weight than titles', () => {
+  const hit = sg.query('ableton', { limit: 50 }).find(r => r.lessonId === '01');
+  assert.ok(hit, 'resource title "Ableton" should find lesson 01');
+  assert.ok(hit.score < sg.query('pitch', { limit: 1 })[0].score);
+});
+t('without glossary argument (old callers) results still work; pilot glossary stays indexed', () => {
+  const old = AcademySearch.create({ course, curriculum: cur });
+  assert.strictEqual(old.query('compressor', { limit: 1 })[0].lessonId, '41');
+  assert.strictEqual(old.page('sound', { pageSize: 5 }).facets.match.lesson + old.page('sound', { pageSize: 5 }).facets.match.glossary, old.page('sound', { pageSize: 5 }).total);
+  assert.ok(!old.query('circle', { limit: 50 }).some(r => r.lessonId === '51' && r.matchedOn === 'glossary'), 'derived terms need the glossary argument');
+});
+t('glossary and headings never add question or option text to the index', () => {
+  const text = sg.indexedText().join('\n').toLowerCase();
+  cur.forEach(l => (l.questions || []).forEach(q => assert.ok(!text.includes(q.q.toLowerCase()), 'stem indexed: ' + q.q)));
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
