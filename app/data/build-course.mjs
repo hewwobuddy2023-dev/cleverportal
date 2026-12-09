@@ -134,6 +134,15 @@ const ALIASES = {
 const NEG = /^(do not|don't|never|take breaks|use comfortable)/i;
 const sentences = t => (t || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-Z])/).map(s => s.trim()).filter(Boolean);
 const cap = s => s.replace(/[.\s]+$/, '').replace(/^./, c => c.toUpperCase());
+// Lesson 06 is assessed by the Score Lab practical; its objectives mirror exactly what Score Lab scores (ids L06-O1/O2 stay stable).
+const OBJECTIVE_OVERRIDES = {
+  '06': [
+    'Choose the correct edit scope: give the target clip its own unique pattern so the other section is unchanged',
+    'Isolate the Bass routing on its own mixer insert at a level inside the stated window',
+    'Preserve the Keys (and Pad) level and routing while you fix the Bass',
+    'Verify the result in Song mode, not only in Pattern mode',
+  ],
+};
 function objectivesFor(l) {
   const out = [];
   const push = s => { s = cap(s); if (s.length > 12 && !out.some(o => o.toLowerCase() === s.toLowerCase())) out.push(s); };
@@ -141,7 +150,7 @@ function objectivesFor(l) {
   if (out.length < 2) for (const s of sentences(l.exercise)) if (!NEG.test(s)) push(s);
   if (out.length < 2) push('Explain the key idea of "' + l.title + '" with one example from your own project');
   const res = out.slice(0, 4).map((text, i) => ({ id: `L${l.id}-O${i + 1}`, text }));
-  return res;
+  return OBJECTIVE_OVERRIDES[l.id] ? OBJECTIVE_OVERRIDES[l.id].map((text, i) => ({ id: `L${l.id}-O${i + 1}`, text })) : res;
 }
 
 // ---------- 5. labs, glossary, headings ----------

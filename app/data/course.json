@@ -3156,11 +3156,19 @@
    "objectives": [
     {
      "id": "L06-O1",
-     "text": "Create a reusable empty template; document the channel to insert to bus mapping and verify every mute"
+     "text": "Choose the correct edit scope: give the target clip its own unique pattern so the other section is unchanged"
     },
     {
      "id": "L06-O2",
-     "text": "Save as a new FLP, never overwrite the previous project"
+     "text": "Isolate the Bass routing on its own mixer insert at a level inside the stated window"
+    },
+    {
+     "id": "L06-O3",
+     "text": "Preserve the Keys (and Pad) level and routing while you fix the Bass"
+    },
+    {
+     "id": "L06-O4",
+     "text": "Verify the result in Song mode, not only in Pattern mode"
     }
    ],
    "aliases": [
