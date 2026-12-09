@@ -4,13 +4,26 @@
 (function(){
 const $=id=>document.getElementById(id),esc=LessonView.esc;
 let C,CUR,state,lessonsById={},route={};
-const KEY='producer-academy-shell-v1',LAB_KEY='producer-academy-v3-lab-receipts',LAB_COUNTS={eq:6,mix:6,synth:7,roll:4,voice:7,arrangement:6,dynamics:6,phase:5,sidechain:5,melody:7};
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1)return s;}catch{}return{v:1,lessons:{},last:null};}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{$('status').textContent='Storage unavailable — progress will not persist.';}}
-const ev=id=>state.lessons[id]||(state.lessons[id]={});
-function labReceipts(){try{return JSON.parse(localStorage.getItem(LAB_KEY)||'{}')||{};}catch{return{};}}
-function labPassed(id){return(labReceipts()[id]||[]).some(r=>r&&r.schema===1&&r.id===id&&r.passed===true&&Array.isArray(r.checks)&&r.checks.length===LAB_COUNTS[id]&&r.checks.every(c=>c&&c.ok===true));}
-const mastered=id=>LessonView.lessonEvidence(lessonsById[id],ev(id),(C.lessons[id].labs||[]).every(labPassed)).mastered;
+const LAB_COUNTS={eq:6,mix:6,synth:7,roll:4,voice:7,arrangement:6,dynamics:6,phase:5,sidechain:5,melody:7};
+const AS=window.AcademyState,st=localStorage;
+let cs=null,derivedCache={},partsCache={};
+function sigs(){const o={};Object.keys(lessonsById).forEach(id=>o['lesson:'+id]=LessonView.bankSig(lessonsById[id]));return o;}
+function required(id){return['quiz','practice'].concat((C.lessons[id].labs||[]).length?['lab']:[]);}
+function opts(){const labLessons={};Object.values(C.lessons).forEach(l=>(l.labs||[]).forEach(x=>labLessons[x]=l.id));
+  return{lessonIds:Object.keys(lessonsById),objectives:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.objectives.map(o=>o.id)])),labIds:Object.keys(LAB_COUNTS),labLessons,signatures:sigs(),required:Object.fromEntries(Object.keys(lessonsById).map(i=>[i,required(i)]))};}
+function reload(){const r=AS.loadCanonical(st);cs=r.state||null;partsCache={};}
+function migrate(){return AS.stageAndPromote(st,opts());}
+function ensure(){reload();if(!cs){const pv=AS.previewMigration(st,opts());if(pv&&pv.counts&&(pv.counts.imported||pv.counts.recheck)){return pv;}AS.appendItems(st,[],opts());}return null;}
+function partsFor(id){if(partsCache[id])return partsCache[id];if(!cs)return partsCache[id]={quiz:false,practice:false,note:false,lab:!(C.lessons[id].labs||[]).length,mastered:false};
+  const m=meth=>AS.derive(cs,{lessonIds:[id],required:{[id]:[meth]},signatures:sigs()})[id].status==='mastered';
+  const labsReq=(C.lessons[id].labs||[]).length>0;const p={quiz:m('quiz'),practice:m('practice'),lab:labsReq?m('lab'):true,note:(cs.notes||[]).some(n=>n.target===id&&String(n.text||'').trim().length>=20)};
+  p.mastered=p.quiz&&p.practice&&p.lab&&p.note;return partsCache[id]=p;}
+function evFor(id){const e=(cs&&cs.evidence||[]).filter(x=>x.lessonId===id);const notes=(cs&&cs.notes||[]).filter(n=>n.target===id);const last=notes[notes.length-1];
+  return{attempts:e.filter(x=>x.method==='quiz'&&x.origin==='academy').length,note:last?last.text:'',stage:uiStage[id]};}
+const uiStage={};
+function addEvidence(items){const r=AS.appendItems(st,items,opts());if(r&&r.ok===false){$('status').textContent='Could not save ('+(r.reason||'error')+'). Your progress on screen may not persist.';}reload();}
+function labPassed(id){return(cs&&cs.evidence||[]).some(e=>e.method==='lab'&&e.objectiveId==='lab:'+id&&e.outcome&&e.outcome.pass===true&&!e.recheck);}
+const mastered=id=>partsFor(id).mastered;
 const stageDone=s=>s.legacyIds.every(mastered);
 const stageById=Object.create(null);
 function stageOpen(s){return s.parents.every(p=>stageDone(stageById[p]));}
@@ -30,16 +43,20 @@ function home(){const n=nextRequired(),l=n&&C.lessons[n];$('main').innerHTML=`<p
  <article><h2>Your path</h2><p>${C.stages.filter(s=>s.required).length} required stages across four semesters, plus electives. Every one of the 72 original lessons is included; advanced ones sit in clearly marked electives rather than being dropped.</p></article>`;
   if(n)$('go').onclick=()=>go('lesson',n);}
 function lessonPage(id){if(!lessonsById[id])return home();if(!lessonOpen(id)){const need=C.stages.find(s=>s.id===C.lessons[id].stageId);$('main').innerHTML=`<h1>${esc(C.lessons[id].title)}</h1><div class="callout"><b>Locked.</b> Finish the previous lessons and stages first (${esc(need.title)} requires ${need.parents.map(p=>esc(stageById[p].title)).join(', ')||'the lessons before it'}). <button class="primary" id="go">Go to next required lesson</button></div>`;const n=nextRequired();if(n)$('go').onclick=()=>go('lesson',n);return;}
-  state.last=id;save();const el=$('main');LessonView.render(el,lessonsById[id],{stage:ev(id).stage,objectives:i=>C.lessons[i].objectives,requiredLabs:i=>C.lessons[i].labs||[],labPassed,evidence:i=>ev(i),
-   onStage:s=>{ev(id).stage=s;save();},recordQuiz:(i,r)=>{const e=ev(i);e.attempts=(e.attempts||0)+1;e.quiz={sig:r.sig,passed:r.passed||(e.quiz&&e.quiz.sig===r.sig&&e.quiz.passed),last:r.right,total:r.total};e.history=[...(e.history||[]),{at:Date.now(),right:r.right,sig:r.sig}].slice(-20);save();outline();},
-   setPractice:(i,v)=>{ev(i).practice=v;save();outline();},setNote:(i,t)=>{ev(i).note=String(t).slice(0,30000);save();outline();}});}
-function searchPage(q){$('q').value=q;const r=window.AcademySearch?AcademySearch.query(q):[];$('main').innerHTML=`<h1>Search: ${esc(q)}</h1><ul class="res">${r.slice(0,30).map(x=>`<li><a href="#/lesson/${x.lessonId}"><b>${esc(x.title)}</b></a> <span class="pill">${esc(x.stageId)}</span><br><small>${esc(x.snippet||x.objective||'')}</small></li>`).join('')||'<li>No results. Try a simpler term (e.g. “EQ”, “chord”, “sidechain”).</li>'}</ul>`;}
-function draw(){route=parse();outline();if(route.search!=null)searchPage(route.search);else if(route.lesson)lessonPage(route.lesson);else home();$('outline').classList.remove('open');$('menu').setAttribute('aria-expanded','false');}
+  const el=$('main');LessonView.render(el,lessonsById[id],{stage:uiStage[id],objectives:i=>C.lessons[i].objectives,requiredLabs:i=>C.lessons[i].labs||[],labPassed,evidence:evFor,parts:partsFor,
+   onStage:x=>{uiStage[id]=x;try{sessionStorage.setItem('academy-stage-'+id,x);}catch{}},
+   recordQuiz:(i,r)=>{addEvidence([AS.makeEvidence({lessonId:i,objectiveId:i+':check',attemptId:'q'+Date.now(),method:'quiz',signature:r.sig,sigKey:'lesson:'+i,rubricVersion:'quiz-v1',itemVersion:r.sig,outcome:{pass:!!r.passed,score:r.right,total:r.total,results:r.results}})]);outline();},
+   setPractice:(i,v)=>{addEvidence([AS.makeEvidence({lessonId:i,objectiveId:i+':practice',attemptId:'p'+Date.now(),method:'practice',outcome:{pass:!!v,selfReported:true}})]);outline();},
+   setNote:(i,t)=>{clearTimeout(noteT);noteT=setTimeout(()=>{if(String(t).trim()){addEvidence([AS.makeNote(i,String(t).slice(0,30000))]);outline();const m=document.querySelector('.mastery');if(m&&partsFor(i).mastered)m.innerHTML='<b>Lesson mastered ✓</b>';}},700);}});}
+let noteT=0;
+function searchPage(q){$('q').value=q;const r=AcademySearch.query(q);$('main').innerHTML=`<h1>Search: ${esc(q)}</h1><ul class="res">${r.slice(0,30).map(x=>`<li><a href="#/lesson/${x.lessonId}"><b>${esc(x.title)}</b></a> <span class="pill">${esc(x.stageId)}</span><br><small>${esc(x.snippet||x.objective||'')}</small></li>`).join('')||'<li>No results. Try a simpler term (e.g. “EQ”, “chord”, “sidechain”).</li>'}</ul>`;}
+function showMigration(pv){const c=pv.counts;$('main').innerHTML=`<h1>Bring your earlier progress</h1><article><p>We found progress from earlier versions on this browser. Nothing has been changed. Preview: <b>${c.imported||0}</b> items to import, <b>${c.duplicate||0}</b> duplicates, <b>${c.recheck||0}</b> to re-check (the question bank or lab rules changed), <b>${c.unresolved||0}</b> that could not be matched (kept in an archive).</p><p>Importing keeps your old data untouched and takes a raw snapshot first. Past passes on changed questions are kept as history but you will re-check them before they count.</p><button class="primary" id="imp">Import and continue</button> <button class="ghost" id="skp">Start fresh (keep old data)</button></article>`;$('imp').onclick=()=>{const r=migrate();if(r&&r.ok===false){$('status').textContent='Import failed ('+r.reason+'). Nothing was changed.';return;}reload();draw();};$('skp').onclick=()=>{AS.appendItems(st,[],opts());reload();draw();};}
+function draw(){if(!cs&&AS.previewMigration){const pv=ensure();if(pv)return showMigration(pv);}route=parse();outline();if(route.search!=null)searchPage(route.search);else if(route.lesson)lessonPage(route.lesson);else home();$('outline').classList.remove('open');$('menu').setAttribute('aria-expanded','false');}
 async function boot(){
   try{const[a,b]=await Promise.all([fetch('../data/course.json').then(r=>r.json()),fetch('../../curriculum.json').then(r=>r.json())]);C=a;CUR=b;}catch(e){$('main').textContent='Failed to load course: '+e.message;return;}
-  CUR.forEach(l=>lessonsById[l.id]=l);C.stages.forEach(s=>stageById[s.id]=s);state=load();
+  CUR.forEach(l=>lessonsById[l.id]=l);C.stages.forEach(s=>stageById[s.id]=s);AcademySearch.init({course:C,curriculum:CUR});const pend=ensure();if(pend)showMigration(pend);
   $('menu').onclick=()=>{const o=$('outline').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(o));};
   $('q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim())location.hash='#/search/'+encodeURIComponent(e.target.value.trim());};
-  window.addEventListener('hashchange',draw);window.addEventListener('storage',draw);draw();}
+  window.addEventListener('hashchange',draw);window.addEventListener('storage',()=>{reload();draw();});window.addEventListener('focus',()=>{reload();draw();});draw();}
 boot();
 })();

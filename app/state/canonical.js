@@ -258,5 +258,9 @@ function importEnvelope(st,text,opt){opt=opt||{};
   return runCommit(st,items,opt,false);}
 function rollback(st){try{st.removeItem(CANON_KEY);st.removeItem(STAGE_KEY);return true;}catch(e){return false;}}
 
-return{CANON_KEY,STAGE_KEY,SNAP_PREFIX,LEGACY_KEYS:LEGACY.map(s=>s.key),inventory,validate,previewMigration,stageAndPromote,derive,resolveResume,validateCanonical,loadCanonical,exportEnvelope,importEnvelope,rollback,hash,stable};
+/* append new first-party evidence/notes (shell activity): no snapshot, idempotent by id, conflict-retrying */
+function appendItems(st,items,opt){return runCommit(st,items,opt||{},false);}
+function makeEvidence(o){return ev(Object.assign({origin:'academy',source:'academy-shell',at:Date.now()},o));}
+function makeNote(target,text,at){at=at||Date.now();return{kind:'note',origin:'academy',id:'N|academy|'+target+'|'+hash(text)+'|'+at,data:{target:String(target),text:String(text),origin:'academy',at}};}
+return{appendItems,makeEvidence,makeNote,CANON_KEY,STAGE_KEY,SNAP_PREFIX,LEGACY_KEYS:LEGACY.map(s=>s.key),inventory,validate,previewMigration,stageAndPromote,derive,resolveResume,validateCanonical,loadCanonical,exportEnvelope,importEnvelope,rollback,hash,stable};
 });

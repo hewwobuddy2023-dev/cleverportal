@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Score Lab demo</title>
+<style>body{font:16px system-ui;margin:12px;max-width:60rem}button,select,input{min-height:32px;margin:2px}#sl-stale{color:#a00;font-weight:bold;margin:0 8px}[aria-pressed=true]{outline:2px solid #06c}</style></head>
+<body><main id="root"></main><pre id="receipts" aria-label="Receipts log"></pre>
+<script src="scorelab.js"></script>
+<script>
+window.__receipts = [];
+window.__lab = ScoreLab.mount(document.getElementById('root'), { onResult: function (res, rec) { window.__receipts.push(rec); document.getElementById('receipts').textContent = JSON.stringify(rec); } });
+</script></body></html>

@@ -14,9 +14,9 @@ button.ghost{background:#fff;border:1px solid var(--line);border-radius:6px;padd
 .fb.good{color:#0b6b3a}.fb.bad{color:#9b2c2c}.callout{background:#fff7e0;border-left:4px solid #c58b00;padding:10px 14px}textarea{width:100%;font:inherit}.bar{height:8px;background:#e1e8ea;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 .res{list-style:none;padding:0}.res li{border-bottom:1px solid var(--line);padding:8px 0}.pill{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:0 8px;color:var(--mut)}
 :focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
-@media(max-width:860px){#menu{display:inline-block}.wrap{display:block}aside{display:none;position:fixed;inset:56px 0 0 0;max-height:none;z-index:6}aside.open{display:block}main{padding:14px}}
+header{flex-wrap:wrap}#q{min-width:0}#status{font-size:13px;color:var(--mut)}@media(max-width:560px){#q{flex:1 1 100%;max-width:none;order:3}}@media(max-width:860px){#menu{display:inline-block}.wrap{display:block}aside{display:none;position:fixed;inset:56px 0 0 0;max-height:none;z-index:6}aside.open{display:block}main{padding:14px}}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><button id="menu" class="ghost" aria-expanded="false" aria-controls="outline">☰ Outline</button><a class="brand" href="#/">Producer Academy</a><input id="q" type="search" placeholder="Search lessons, terms, objectives" aria-label="Search the course"><span id="status" role="status"></span></header>
 <div class="wrap"><aside id="outline" aria-label="Course outline"></aside><main id="main" tabindex="-1">Loading…</main></div>
-<script src="../contracts/storage.js"></script><script src="lesson-view.js"></script><script src="shell.js"></script></body></html>
+<script src="../state/canonical.js"></script><script src="../search/search.js"></script><script src="lesson-view.js"></script><script src="shell.js"></script></body></html>
