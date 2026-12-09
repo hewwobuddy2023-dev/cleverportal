@@ -21,7 +21,7 @@ def = {
   edit(state, action) -> state       // pure-ish mutator for every control; MUST bump state.revision; throws on invalid input
   score(state, opts) -> { objectives:[{id,points,max,observed,expected,feedbackCode,feedback}], criticalFailures:[{code,feedback}] , status? }
        // pure, never mutates state, never starts audio. Return status:'unscorable' with reason if the model cannot evaluate (never zero).
-       // total/passed computed by kit: passed = total>=passMark && no critical failures && every objective >= 50% of its weight when state was edited.
+       // total/passed computed by kit: passed = total>=passMark && no critical failures && every objective >= 80% of its weight (A8-R2 H1-H3, M1: a single weak objective must not pass).
   controls(el, state, ctx)           // DOM: render the lab's interactive controls into el; call ctx.dispatch(action) for every change (kit re-renders). Labelled, keyboard operable, no fixed widths >100%.
 }
 ```

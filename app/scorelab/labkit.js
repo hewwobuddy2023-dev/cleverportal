@@ -53,8 +53,8 @@
     if (base.objectives.some(function (o) { return o.points !== o.points; })) return unscorable(def, base, 'the model returned a non-numeric score.');
     base.total = base.objectives.reduce(function (a, o) { return a + o.points; }, 0);
     base.criticalFailures = (raw.criticalFailures || []).map(function (c) { return { code: c.code, feedback: c.feedback }; });
-    // passed = total >= passMark, no critical failure, every objective >= 50% of its weight; an unedited state (revision 0) never passes.
-    var floor = base.objectives.every(function (o) { return o.points >= o.max * 0.5; });
+    // passed = total >= passMark, no critical failure, every objective >= 80% of its weight (objective floor equals the pass mark); an unedited state (revision 0) never passes.
+    var floor = base.objectives.every(function (o) { return o.points >= o.max * 0.8; });
     base.status = base.total >= def.passMark && !base.criticalFailures.length && floor && state.revision > 0 ? 'passed' : 'needs-work';
     return base;
   }
