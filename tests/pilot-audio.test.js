@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * Pilot audio and receipt tests (A4.1, A4.2, A4.6; pilot schema-3 receipts). Zero dependencies: `node tests/pilot-audio.test.js`
+ *
+ * What is covered
+ *   - app/audio/manifest.json validates with AcademyAudio.validateManifest; every source file it cites exists.
+ *   - Pilot labels never claim authenticity, a named genre, or a dembow rhythm.
+ *   - A manifest entry plays only through AcademyAudio.play() after a trusted gesture (fake AudioContext) and stops cleanly.
+ *   - PilotAudio (app/pilot/audio-bridge.js) stops registered players on stopAll and keeps the context for resume.
+ *   - Pilot receiptOk/labPassed read ScoreLabKit/labkit schema-3 receipts without error and never throw on malformed stored values.
+ *   - app/pilot/index.html links prominently to the canonical ../academy/index.html.
+ *
+ * Why the pilot's music playback is only partly routed through AcademyAudio (A4.2, see app/pilot/audio-bridge.js)
+ *   - AcademyAudio never plays user-owned entries; the user's imported music files (app/pilot/music.js) stay on HTMLAudio.
+ *     They are registered with PilotAudio so navigation, pagehide, blur and hidden visibility pause them.
+ *   - AcademyAudio.play() makes one oscillator per call with a fixed gain. nav-lab.js needs three voices that share a
+ *     -18 dB monitor bus and update per-voice mixer gains live, which the module API does not expose. So nav-lab keeps
+ *     its own AudioContext (created in the user's click), registers stopAudio with PilotAudio, and suspends its context on stop.
+ *   - The browser gesture gate and oscillator counts need a real browser; tests/browser/ is not run here.
+ */
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const A = require(path.join(root, 'app', 'audio', 'audio.js'));
+const manifestPath = path.join(root, 'app', 'audio', 'manifest.json');
+const bridge = require(path.join(root, 'app', 'pilot', 'audio-bridge.js'));
+const pilotLogic = require(path.join(root, 'app', 'pilot', 'pilot.js')).logic;
+
+let pass = 0, fail = 0;
+const failures = [];
+function t(name, fn) { try { fn(); pass++; console.log('  ok  ' + name); } catch (e) { fail++; failures.push(name); console.log('FAIL  ' + name + '\n      ' + e.message); } }
+const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m || '') + ' expected ' + JSON.stringify(b) + ' got ' + JSON.stringify(a)); };
+const ok = (c, m) => { if (!c) throw new Error(m || 'assertion failed'); };
+
+// Fake Web Audio, as in tests/audio.test.js
+function FakeAudioContext() { this.state = 'running'; this.destination = { name: 'dest' }; this.live = 0; }
+FakeAudioContext.prototype.createOscillator = function () {
+  const self = this, o = { frequency: { value: 0 }, started: 0, stopped: 0, connect() {}, disconnect() {},
+    start() { this.started++; self.live++; }, stop() { if (this.started && !this.stopped) { this.stopped++; self.live--; } } };
+  return o;
+};
+FakeAudioContext.prototype.createGain = function () { return { gain: { value: 1 }, connect() {}, disconnect() {} }; };
+FakeAudioContext.prototype.resume = function () { this.state = 'running'; return Promise.resolve(); };
+FakeAudioContext.prototype.suspend = function () { this.state = 'suspended'; return Promise.resolve(); };
+FakeAudioContext.prototype.close = function () { this.state = 'closed'; return Promise.resolve(); };
+const trusted = { type: 'click', isTrusted: true };
+
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+const entries = manifest.entries;
+
+console.log('# pilot audio manifest (A4.1, A4.6)');
+t('manifest.json parses and validates with AcademyAudio.validateManifest', () => {
+  const v = A.validateManifest(entries);
+  ok(v.ok, 'errors: ' + v.errors.join('; '));
+  eq(v.entries.length, entries.length);
+});
+t('manifest lists every pilot synthesis source (5 entries, all synthetic-diagnostic fixtures)', () => {
+  eq(entries.length, 5);
+  entries.forEach(e => eq(e.kind, 'synthetic-diagnostic', e.id));
+  entries.forEach(e => eq(e.role, 'fixture', e.id + ' role'));
+});
+t('ids unique and every cited provenance source file exists in the repo', () => {
+  eq(new Set(entries.map(e => e.id)).size, entries.length);
+  entries.forEach(e => {
+    const file = e.provenance.split(/[ :]/).find(s => /\.(js|mjs)$/.test(s));
+    ok(file, e.id + ' provenance cites no source file');
+    ok(fs.existsSync(path.join(root, file)), e.id + ' missing ' + file);
+  });
+});
+t('every label says synthetic/diagnostic and makes no authenticity, genre or dembow claim', () => {
+  const claim = /authentic|\breal\b|dembow|reggaeton|salsa|bachata|groove/i;
+  entries.forEach(e => {
+    ok(/synthetic|diagnostic/i.test(e.label), e.id + ' label');
+    ok(!claim.test(e.label), e.id + ' claims: ' + e.label);
+  });
+});
+t('every license and loudness ceiling is present and in range', () => {
+  entries.forEach(e => {
+    ok(typeof e.license === 'string' && e.license.length > 0, e.id + ' license');
+    ok(e.loudnessCeilingDb >= -60 && e.loudnessCeilingDb <= -1, e.id + ' ceiling');
+  });
+});
+t('invalid pilot-style labels are rejected by the validator (guard against regressions)', () => {
+  ok(!A.validateManifest([{ id: 'x-one', kind: 'synthetic-diagnostic', label: 'Authentic dembow pattern', license: 'l', loudnessCeilingDb: -18 }]).ok);
+  ok(!A.validateManifest([{ id: 'x-two', kind: 'synthetic-diagnostic', label: 'Real bass recording', license: 'l', loudnessCeilingDb: -18 }]).ok);
+});
+t('no pilot UI file claims authenticity, dembow or a genre', () => {
+  const dir = path.join(root, 'app', 'pilot');
+  const files = fs.readdirSync(dir).filter(f => /\.(js|html|css)$/.test(f));
+  const bad = [];
+  files.forEach(f => {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    if (/authentic|dembow|reggaeton|salsa|bachata/i.test(text)) bad.push(f);
+  });
+  eq(bad, [], 'files with claims');
+});
+
+console.log('# playback through AcademyAudio (A4.2 lifecycle)');
+t('a synthetic-diagnostic manifest entry plays only after a trusted gesture, then stops cleanly', () => {
+  const FakeAC = function () { return new FakeAudioContext(); };
+  const ctl = A.create({ AudioContext: FakeAC, manifest: entries });
+  eq(ctl.play('pilot-nav-keys-diag').reason, 'no-gesture');
+  ok(!ctl.gesture({ type: 'click', isTrusted: false }).ok, 'untrusted event must not create context');
+  ok(ctl.gesture(trusted).ok);
+  const r = ctl.play('pilot-nav-keys-diag', { freq: 261.6 });
+  ok(r.ok, r.reason);
+  eq(ctl.liveNodes(), 1);
+  ctl.stopAll('navigation');
+  eq(ctl.liveNodes(), 0);
+  eq(ctl.status().state, 'suspended');
+  ok(ctl.gesture(trusted).ok, 'context resumes after stopAll');
+});
+t('user-owned music is never played through AcademyAudio (boundary check)', () => {
+  const ctl = A.create({ AudioContext: function () { return new FakeAudioContext(); }, manifest: entries });
+  ctl.gesture(trusted);
+  eq(ctl.play('my-library-track').reason, 'unknown-asset');
+});
+t('PilotAudio bridge: stopAll stops every registered player and is idempotent', () => {
+  let stops = 0;
+  const unA = bridge.register({ id: 'pilot-music', stop() { stops++; } });
+  const unB = bridge.register({ id: 'pilot-nav-lab', stop() { stops++; } });
+  const first = bridge.stopAll('hashchange');
+  eq(first.stopped, 2);
+  eq(stops, 2);
+  eq(bridge.stopAll('pagehide').stopped, 0, 'second stop is a no-op');
+  unA(); unB();
+});
+t('PilotAudio bridge: unregister removes a player so later stopAll skips it', () => {
+  let stops = 0;
+  const un = bridge.register({ id: 'pilot-music', stop() { stops++; } });
+  un();
+  bridge.stopAll('manual');
+  eq(stops, 0);
+});
+t('PilotAudio bridge never creates an AudioContext (no gesture path, no contexts)', () => {
+  eq(bridge.status().hasContext, false);
+  eq(bridge.status().contextsCreated, 0);
+});
+
+console.log('# pilot receipts (schema 3 from ScoreLabKit/labkit)');
+const labkitReceipt = (overrides) => Object.assign({
+  schema: 3, id: 'nav', rubricVersion: 1, at: '2026-12-09T00:00:00.000Z', passed: true, score: 100, total: 100, status: 'passed',
+  attemptId: 'a1', stateRevision: 2, fixtureHash: 'h', criticalFailures: [],
+  checks: [{ name: 'Bass audible', ok: true, points: 10, max: 10, feedbackCode: 'NONE' }, { name: 'Mode', ok: true, points: 10, max: 10, feedbackCode: 'NONE' }]
+}, overrides || {});
+t('a schema-3 labkit receipt (id, passed boolean, checks) is accepted without error', () => {
+  ok(pilotLogic.receiptOk(labkitReceipt(), 'nav', 0));
+});
+t('a schema-3 receipt with passed:false or a failed check is rejected', () => {
+  ok(!pilotLogic.receiptOk(labkitReceipt({ passed: false }), 'nav', 0));
+  ok(!pilotLogic.receiptOk(labkitReceipt({ checks: [{ name: 'x', ok: false }] }), 'nav', 0));
+});
+t('a schema-3 receipt for another lab id is rejected', () => {
+  ok(!pilotLogic.receiptOk(labkitReceipt({ id: 'eq' }), 'nav', 0));
+});
+t('unknown schema versions are rejected, pilot schema 1 and 2 still accepted', () => {
+  ok(!pilotLogic.receiptOk(labkitReceipt({ schema: 4 }), 'nav', 0));
+  ok(pilotLogic.receiptOk(labkitReceipt({ schema: 2 }), 'nav', 0));
+  ok(pilotLogic.receiptOk(labkitReceipt({ schema: 1 }), 'nav', 0));
+});
+t('malformed stored receipts never throw (null, string, non-array checks, non-object checks)', () => {
+  [null, undefined, 'x', 5, [], { passed: true, checks: 'no' }, { passed: true, checks: [null] }, { id: 'nav', schema: 3, passed: 'yes', checks: [{ ok: true }] }]
+    .forEach(r => ok(!pilotLogic.receiptOk(r, 'nav', 0)));
+});
+t('labPassed reads an inline lab from a schema-3 receipt and tolerates malformed state', () => {
+  const navLesson = { id: 'L-nav', activity: 'navigation' };
+  ok(pilotLogic.labPassed(navLesson, { receipts: { nav: [labkitReceipt()] } }, {}));
+  ok(!pilotLogic.labPassed(navLesson, { receipts: { nav: 'corrupt' } }, {}), 'non-array must not throw');
+  ok(!pilotLogic.labPassed(navLesson, { receipts: {} }, {}));
+  ok(!pilotLogic.labPassed(navLesson, {}, {}), 'missing receipts must not throw');
+});
+
+console.log('# pilot entry point (A2.1 / G2: link to canonical Academy)');
+const indexHtml = fs.readFileSync(path.join(root, 'app', 'pilot', 'index.html'), 'utf8');
+t('pilot index.html links prominently to ../academy/index.html', () => {
+  ok(/href="\.\.\/academy\/index\.html"/.test(indexHtml), 'missing canonical link');
+  ok(/class="pilot-notice/.test(indexHtml), 'notice not marked as prominent notice');
+  ok(fs.existsSync(path.join(root, 'app', 'academy', 'index.html')), 'canonical target missing');
+});
+t('pilot index.html loads the shared audio owner before the pilot scripts', () => {
+  const a = indexHtml.indexOf('../audio/audio.js'), b = indexHtml.indexOf('audio-bridge.js'), c = indexHtml.indexOf('music.js');
+  ok(a >= 0 && b > a && c > b, 'script order');
+});
+
+console.log('\n' + pass + ' passed, ' + fail + ' failed');
+if (fail) { console.log('Failed: ' + failures.join('; ')); process.exitCode = 1; }
