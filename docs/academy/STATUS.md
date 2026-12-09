@@ -11,7 +11,7 @@ Not merged to main. No deployment. Usage telemetry unavailable; no percentages c
 - Tests: `node tests/{run,state,course,scorelab,exam,portability}.test.js`; browser (server on 127.0.0.1:8124, `NODE_PATH=$(npm root -g)`): `tests/browser/{shell,scorelab,exam,portability}.cjs`.
 
 ## Not done / defects
-- Independent A8 review not yet completed.
+- A8 review done (docs/academy/REVIEW-A8.md). Fixed: partial bass routing (<80% of route points) is now a critical failure once edits exist; Score Lab action bar no longer sticky on small viewports (WCAG 2.4.11). No dedicated unit test yet for the partial-route case. Open from review: lesson 06 objectives L06-O1/O2 don't match what Score Lab scores; exam pass status not shown to returning learners; legacy resume point `last` ignored; ~70 outline tab stops; audio stop untestable (shell loads no audio).
 - Score Lab connected only to lesson 06; other labs (piano roll, sub envelope, mixer, EQ, balance, arrangement) still legacy.
 - Exam retake not locked behind remediation (advisory); stages S1-GRID and S4-COLLAB have only 3 items; exam results screen not persisted across reload.
 - `exam-demo.html` / `portability-demo.html` are scratch pages under app/academy; remove before release.

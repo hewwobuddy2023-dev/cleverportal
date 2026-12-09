@@ -221,6 +221,7 @@
     if (!bassAud) crit.push({ code: 'CRIT_BASS_INAUDIBLE', feedback: bass + ' is inaudible in at least one clip. A silent Bass blocks mastery whatever the other points are.' });
     if (touched && !keysAudible) crit.push({ code: 'CRIT_KEYS_MUTED', feedback: keysName + ' is muted or soloed out. Keys must stay audible.' });
     if (touched && (!routeOk || !levelOk)) crit.push({ code: 'CRIT_COLLATERAL_CHANGE', feedback: 'Keys or Pad were changed as a side effect (' + detail[0] + '). Fixing Bass must not alter other channels.' });
+    if (touched && bassAud && objs.route.points < WEIGHTS.route * 0.8) crit.push({ code: 'CRIT_BASS_ROUTING_INCOMPLETE', feedback: 'Bass isolation is incomplete (' + objs.route.points + '/' + WEIGHTS.route + '): ' + objs.route.feedback });
     if (clipped) crit.push({ code: 'CRIT_MASTER_CLIPPING', feedback: 'The Master exceeds 0 dBFS in the model meters, which would clip.' });
 
     base.objectives = OBJ_ORDER.map(function (id) { var o = objs[id]; return { id: id, label: OBJ_LABEL[id], points: o.points, max: WEIGHTS[id], observed: o.observed, expected: o.expected, feedbackCode: o.code, feedback: o.feedback }; });
@@ -313,7 +314,7 @@
     var work = h('div', { id: 'sl-work' });
     var results = h('section', { id: 'sl-results', 'aria-label': 'Score results', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false' });
     var hist = h('section', { id: 'sl-history', 'aria-label': 'Attempt history' });
-    var bar = h('div', { id: 'sl-bar', role: 'group', 'aria-label': 'Lab actions', style: 'position:sticky;bottom:0;background:#fff;border-top:1px solid #999;padding:6px;z-index:5' });
+    var bar = h('div', { id: 'sl-bar', role: 'group', 'aria-label': 'Lab actions', style: (typeof window !== 'undefined' && window.innerHeight >= 700 && window.innerWidth >= 700 ? 'position:sticky;bottom:0;' : '') + 'background:#fff;border-top:1px solid #999;padding:6px;z-index:5' });
     [head, brief, noticeEl, rail, work, results, hist, bar].forEach(function (n) { el.appendChild(n); });
 
     function persist() { var r = save(sess, store); if (!r.ok) setNotice('Draft could not be saved (' + r.error + '). Your work is still on screen; free storage space or export it.'); }
