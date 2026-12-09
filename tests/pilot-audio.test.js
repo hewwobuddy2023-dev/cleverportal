@@ -183,5 +183,36 @@ t('pilot index.html loads the shared audio owner before the pilot scripts', () =
   ok(a >= 0 && b > a && c > b, 'script order');
 });
 
+console.log('# pilot copy audit (T-19, A4.1)');
+// Inventory of every pilot-visible audio label (app/pilot, content/pilot, app/audio/manifest.json), recorded here so the
+// list is checked, not just described. Role: what the sound is for. Each label must be a technical test, not music.
+const AUDIO_LABEL_INVENTORY = [
+  { id: 'pilot-nav-bass-diag', where: 'app/pilot/nav-lab.js startAudio (Bass voice)', role: 'navigation lab routing check, sawtooth 55 Hz' },
+  { id: 'pilot-nav-keys-diag', where: 'app/pilot/nav-lab.js startAudio (Keys voice)', role: 'navigation lab routing check, sine 261.6 Hz' },
+  { id: 'pilot-nav-pad-diag', where: 'app/pilot/nav-lab.js startAudio (Pad voice)', role: 'navigation lab routing check, sine 329.6 Hz' },
+  { id: 'pilot-chord-tones-diag', where: 'content/pilot/classroom.mjs tone()', role: 'chord-voicing practice, equal-temperament test pitches' },
+  { id: 'pilot-eq-fixture-diag', where: 'content/pilot/engine.mjs FIXTURE/renderEQ', role: 'EQ practice, six fixed sine partials with a known 440 Hz excess' }
+];
+t('audio inventory matches the manifest exactly (ids, count, sources)', () => {
+  eq(entries.map(e => e.id).sort(), AUDIO_LABEL_INVENTORY.map(x => x.id).sort());
+  AUDIO_LABEL_INVENTORY.forEach(x => ok(x.where && x.role, x.id + ' inventory row incomplete'));
+});
+t('every inventoried label says it is a technical test and is not music, a recording or a genre example', () => {
+  entries.forEach(e => ok(/\bnot\b/i.test(e.label) && /diagnostic|technical/i.test(e.label), e.id + ': ' + e.label));
+});
+t('pilot lesson and question copy makes no authenticity, genre or dembow claim (negated disclaimers allowed)', () => {
+  const claim = /authentic|dembow|reggaet|salsa|bachata|genre|\bgroove\b/i;
+  const negated = /\b(not|no|never|neither|nor|without)\b|n't\b/i;
+  const files = ['content/pilot/lessons.json', 'content/pilot/questions.json', 'content/pilot/classroom.mjs', 'content/pilot/engine.mjs', 'content/pilot/index.html'];
+  const bad = [];
+  files.forEach(f => {
+    const text = fs.readFileSync(path.join(root, f), 'utf8');
+    text.split(/(?<=[.!?])\s+|\n/).forEach(sentence => {
+      if (claim.test(sentence) && !negated.test(sentence)) bad.push(f + ': ' + sentence.trim().slice(0, 120));
+    });
+  });
+  eq(bad, [], 'affirmative claims');
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) { console.log('Failed: ' + failures.join('; ')); process.exitCode = 1; }

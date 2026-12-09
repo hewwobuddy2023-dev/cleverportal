@@ -17,6 +17,9 @@
  *     input: { title, reflection, lessonId, checked: [checklistId...], file?: metadata }
  *   Portfolio.buildEvidence(input, { now? }) -> { ok, errors, evidence? }
  *   Portfolio.fileMetadata(fileLike) -> { name, size, type, lastModified } | null  (never reads contents)
+ *   Portfolio.timelineOf(evidence) -> [{ at, date, lessonId, title, checked, total, pass, reflection, file, attemptId }] newest first
+ *     Only portfolio entries (method 'portfolio', origin 'portfolio') are listed. Read-only: the timeline has no edit controls.
+ *   mount(el, { entries: () => evidence[] }) also renders the timeline under the form, refreshed after each save.
  *   Portfolio.CHECKLIST, Portfolio.RUBRIC_VERSION, Portfolio.REFLECTION_MIN (40), Portfolio.REFLECTION_MAX (4000)
  */
 (function (root, factory) {
@@ -43,6 +46,45 @@
   }
 
   function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
+
+  // Timeline of saved portfolio entries, newest first. Reads stored metadata and the reflection text only; never a file.
+  function timelineOf(evidence) {
+    return (Array.isArray(evidence) ? evidence : [])
+      .filter(function (e) { return isObj(e) && e.method === 'portfolio' && e.origin === 'portfolio' && isObj(e.outcome); })
+      .map(function (e) {
+        var o = e.outcome, at = Number(e.at) || 0;
+        return {
+          at: at, date: at ? new Date(at).toISOString().slice(0, 10) : '',
+          lessonId: String(e.lessonId || ''), title: String(o.title || '(untitled)'),
+          checked: Number(o.checked) || 0, total: Number(o.total) || CHECK_IDS.length,
+          pass: o.pass === true, reflection: String(o.reflection || ''),
+          file: o.file && o.file.name ? String(o.file.name) : null, attemptId: String(e.attemptId || '')
+        };
+      })
+      .sort(function (a, b) { return (b.at - a.at) || (a.attemptId < b.attemptId ? 1 : a.attemptId > b.attemptId ? -1 : 0); });
+  }
+
+  function renderTimeline(box, doc, entries, lessons) {
+    box.textContent = '';
+    var h = doc.createElement('h2'); h.id = 'pf-tl-h'; h.textContent = 'Timeline'; box.appendChild(h);
+    var items = timelineOf(entries);
+    if (!items.length) { var p = doc.createElement('p'); p.className = 'obj'; p.id = 'pf-tl-empty'; p.textContent = 'No portfolio entries yet. Entries you save appear here, newest first.'; box.appendChild(p); return; }
+    var sub = doc.createElement('p'); sub.className = 'obj'; sub.textContent = items.length + (items.length === 1 ? ' entry' : ' entries') + '. Review only: entries cannot be edited here.'; box.appendChild(sub);
+    var ol = doc.createElement('ol'); ol.className = 'pf-tl'; ol.id = 'pf-tl';
+    items.forEach(function (it) {
+      var li = doc.createElement('li'); li.setAttribute('data-attempt', it.attemptId);
+      var time = doc.createElement('time'); time.setAttribute('datetime', it.date); time.textContent = it.date || 'undated';
+      var lesson = (lessons || []).filter(function (l) { return String(l.id) === it.lessonId; })[0];
+      var a = doc.createElement('a'); a.href = '#/lesson/' + encodeURIComponent(it.lessonId); a.textContent = 'Lesson ' + it.lessonId + (lesson && lesson.title ? ': ' + lesson.title : '');
+      var t = doc.createElement('h3'); t.textContent = it.title;
+      var meta = doc.createElement('p'); meta.className = 'obj'; meta.textContent = 'Revision checklist ' + it.checked + ' of ' + it.total + (it.pass ? ' · complete' : ' · incomplete');
+      var r = doc.createElement('p'); r.className = 'reflect'; r.textContent = it.reflection;
+      li.appendChild(time); li.appendChild(doc.createTextNode(' ')); li.appendChild(a); li.appendChild(t); li.appendChild(meta); li.appendChild(r);
+      if (it.file) { var f = doc.createElement('p'); f.className = 'obj'; f.textContent = 'File name only: ' + it.file; li.appendChild(f); }
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
 
   function fileMetadata(f) {
     if (!f || typeof f !== 'object' || typeof f.name !== 'string') return null;
@@ -165,23 +207,28 @@
     function doSave() {
       var input = readInputs(); draft = Object.assign({}, draft, input);
       var r = save(input, saveOpt);
-      if (r.ok) { status.textContent = 'Saved evidence for lesson ' + input.lessonId + '.'; return r; }
+      if (r.ok) { status.textContent = 'Saved evidence for lesson ' + input.lessonId + '.'; refreshTimeline(); return r; }
       status.textContent = r.reason === 'invalid' ? 'Not saved: ' + Object.keys(r.errors).map(function (k) { return r.errors[k]; }).join(' ') : 'Not saved (' + r.reason + ').';
       return r;
     }
     root_.addEventListener('submit', function (e) { if (e.preventDefault) e.preventDefault(); doSave(); });
     file.addEventListener('change', onFile);
     el.appendChild(root_);
+    var tl = doc.createElement('section'); tl.setAttribute('aria-labelledby', 'pf-tl-h'); tl.id = 'pf-timeline'; el.appendChild(tl);
+    function refreshTimeline() { if (typeof opt.entries === 'function') renderTimeline(tl, doc, opt.entries(), lessons); }
+    refreshTimeline();
     return {
       save: function (input) { return save(input, saveOpt); },
       getDraft: function () { return Object.assign({}, draft); },
       submit: doSave,
+      timeline: refreshTimeline,
       destroy: function () { if (root_.parentNode) root_.parentNode.removeChild(root_); }
     };
   }
 
   return {
     mount: mount,
+    timelineOf: timelineOf,
     save: save,
     validate: validate,
     buildEvidence: buildEvidence,

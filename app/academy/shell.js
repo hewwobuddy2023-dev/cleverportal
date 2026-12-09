@@ -43,7 +43,7 @@ function reviewPage(){const el=$('main');el.innerHTML='<p class="eyebrow">Produc
 /* Portfolio (app/academy/portfolio.js): manual evidence saved through the shell's evidence append. */
 function portfolioPage(){const el=$('main');el.innerHTML='<h1 id="pf-h" tabindex="-1">Portfolio</h1><p>Save evidence of your own work: a reflection of at least 40 characters linked to a lesson. Files are never uploaded; only their name, size and type are kept.</p><div id="pf-box"></div>';
   if(!window.Portfolio){$('pf-box').textContent='Portfolio is unavailable in this browser.';return;}
-  view=Portfolio.mount($('pf-box'),{storage:st,evidenceApi:{append:item=>addEvidence([item])},lessons:CUR.map(l=>({id:l.id,title:l.title}))});}
+  view=Portfolio.mount($('pf-box'),{storage:st,evidenceApi:{append:item=>addEvidence([item])},lessons:CUR.map(l=>({id:l.id,title:l.title})),entries:()=>cs&&cs.evidence||[]});}
 /* Generic Score Lab wiring: any lab def registered with ScoreLabKit (app/scorelab/labs/<id>.js) that a lesson lists in course.json `labs` is mounted inline. */
 function kitDef(id){const K=window.ScoreLabKit;if(!K||typeof K.get!=='function'||typeof K.mount!=='function')return null;const d=K.get(String(id));return d&&d.id===id?d:null;}
 function labEvidence(lessonId,labId,res){res=res||{};return AS.makeEvidence({lessonId,objectiveId:'lab:'+labId,attemptId:String(res.attemptId||Date.now()),method:'lab',signature:res.fixtureHash||(res.fixture&&res.fixture.hash)||String(res.rubricVersion||'v1'),sigKey:'lab:'+labId,rubricVersion:String(res.rubricVersion||'v1'),
@@ -54,6 +54,18 @@ function refreshStatus(id){outline();if(route.lesson!==id)return;const m=$('main
   m.innerHTML=p.mastered?'<b>Lesson mastered ✓</b>':'Needs: '+[!p.quiz&&'100% check',!p.practice&&'practice recorded',!p.note&&'written note',!p.lab&&'required lab'].filter(Boolean).join(', ');
   /* Continue/Previous follow mastery: refresh the nav block of the open lesson too (lesson-view.js refreshNav). */
   if(view&&typeof view.refreshNav==='function')view.refreshNav();}
+/* Result announcements (T-32): quiz, Score Lab and stage-exam results are written to #result-live. Focus never moves for them. */
+function announceResult(text){const a=$('result-live');if(!a)return;a.textContent='';setTimeout(()=>{a.textContent=String(text||'').trim();},40);}
+function labResultText(res){res=res||{};return 'Score Lab result: '+(res.status==='passed'?'passed':'needs work')+(res.total!=null?', '+res.total+' points':'')+'.';}
+/* Note drafts (T-22): unsaved note text is kept in this browser while the learner types, so an interruption does not lose it. */
+const draftApi={key:id=>'academy-note-draft:'+id,
+  get(id){try{const j=JSON.parse(st.getItem(draftApi.key(id))||'null');return j&&typeof j.text==='string'?j:null;}catch{return null;}},
+  set(id,text){try{st.setItem(draftApi.key(id),JSON.stringify({text:String(text).slice(0,30000),at:Date.now()}));}catch{}},
+  clear(id){try{st.removeItem(draftApi.key(id));}catch{}}};
+/* Lesson cursor (T-22): the stage a learner last had open in a lesson is restored when the lesson is opened again (and from a bookmark to that lesson). */
+const CURSOR_KEY=id=>'academy-cursor:'+id;
+function cursorGet(id){try{const v=st.getItem(CURSOR_KEY(id));return typeof v==='string'&&/^[a-z]{4,8}$/.test(v)?v:null;}catch{return null;}}
+function cursorSet(id,stg){try{st.setItem(CURSOR_KEY(id),String(stg));}catch{}}
 /* Before-you-start text for a Score Lab (T-12). Only facts the code enforces: evidence is saved on Submit; drafts persist in this browser. */
 function labStarted(lid){const drafted=()=>{try{return !!(window.ScoreLabKit&&ScoreLabKit.draftKey&&st.getItem(ScoreLabKit.draftKey(lid)));}catch{return false;}};
   return (cs&&cs.evidence||[]).some(e=>e.method==='lab'&&e.objectiveId==='lab:'+lid)||drafted();}
@@ -64,8 +76,8 @@ function labIntro(i,d){const L=C.lessons[i],stg=C.stages.find(x=>x.id===L.stageI
     minutes:L.minutes,objectives:L.objectives,started:labStarted(lid),
     device:'Keyboard and mouse. Tested in desktop Chromium only so far; iOS Safari and Chromebook runs are still pending, so use a desktop browser if a control does not respond.'};}
 function practicals(i){const out=[];
-  if(SCORELAB[i]&&window.ScoreLab)out.push({id:SCORELAB[i],title:'Score Lab: fix the Bass routing',intro:labIntro(i,null),mount:box=>ScoreLab.mount(box,{onResult:res=>{addEvidence([labEvidence(i,SCORELAB[i],res)]);refreshStatus(i);}})});
-  (C.lessons[i].labs||[]).forEach(lid=>{const d=kitDef(lid);if(d)out.push({id:d.id,title:d.title||('Score Lab: '+d.id),intro:labIntro(i,d),mount:box=>ScoreLabKit.mount(box,d.id,{onResult:res=>{addEvidence([labEvidence(i,d.id,res)]);refreshStatus(i);}})});});
+  if(SCORELAB[i]&&window.ScoreLab)out.push({id:SCORELAB[i],title:'Score Lab: fix the Bass routing',intro:labIntro(i,null),mount:box=>ScoreLab.mount(box,{onResult:res=>{addEvidence([labEvidence(i,SCORELAB[i],res)]);refreshStatus(i);announceResult(labResultText(res));}})});
+  (C.lessons[i].labs||[]).forEach(lid=>{const d=kitDef(lid);if(d)out.push({id:d.id,title:d.title||('Score Lab: '+d.id),intro:labIntro(i,d),mount:box=>ScoreLabKit.mount(box,d.id,{onResult:res=>{addEvidence([labEvidence(i,d.id,res)]);refreshStatus(i);announceResult(labResultText(res));}})});});
   return out;}
 const labsOf=id=>(C.lessons[id].labs||[]).concat(SCORELAB[id]?[SCORELAB[id]]:[]);
 function required(id){return['quiz','practice'].concat(labsOf(id).length?['lab']:[]);}
@@ -120,11 +132,21 @@ function stageBlock(s,open){const o=stageOpen(s),n=s.legacyIds.filter(mastered).
   return `<section class="stg" data-stage="${s.id}"><h3><button type="button" class="stg-t" aria-expanded="${isOpen}" aria-controls="sg-${s.id}" data-tog="${s.id}">${esc(s.title)} <span class="pill">${n}/${s.legacyIds.length}${s.required?'':' · elective'}${o?'':' · locked'}${examTag(s)}</span></button></h3><div class="stg-body" id="sg-${s.id}" ${isOpen?'':'hidden'}><button class="ov" data-st="${s.id}">Stage overview</button>${ex}${s.legacyIds.map(id=>`<button class="item" data-l="${id}" ${lessonOpen(id)?'':'disabled'} aria-current="${route.lesson===id}">${mastered(id)?'✓':lessonOpen(id)?'○':'🔒'} ${esc(C.lessons[id].title)}</button>`).join('')}</div></section>`;}
 function outline(){const af=document.activeElement,keep=af&&$('outline').contains(af)?rowKey(af):null;
   const open=route.lesson?C.lessons[route.lesson].stageId:(route.stage||null);const inSem=new Set(C.semesters.flatMap(se=>se.stageIds));
-  $('outline').innerHTML=`<div class="card"><b>Required course: ${pct()}%</b><div class="bar" aria-hidden="true"><i style="width:${pct()}%"></i></div></div>`+C.semesters.map(se=>`<h2>${esc(se.title)}</h2>`+se.stageIds.map(id=>stageBlock(stageById[id],open)).join('')).join('')+`<h2>Electives</h2>`+C.stages.filter(s=>!inSem.has(s.id)).map(s=>stageBlock(s,open)).join('');
+  $('outline').innerHTML=`<button type="button" class="ghost" id="oclose">Close outline</button><div class="card"><b>Required course: ${pct()}%</b><div class="bar" aria-hidden="true"><i style="width:${pct()}%"></i></div></div>`+C.semesters.map(se=>`<h2>${esc(se.title)}</h2>`+se.stageIds.map(id=>stageBlock(stageById[id],open)).join('')).join('')+`<h2>Electives</h2>`+C.stages.filter(s=>!inSem.has(s.id)).map(s=>stageBlock(s,open)).join('');
+  const oc=$('oclose');if(oc)oc.onclick=()=>setOutline(false,true);
   $('outline').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{focusNext=true;location.hash='#/exam/'+b.dataset.x;});
   $('outline').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{focusNext=true;go('lesson',b.dataset.l);});
   $('outline').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{focusNext=true;location.hash='#/stage/'+b.dataset.st;});
   const t=setRoving(keep);if(keep&&t)t.focus();}
+/* Outline as a sheet on narrow screens (T-14): role=dialog while open, Tab cycles inside, Escape closes and returns focus to the trigger. */
+let outlineOn=false;const narrow=()=>matchMedia('(max-width: 860px)').matches;
+function setOutline(on,restore){const a=$('outline'),m=$('menu');outlineOn=!!on&&narrow();
+  a.classList.toggle('open',outlineOn);
+  if(outlineOn){a.setAttribute('role','dialog');a.setAttribute('aria-modal','true');}else{a.removeAttribute('role');a.removeAttribute('aria-modal');}
+  m.setAttribute('aria-expanded',String(outlineOn));
+  if(outlineOn){const t=setRoving(null)||$('oclose');t.focus();}
+  else if(restore&&m.getClientRects().length)m.focus();}
+function outlineStops(){return [$('oclose'),...outlineRows().filter(x=>x.tabIndex===0)].filter(Boolean);}
 function setExpanded(id,on){const t=$('outline').querySelector('.stg-t[data-tog="'+id+'"]');const body=document.getElementById('sg-'+id);if(t)t.setAttribute('aria-expanded',String(on));if(body)body.hidden=!on;if(on)openStages.add(id);else openStages.delete(id);}
 function outlineKeys(){const o=$('outline');
   o.addEventListener('focusin',e=>{const r=e.target.closest&&e.target.closest('.stg-t,.stg-body button');if(r&&r.tabIndex===-1){outlineRows().forEach(x=>x.tabIndex=-1);r.tabIndex=0;}});
@@ -152,6 +174,7 @@ function stagePage(id){const el=$('main'),s=stageById[id];
    <h1 id="stg-h" tabindex="-1">${esc(s.title)}</h1>
    ${open?'':`<div class="callout" role="note"><p><b>${s.required?'Locked until':'Preview only.'}</b> ${s.required?'the prerequisite stages below are complete:':'Electives can be previewed before their prerequisites. Their lessons open after:'}</p><ul>${pre}</ul><p>${s.required?'You can still read the outcome and objectives below.':'Electives are optional; nothing here is required.'}</p></div>`}${open?'':workedPreview(s)}
    <article><h2>Outcome</h2><p>${esc(s.outcome||'')}</p><h2>Applied project</h2><p>${esc(s.performanceEvidence||'')}</p></article>
+   ${s.id==='S4-PORTFOLIO'?`<article><h2>Portfolio</h2><p><a class="primary" href="#/portfolio">Open your portfolio timeline</a> <span class="obj">${(cs&&cs.evidence||[]).filter(e=>e.method==='portfolio').length} entries saved</span></p></article>`:''}
    <article><h2>Readiness checklist</h2><ul>${checks.map(([ok,t])=>`<li>${ok?'✓ Done':'○ Not yet'}: ${esc(t)}</li>`).join('')}</ul><p class="obj" id="stg-exam">${esc(examLine(s))}</p></article>
    <article><h2>Items and status</h2><p class="obj">Each objective is covered by the check items in the item map. Lesson check status is shown; results are not recorded per item.</p><ul id="stg-items"><li>Loading item map…</li></ul></article>
    <article><h2>Lessons</h2><ol>${ids.map(i=>{const L=C.lessons[i],sx=mastered(i)?'Mastered ✓':lessonOpen(i)?'Open':'Locked';return `<li>${lessonOpen(i)?`<a href="#/lesson/${i}">${esc(L.title)}</a>`:esc(L.title)} <span class="pill">${sx}</span> <small>${L.minutes} min</small></li>`;}).join('')}</ol>${open&&nextId?`<p><a class="primary" href="#/lesson/${nextId}">Continue this stage</a></p>`:''}</article>
@@ -195,18 +218,51 @@ function home(){if(fresh()&&prefs().welcome!=='done'){welcomePage();return;}cons
  ${reviewHint()}<article><h2>Your path</h2><p>${C.stages.filter(s=>s.required).length} required stages across four semesters, plus electives. Every one of the 72 original lessons is included; advanced ones sit in clearly marked electives rather than being dropped.</p></article>`;
   if(n)$('go').onclick=()=>go('lesson',n);}
 function lessonPage(id){if(!lessonsById[id])return home();if(!(id in videoCache)||!(id in earCache)){$('main').innerHTML='<p>Loading lesson…</p>';Promise.all([loadVideo(id),loadEar(id)]).then(()=>draw());return;}if(!lessonOpen(id)){const need=C.stages.find(s=>s.id===C.lessons[id].stageId);$('main').innerHTML=`<h1>${esc(C.lessons[id].title)}</h1><div class="callout"><b>Locked.</b> Finish the previous lessons and stages first (${esc(need.title)} requires ${need.parents.map(p=>esc(stageById[p].title)).join(', ')||'the lessons before it'}). <button class="primary" id="go">Go to next required lesson</button></div>`;const n=nextRequired();if(n)$('go').onclick=()=>go('lesson',n);return;}
-  const el=$('main');view=LessonView.render(el,lessonsById[id],{neighbours,navigate:i=>go('lesson',i),stage:uiStage[id],objectives:i=>C.lessons[i].objectives,requiredLabs:i=>C.lessons[i].labs||[],extra:i=>extra[i]||null,practical:practicals,video:videoCache[id]?(box=>mountVideo(id,box)):null,earcheck:earCache[id]?(box=>mountEar(id,box)):null,labPassed,evidence:evFor,parts:partsFor,
-   onStage:x=>{uiStage[id]=x;try{sessionStorage.setItem('academy-stage-'+id,x);}catch{}},
+  const el=$('main');if(!uiStage[id]&&cursorGet(id))uiStage[id]=cursorGet(id);view=LessonView.render(el,lessonsById[id],{neighbours,navigate:i=>go('lesson',i),stage:uiStage[id],announceResult,draft:draftApi,objectives:i=>C.lessons[i].objectives,requiredLabs:i=>C.lessons[i].labs||[],extra:i=>extra[i]||null,practical:practicals,video:videoCache[id]?(box=>mountVideo(id,box)):null,earcheck:earCache[id]?(box=>mountEar(id,box)):null,labPassed,evidence:evFor,parts:partsFor,
+   onStage:x=>{uiStage[id]=x;cursorSet(id,x);},
    recordQuiz:(i,r)=>{addEvidence([AS.makeEvidence({lessonId:i,objectiveId:i+':check',attemptId:'q'+Date.now(),method:'quiz',signature:r.sig,sigKey:'lesson:'+i,rubricVersion:'quiz-v1',itemVersion:r.sig,outcome:{pass:!!r.passed,score:r.right,total:r.total,results:r.results}})]);refreshStatus(i);},
    setPractice:(i,v)=>{addEvidence([AS.makeEvidence({lessonId:i,objectiveId:i+':practice',attemptId:'p'+Date.now(),method:'practice',outcome:{pass:!!v,selfReported:true}})]);outline();},
-   setNote:(i,t)=>{clearTimeout(noteT);noteT=setTimeout(()=>{if(String(t).trim()){addEvidence([AS.makeNote(i,String(t).slice(0,30000))]);refreshStatus(i);}},700);}});}
+   setNote:(i,t)=>{draftApi.set(i,t);clearTimeout(noteT);noteT=setTimeout(()=>{if(String(t).trim()){addEvidence([AS.makeNote(i,String(t).slice(0,30000))]);refreshStatus(i);}draftApi.clear(i);},700);}});}
 let noteT=0,view=null,focusNext=false,navNext=false,audio=null;
 /* AcademyAudio lifecycle: one controller, lifecycle bound once. Manifest entries come from app/audio/manifest.json; a missing or invalid manifest falls back to an empty one. */
 async function initAudio(){if(!window.AcademyAudio)return;let entries=[];try{const j=await fetch('../audio/manifest.json').then(r=>r.json());entries=Array.isArray(j.entries)?j.entries:[];}catch{}
   const AC=window.AudioContext||window.webkitAudioContext||null;
   try{audio=AcademyAudio.create({AudioContext:AC,manifest:entries});}catch{try{audio=AcademyAudio.create({AudioContext:AC,manifest:[]});}catch{audio=null;}}
   if(audio)audio.bindLifecycle(window,document);}
-function searchPage(q){$('q').value=q;const r=AcademySearch.query(q);$('main').innerHTML=`<h1>Search: ${esc(q)}</h1><ul class="res">${r.slice(0,30).map(x=>`<li><a href="#/lesson/${x.lessonId}"><b>${esc(x.title)}</b></a> <span class="pill">${esc(x.stageId)}</span><br><small>${esc(x.snippet||x.objective||'')}</small></li>`).join('')||'<li>No results. Try a simpler term (e.g. “EQ”, “chord”, “sidechain”).</li>'}</ul>`;}
+/* Search (T-15). SEARCH remembers the query, facets and the last opened result, so Back to the search page restores them. Facets use AcademySearch.page. */
+const SEARCH={q:'',stage:'',track:'all',match:'',pos:null};let pendingFocus=null;
+const searchOpts=()=>({pageSize:20,stageId:SEARCH.stage||undefined,track:SEARCH.track,match:SEARCH.match||undefined});
+function searchControls(p){const stages=C.stages.map(x=>`<option value="${esc(x.id)}" ${SEARCH.stage===x.id?'selected':''}>${esc(x.title)}</option>`).join('');
+  const radios=[['all','All'],['required','Required'],['elective','Elective']].map(([v,t])=>`<label><input type="radio" name="${p}-track" value="${v}" ${SEARCH.track===v?'checked':''}> ${t}</label>`).join('');
+  return `<div class="sf-row"><label for="${p}-stage">Stage</label> <select id="${p}-stage"><option value="">All stages</option>${stages}</select></div>`+
+    `<fieldset class="sf-track"><legend>Track</legend>${radios}</fieldset>`+
+    `<div class="sf-row"><label for="${p}-match">Match</label> <select id="${p}-match"><option value="">Any match</option><option value="lesson" ${SEARCH.match==='lesson'?'selected':''}>Lesson text</option><option value="glossary" ${SEARCH.match==='glossary'?'selected':''}>Glossary term</option></select></div>`;}
+function bindSearchControls(p,onChange){const st_=$(p+'-stage'),mt=$(p+'-match');
+  st_.onchange=()=>{SEARCH.stage=st_.value;onChange();};mt.onchange=()=>{SEARCH.match=mt.value;onChange();};
+  document.querySelectorAll('input[name="'+p+'-track"]').forEach(r=>r.onchange=()=>{if(r.checked){SEARCH.track=r.value;onChange();}});}
+/* Renders the results into prefix-res and the count into prefix-count. Returns the link to restore focus to, if any. */
+function runSearch(p,q){const res=$(p+'-res'),cnt=$(p+'-count');if(!res||!cnt)return null;
+  if(!String(q).trim()){res.innerHTML='';cnt.textContent='Type a term, for example “EQ”, “sidechain” or “chord”.';return null;}
+  const r=AcademySearch.page(q,searchOpts()),F=r.facets;
+  cnt.textContent=r.total+(r.total===1?' result':' results')+(r.total?' · lesson text '+F.match.lesson+', glossary '+F.match.glossary+' · required '+F.track.required+', elective '+F.track.elective:'')+(r.nextCursor?' · showing the first '+r.results.length:'');
+  if(!r.results.length){res.innerHTML='<li>No results. Try a simpler term (e.g. “EQ”, “chord”, “sidechain”).</li>';return null;}
+  res.innerHTML=r.results.map((x,i)=>`<li><a href="#/lesson/${esc(x.lessonId)}" data-idx="${i}" data-lid="${esc(x.lessonId)}"><b>${esc(x.title)}</b></a> <span class="pill">${esc(x.stageId)}</span><br><small>${esc(x.snippet||x.objective||'')}</small></li>`).join('');
+  res.querySelectorAll('a[data-idx]').forEach(a=>a.onclick=e=>{e.preventDefault();openSearchResult(q,+a.dataset.idx,a.dataset.lid,p);});
+  return SEARCH.pos&&SEARCH.pos.q===q?res.querySelector('a[data-idx="'+SEARCH.pos.i+'"]'):null;}
+function openSearchResult(q,i,lid,p){SEARCH.pos={q,i,lid};if(p==='sfs')closeSearchOverlay(false);
+  const search='#/search/'+encodeURIComponent(q);
+  if(location.hash!==search){location.hash=search;setTimeout(()=>{location.hash='#/lesson/'+lid;},0);}else location.hash='#/lesson/'+lid;}
+function searchPage(q){if(SEARCH.q!==q){SEARCH.q=q;if(!(SEARCH.pos&&SEARCH.pos.q===q))SEARCH.pos=null;}$('q').value=q;
+  $('main').innerHTML=`<h1>Search: ${esc(q)}</h1><div id="sr-ctl">${searchControls('sr')}</div><p class="obj" id="sr-count" role="status"></p><ul class="res" id="sr-res"></ul>`;
+  bindSearchControls('sr',()=>runSearch('sr',SEARCH.q));
+  pendingFocus=runSearch('sr',q);}
+function openSearchOverlay(){SEARCH.q=SEARCH.q||$('q').value||'';const o=$('sfs');o.hidden=false;$('qbtn').setAttribute('aria-expanded','true');
+  $('sfs-q').value=SEARCH.q;$('sfs-ctl').innerHTML=searchControls('sfs');
+  bindSearchControls('sfs',()=>runSearch('sfs',SEARCH.q));
+  runSearch('sfs',SEARCH.q);
+  const back=SEARCH.pos&&SEARCH.pos.q===SEARCH.q&&$('sfs-res').querySelector('a[data-idx="'+SEARCH.pos.i+'"]');(back||$('sfs-q')).focus();}
+function closeSearchOverlay(restore){const o=$('sfs');if(o.hidden)return;o.hidden=true;$('qbtn').setAttribute('aria-expanded','false');$('q').value=SEARCH.q;if(restore)$('qbtn').focus();}
+function searchOverlayStops(){return [...$('sfs').querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]')].filter(x=>x.getClientRects().length>0);}
 function showMigration(pv){const c=pv.counts,bad=pv.corruptKeys||[];
   const why={'corrupt-json':'is not valid JSON','bad-shape':'does not have the expected shape','oversized':'is too large to read'};
   const notice=bad.length?`<div class="callout" role="status"><p><b>Could not read ${bad.length===1?'a saved record':bad.length+' saved records'}.</b></p><ul>${bad.map(k=>`<li><code>${esc(k.key)}</code> ${why[k.parse]||'could not be read'} (${k.bytes} bytes). Its stored bytes are not changed; the raw text is kept in the archive if you import or start fresh, and nothing from it is imported.</li>`).join('')}</ul></div>`:'';
@@ -218,12 +274,23 @@ function showMigration(pv){const c=pv.counts,bad=pv.corruptKeys||[];
 function examPage(id){const sg=stageById[id];if(!sg||!lessonsDone(sg)){$('main').innerHTML='<h1>Stage exam</h1><div class="callout"><b>Locked.</b> Master every lesson in the stage first.</div>';return;}
   const token=drawSeq;$('main').innerHTML=`<p class="obj" id="ex-status" role="status">${esc(examLine(sg))}</p><div id="ex-mount"><p>Loading exam…</p></div>`;
   itemMap().then(im=>{if(token!==drawSeq||!$('ex-mount'))return;$('ex-mount').innerHTML='';
-    view=ExamView.mount($('ex-mount'),{stage:sg,lessons:lessonsById,titles:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.title])),storage:st,itemMap:im||undefined,evidence:()=>cs&&cs.evidence||[],sigOf,evidenceApi:{makeEvidence:AS.makeEvidence,append:items=>{addEvidence(items);outline();}},onDone:()=>{reload();outline();const x=$('ex-status');if(x)x.textContent=examLine(sg);}});});}
-function draw(){drawSeq++;if(view){view.destroy();view=null;}if(!cs&&AS.previewMigration){const pv=ensure();if(pv)return showMigration(pv);}route=parse();outline();if(route.view==='progress')Portability.mountProgress($('main'),{course:C,lessons:CUR,opts,storage:st});else if(route.view==='notes')Portability.mountNotes($('main'),{course:C,lessons:CUR,opts,storage:st});else if(route.view==='portfolio')portfolioPage();else if(route.review)reviewPage();else if(route.welcome)welcomePage();else if(route.stage!=null)stagePage(route.stage);else if(route.exam)examPage(route.exam);else if(route.search!=null)searchPage(route.search);else if(route.lesson)lessonPage(route.lesson);else home();$('outline').classList.remove('open');$('menu').setAttribute('aria-expanded','false');if(focusNext||navNext){const h=$('main').querySelector('h1');if(h){focusNext=false;navNext=false;h.tabIndex=-1;h.focus({preventScroll:true});announce(h.textContent);}}}
+    view=ExamView.mount($('ex-mount'),{stage:sg,lessons:lessonsById,titles:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.title])),storage:st,itemMap:im||undefined,evidence:()=>cs&&cs.evidence||[],sigOf,evidenceApi:{makeEvidence:AS.makeEvidence,append:items=>{addEvidence(items);outline();}},onDone:()=>{reload();outline();const x=$('ex-status');if(x)x.textContent=examLine(sg);announceResult(examLine(sg));}});});}
+function draw(){drawSeq++;if(view){view.destroy();view=null;}if(!cs&&AS.previewMigration){const pv=ensure();if(pv)return showMigration(pv);}route=parse();outline();if(route.view==='progress')Portability.mountProgress($('main'),{course:C,lessons:CUR,opts,storage:st});else if(route.view==='notes')Portability.mountNotes($('main'),{course:C,lessons:CUR,opts,storage:st});else if(route.view==='portfolio')portfolioPage();else if(route.review)reviewPage();else if(route.welcome)welcomePage();else if(route.stage!=null)stagePage(route.stage);else if(route.exam)examPage(route.exam);else if(route.search!=null)searchPage(route.search);else if(route.lesson)lessonPage(route.lesson);else home();setOutline(false,false);if(pendingFocus){const t=pendingFocus;pendingFocus=null;focusNext=false;navNext=false;if(t.isConnected)t.focus();}if(focusNext||navNext){const h=$('main').querySelector('h1');if(h){focusNext=false;navNext=false;h.tabIndex=-1;h.focus({preventScroll:true});announce(h.textContent);}}}
 async function boot(){
   try{const[a,b,w1,w2]=await Promise.all([fetch('../data/course.json').then(r=>r.json()),fetch('../../curriculum.json').then(r=>r.json()),fetch('../../content/pilot/lessons.json').then(r=>r.json()).catch(()=>({lessons:[]})),fetch('../../content/foundations/lessons.json').then(r=>r.json()).catch(()=>({lessons:[]}))]);C=a;CUR=b;[...w1.lessons,...w2.lessons].forEach(w=>{const id=PRIMARY[w.id];if(id)extra[id]=w;});}catch(e){$('main').textContent='Failed to load course: '+e.message;return;}
   try{await window.AcademyAssets;}catch{}try{await window.AcademyExtras;}catch{}await initAudio();outlineKeys();CUR.forEach(l=>lessonsById[l.id]=l);C.stages.forEach(s=>stageById[s.id]=s);AcademySearch.init({course:C,curriculum:CUR,glossary:await fetch('../data/glossary.json').then(r=>r.ok?r.json():null).catch(()=>null)});const pend=ensure();if(pend)showMigration(pend);
-  $('menu').onclick=()=>{const o=$('outline').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(o));};
+  $('menu').onclick=()=>setOutline(!outlineOn,true);
+  $('qbtn').onclick=()=>openSearchOverlay();$('sfs-back').onclick=()=>closeSearchOverlay(true);
+  $('sfs-q').oninput=e=>{SEARCH.q=e.target.value;runSearch('sfs',SEARCH.q);};
+  $('sfs-q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){e.preventDefault();location.hash='#/search/'+encodeURIComponent(e.target.value.trim());closeSearchOverlay(false);}};
+  /* One key handler for the open sheets: Escape closes, Tab cycles inside the open sheet. */
+  document.addEventListener('keydown',e=>{
+    const sfsOpen=!$('sfs').hidden;
+    if(!outlineOn&&!sfsOpen)return;
+    if(e.key==='Escape'){e.preventDefault();if(sfsOpen)closeSearchOverlay(true);else setOutline(false,true);return;}
+    if(e.key!=='Tab')return;
+    const f=outlineOn?outlineStops():searchOverlayStops();if(!f.length)return;const i=f.indexOf(document.activeElement);
+    e.preventDefault();(e.shiftKey?(i<=0?f[f.length-1]:f[i-1]):(i<0||i>=f.length-1?f[0]:f[i+1])).focus();});
   $('q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim())location.hash='#/search/'+encodeURIComponent(e.target.value.trim());};
   window.addEventListener('hashchange',()=>{if(audio)audio.stopAll('route');navNext=true;draw();});let labSeen=null;function syncLabs(){let raw='';try{raw=st.getItem('producer-academy-v3-lab-receipts')||'';}catch{}if(labSeen===null){labSeen=raw;return;}if(raw!==labSeen){labSeen=raw;if(cs){const r=migrate();if(r&&r.ok===false)$('status').textContent='Could not record lab result ('+r.reason+').';}}reload();}
   /* Focus only redraws when lab receipts changed: a full redraw on every window focus would drop keyboard focus in the outline. Other-tab progress arrives through 'storage'. */

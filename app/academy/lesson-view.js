@@ -13,14 +13,28 @@ function gradeAnswers(l,answers){const res=(l.questions||[]).map((q,i)=>({i,ok:a
 function lessonEvidence(l,ev,labOk){ // ev: {quiz:{sig,passed},practice,note,labs}
   const quiz=!!(ev.quiz&&ev.quiz.passed&&ev.quiz.sig===bankSig(l)),practice=!!ev.practice,note=(ev.note||'').trim().length>=20,lab=labOk;
   return{quiz,practice,note,lab,mastered:quiz&&practice&&note&&lab};}
-const api={esc,hash,bankSig,shuffle,presentQuestion,gradeAnswers,lessonEvidence};
+const api={esc,hash,bankSig,shuffle,presentQuestion,gradeAnswers,lessonEvidence,openSheet};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
 
+/* Sheet (T-14): a modal panel for narrow screens. Tab cycles inside it, Escape closes it, and focus returns to the trigger. */
+function sheetFocusables(root){return [...root.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')].filter(x=>x.getClientRects().length>0);}
+function openSheet(o){
+  const sh=document.createElement('section');sh.className='sheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label',o.label);
+  const close=document.createElement('button');close.type='button';close.className='ghost';close.textContent='Close';
+  const body=document.createElement('div');sh.appendChild(close);sh.appendChild(body);o.build(body);document.body.appendChild(sh);
+  let done=false;
+  const fin=()=>{if(done)return;done=true;document.removeEventListener('keydown',key,true);sh.remove();if(o.trigger&&o.trigger.isConnected)o.trigger.focus();};
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();fin();return;}if(e.key!=='Tab')return;
+    const f=sheetFocusables(sh);if(!f.length)return;const i=f.indexOf(document.activeElement);
+    const n=e.shiftKey?(i<=0?f[f.length-1]:f[i-1]):(i<0||i>=f.length-1?f[0]:f[i+1]);e.preventDefault();n.focus();};
+  close.onclick=fin;document.addEventListener('keydown',key,true);
+  const first=body.querySelector('textarea,input,button,a')||close;first.focus();
+  return{close:fin,el:sh};}
 const STAGES=[['learn','Learn'],['try','Try'],['check','Check'],['reflect','Reflect'],['sources','Sources']];
 // Watch is inserted after Learn only when the shell supplies ctx.video (a lesson with content/video/lesson-NN.json).
 const STAGES_VIDEO=[['learn','Learn'],['watch','Watch'],['try','Try'],['check','Check'],['reflect','Reflect'],['sources','Sources']];
 function render(el,l,ctx){
-  let stage=ctx.stage||'learn';const $=s=>el.querySelector(s);const STG=ctx.video?STAGES_VIDEO:STAGES;
+  let stage=ctx.stage||'learn';const $=s=>el.querySelector(s);const STG=ctx.video?STAGES_VIDEO:STAGES;if(!STG.some(x=>x[0]===stage))stage='learn';
   const ev=()=>ctx.evidence(l.id),labs=ctx.requiredLabs(l.id),labOk=()=>labs.every(id=>ctx.labPassed(id));
   /* Previous/Continue: Continue is disabled (with the reason) until the next lesson is open. */
   function navBlock(){const nb=ctx.neighbours?ctx.neighbours(l.id):null;if(!nb)return'';const p=nb.prev,n=nb.next;
@@ -36,9 +50,15 @@ function render(el,l,ctx){
   function bindNav(){el.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ctx.navigate&&ctx.navigate(b.dataset.nav);});}
   /* Continue unlocks when this lesson becomes mastered, which happens on the open page (a lab submit). Re-render only the nav block; the stage is untouched. */
   function refreshNav(){const n=el.querySelector('nav.lnav');if(n){n.outerHTML=navBlock();bindNav();}}
+  /* Notes sheet (T-14): same note as Reflect. Keystrokes also go to the draft store (ctx.draft) so an interruption keeps them. */
+  function openNotesSheet(trigger){const saved=ev().note||'',dr=ctx.draft&&ctx.draft.get(l.id);
+    openSheet({trigger,label:'Notes for '+l.title,build(box){box.innerHTML='<h2>Notes</h2><p class="obj">Saved with your Reflect note. Drafts are kept in this browser while you type.</p><label for="sheet-note">Your note</label><textarea id="sheet-note" rows="8"></textarea>';
+      const ta=box.querySelector('#sheet-note');ta.value=dr?dr.text:saved;
+      ta.oninput=()=>{ctx.setNote(l.id,ta.value);const r=el.querySelector('#note');if(r)r.value=ta.value;};}});}
   function draw(){runCleanups();const m=parts();
-    el.innerHTML=`<p class="eyebrow">${esc(l.module)} · ${l.minutes} min</p><h1 id="lesson-h" tabindex="-1">${esc(l.title)}</h1><ul class="obj" aria-label="Objectives">${(ctx.objectives(l.id)||[]).map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)}</li>`).join('')}</ul>${bar()}<section id="stage" aria-live="off"></section>${ctx.earcheck?'<section class="card ear-panel" aria-label="Optional ear check"><div id="earbox"></div></section>':''}<p class="mastery" role="status">${m.mastered?'<b>Lesson mastered ✓</b>':`Needs: ${[!m.quiz&&'100% check',!m.practice&&'practice recorded',!m.note&&'written note',!m.lab&&'required lab'].filter(Boolean).join(', ')}`}</p>${navBlock()}`;
+    el.innerHTML=`<p class="eyebrow">${esc(l.module)} · ${l.minutes} min</p><h1 id="lesson-h" tabindex="-1">${esc(l.title)}</h1><ul class="obj" aria-label="Objectives">${(ctx.objectives(l.id)||[]).map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)}</li>`).join('')}</ul>${bar()}${ctx.setNote?'<p><button type="button" class="ghost sheet-open" id="notes-open" aria-haspopup="dialog">Notes</button></p>':''}<section id="stage" aria-live="off"></section>${ctx.earcheck?'<section class="card ear-panel" aria-label="Optional ear check"><div id="earbox"></div></section>':''}<p class="mastery" role="status">${m.mastered?'<b>Lesson mastered ✓</b>':`Needs: ${[!m.quiz&&'100% check',!m.practice&&'practice recorded',!m.note&&'written note',!m.lab&&'required lab'].filter(Boolean).join(', ')}`}</p>${navBlock()}`;
     bindNav();
+    const no=el.querySelector('#notes-open');if(no)no.onclick=()=>openNotesSheet(no);
     el.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{stage=b.dataset.s;ctx.onStage&&ctx.onStage(stage);draw();$('#lesson-h').focus();});
     const s=$('#stage');({learn,watch:watchIt,try:tryIt,check,reflect,sources})[stage](s);
     /* Optional ear-check panel (ctx.earcheck): mounted on every stage; it is not part of mastery. */
@@ -66,12 +86,13 @@ function render(el,l,ctx){
     prs.forEach((pr,i)=>{const r=pr.mount($('#practical-box-'+i));if(typeof r==='function')cleanups.push(r);else if(r&&typeof r.destroy==='function')cleanups.push(()=>r.destroy());});
     $('#pr').onchange=e=>{ctx.setPractice(l.id,e.target.checked);draw();};wire(s);}
   function check(s){const attempt=ev().attempts||0,seed=attempt*7919+parseInt(l.id,10)*31+1,qs=(l.questions||[]).map((q,i)=>presentQuestion(q,seed+i)),m=parts();
-    s.innerHTML=`<article><h2>Knowledge check</h2><p>All ${qs.length} must be correct. ${m.quiz?'<b>Passed ✓</b> for the current question bank.':''}</p><form id="qf">${qs.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.options.map(o=>`<label><input type="radio" name="q${i}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}<div class="fb" aria-live="polite"></div></fieldset>`).join('')}<button class="primary" type="submit">Submit answers</button></form><div id="qr" role="status"></div></article>`;
+    s.innerHTML=`<article><h2>Knowledge check</h2><p>All ${qs.length} must be correct. ${m.quiz?'<b>Passed ✓</b> for the current question bank.':''}</p><form id="qf">${qs.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.options.map(o=>`<label><input type="radio" name="q${i}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}<div class="fb" aria-live="polite"></div></fieldset>`).join('')}<button class="primary" type="submit">Submit answers</button></form><div id="qr"></div></article>`;
     $('#qf').onsubmit=e=>{e.preventDefault();const ans=qs.map((q,i)=>(s.querySelector(`input[name=q${i}]:checked`)||{}).value);const g=gradeAnswers(l,ans);
       s.querySelectorAll('fieldset').forEach((fs,i)=>{const r=g.results[i],fb=fs.querySelector('.fb');fb.className='fb '+(r.ok?'good':'bad');fb.textContent=r.chosen===null?'Not answered.':(r.ok?'Correct. ':'Not quite. ')+r.explanation;});
       ctx.recordQuiz(l.id,{right:g.right,total:g.total,sig:bankSig(l),passed:g.right===g.total,results:g.results.map(r=>r.ok)});
-      $('#qr').innerHTML=g.right===g.total?'<b>100% — passed.</b>'+next():`<b>${g.right}/${g.total}.</b> 100% is required; retry reshuffles options. <button type="button" id="rt">Retry</button>`;if($('#rt'))$('#rt').onclick=()=>draw();wire($('#qr'));};}
-  function reflect(s){s.innerHTML=`<article><h2>Reflect</h2><p>Write what you did, what you observed and what you would change (20+ characters; self-reported).</p><textarea id="note" rows="6">${esc(ev().note||'')}</textarea></article>${next()}`;$('#note').oninput=e=>{ctx.setNote(l.id,e.target.value);const st=el.querySelector('.mastery');const m=parts();st.innerHTML=m.mastered?'<b>Lesson mastered ✓</b>':st.innerHTML;};wire(s);}
+      if(ctx.announceResult)ctx.announceResult(g.right===g.total?'Knowledge check passed: '+g.right+' of '+g.total+' correct.':'Knowledge check: '+g.right+' of '+g.total+' correct. 100% is required; retry is available.');$('#qr').innerHTML=g.right===g.total?'<b>100% — passed.</b>'+next():`<b>${g.right}/${g.total}.</b> 100% is required; retry reshuffles options. <button type="button" id="rt">Retry</button>`;if($('#rt'))$('#rt').onclick=()=>draw();wire($('#qr'));};}
+  function reflect(s){const saved=ev().note||'',dr=ctx.draft&&ctx.draft.get(l.id),restored=!!dr&&dr.text!==saved;
+    s.innerHTML=`<article><h2>Reflect</h2><p>Write what you did, what you observed and what you would change (20+ characters; self-reported).</p>${restored?'<p class="draft-note" role="status">Restored an unsaved draft of this note from this browser.</p>':''}<textarea id="note" rows="6">${esc(restored?dr.text:saved)}</textarea></article>${next()}`;$('#note').oninput=e=>{ctx.setNote(l.id,e.target.value);const st=el.querySelector('.mastery');const m=parts();st.innerHTML=m.mastered?'<b>Lesson mastered ✓</b>':st.innerHTML;};wire(s);}
   function sources(s){s.innerHTML=`<article><h2>Sources and further study</h2><ul>${(l.resources||[]).map(r=>`<li><a href="${esc(r[1])}" target="_blank" rel="noopener noreferrer">${esc(r[0])} ↗</a>${r[2]?' — '+esc(r[2]):''}</li>`).join('')}</ul><p>${esc(l.reading_task||'')}</p></article>`;}
   draw();
   /* Live Try-card status: fires when the shell rewrites the .mastery line (after a lab, quiz or note is saved). */

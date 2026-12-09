@@ -23,10 +23,24 @@ aside .stg-body{padding-left:6px}aside button.ov,aside button.xb{display:block;w
 .lnav{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin:16px 0}.lnav small{color:var(--mut)}
 .check li{margin:4px 0}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+[hidden]{display:none!important}
+#qbtn{display:none}#oclose{display:none}.sheet-open{display:none}
+.sheet{position:fixed;inset:56px 0 0 0;background:#fff;z-index:8;overflow:auto;padding:14px;max-width:100vw}
+.sheet textarea{min-height:10em}
+#sfs{position:fixed;inset:0;background:var(--bg);z-index:12;overflow:auto;padding:12px 14px}
+#sfs .sf-row,#sr-ctl .sf-row{margin:8px 0}#sfs fieldset,#sr-ctl fieldset{margin:8px 0}#sfs label,#sr-ctl label{display:inline}
+.sf-track label{margin-right:12px}.pf-tl{list-style:none;padding:0}.pf-tl li{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+.pf-tl .reflect{white-space:pre-wrap;overflow-wrap:anywhere}
+.draft-note{font-size:14px;color:#8a5a00}
+@media(max-width:560px){#q{display:none}#qbtn{display:inline-block}}
+@media(max-width:860px){#oclose{display:inline-block}.sheet-open{display:inline-block}}
+@media (max-width:320px){header nav{font-size:14px}}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a><div id="announce" class="sr" aria-live="polite" aria-atomic="true"></div>
-<header><button id="menu" class="ghost" aria-expanded="false" aria-controls="outline">☰ Outline</button><a class="brand" href="#/">Producer Academy</a><input id="q" type="search" placeholder="Search lessons, terms, objectives" aria-label="Search the course"><nav aria-label="Account"><a href="#/progress">Progress</a> · <a href="#/notes">Notes</a> · <a href="#/portfolio">Portfolio</a> · <a href="#/review">Review</a></nav><span id="status" role="status"></span></header>
+<header><button id="menu" class="ghost" aria-expanded="false" aria-controls="outline">☰ Outline</button><a class="brand" href="#/">Producer Academy</a><input id="q" type="search" placeholder="Search lessons, terms, objectives" aria-label="Search the course"><nav aria-label="Account"><a href="#/progress">Progress</a> · <a href="#/notes">Notes</a> · <a href="#/portfolio">Portfolio</a> · <a href="#/review">Review</a></nav><button id="qbtn" class="ghost" type="button" aria-haspopup="dialog" aria-controls="sfs" aria-expanded="false">Search</button><span id="status" role="status"></span></header>
 <div class="wrap"><aside id="outline" aria-label="Course outline"></aside><main id="main" tabindex="-1">Loading…</main></div>
+<section id="sfs" role="dialog" aria-modal="true" aria-label="Search the course" hidden><div class="sfs-top"><button type="button" class="ghost" id="sfs-back">← Back</button> <label for="sfs-q">Search</label> <input id="sfs-q" type="search" placeholder="Search lessons, terms, objectives"></div><div id="sfs-ctl"></div><p id="sfs-count" class="obj" role="status"></p><ul class="res" id="sfs-res"></ul></section>
+<div id="result-live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="../state/canonical.js"></script><script src="../search/search.js"></script><script src="../scorelab/scorelab.js"></script>
 <script>/* Optional Score Lab assets: kit first, then one file per lab. A missing or broken file is ignored (the lab simply is not offered inline). */
 window.ACADEMY_LAB_FILES=['roll','voice','melody','synth','arrangement','mix','eq','dynamics','sidechain','phase','balance'];
