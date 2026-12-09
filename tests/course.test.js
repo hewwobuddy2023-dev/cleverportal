@@ -40,11 +40,13 @@ t('every stage has evidence text, outcome and title; ids unique', () => {
   const md = fs.readFileSync(path.join(root, 'docs/academy-research/curriculum.md'), 'utf8');
   course.stages.forEach(s => assert.ok(md.includes(s.performanceEvidence), 'evidence not verbatim for ' + s.id));
 });
-t('labs referenced exist in labs/engine.js scenarios and match scenario lessons', () => {
-  const sc = engine.scenarios;
-  Object.values(course.lessons).forEach(l => l.labs.forEach(id => { assert.ok(sc[id], id); assert.strictEqual(sc[id].lesson, l.id); }));
-  course.stages.forEach(s => s.labs.forEach(id => assert.ok(sc[id], id)));
-  assert.deepStrictEqual(Object.values(course.lessons).flatMap(l => l.labs).sort(), Object.keys(sc).sort(), 'every lab mapped once');
+t('labs referenced exist in labs/engine.js scenarios and match scenario lessons (plus the Score Lab-only extras)', () => {
+  const sc = engine.scenarios, EXTRA = { balance: '41' };   // D-2: Score Lab-only practical with no legacy engine scenario
+  Object.values(course.lessons).forEach(l => l.labs.forEach(id => { if (EXTRA[id]) { assert.strictEqual(EXTRA[id], l.id); return; } assert.ok(sc[id], id); assert.strictEqual(sc[id].lesson, l.id); }));
+  course.stages.forEach(s => s.labs.forEach(id => assert.ok(sc[id] || EXTRA[id], id)));
+  const all = Object.values(course.lessons).flatMap(l => l.labs);
+  assert.deepStrictEqual(all.filter(id => !EXTRA[id]).sort(), Object.keys(sc).sort(), 'every legacy lab mapped once');
+  assert.deepStrictEqual(all.filter(id => EXTRA[id]).sort(), Object.keys(EXTRA).sort(), 'every extra lab mapped once');
 });
 t('minutes: stage sums match curriculum.json and totals are sane', () => {
   course.stages.forEach(s => { assert.strictEqual(s.estimatedMinutes, s.legacyIds.reduce((a, i) => a + cur.find(l => l.id === i).minutes, 0)); assert.ok(s.estimatedMinutes >= 45 && s.estimatedMinutes <= 600, s.id + ' ' + s.estimatedMinutes); });

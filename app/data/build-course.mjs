@@ -180,6 +180,9 @@ function objectivesFor(l) {
 // ---------- 5. labs, glossary, headings ----------
 const labsByLesson = {};
 for (const [labId, sc] of Object.entries(engine.scenarios)) (labsByLesson[sc.lesson] ||= []).push(labId);
+// D-2 (coordinator decision): the Score Lab 'balance' practical (docs/academy-research/labs-and-assessment.md, Balance row) is carried by lesson 41.
+const EXTRA_LABS = { 41: ['balance'] };
+for (const [lid, ids] of Object.entries(EXTRA_LABS)) for (const id of ids) (labsByLesson[lid] ||= []).includes(id) || labsByLesson[lid].push(id);
 const glossary = {}, headings = {};
 for (const dir of ['pilot', 'foundations']) {
   const f = JSON.parse(read(`content/${dir}/lessons.json`));

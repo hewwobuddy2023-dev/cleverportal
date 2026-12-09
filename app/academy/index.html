@@ -29,7 +29,7 @@ aside .stg-body{padding-left:6px}aside button.ov,aside button.xb{display:block;w
 <div class="wrap"><aside id="outline" aria-label="Course outline"></aside><main id="main" tabindex="-1">Loading…</main></div>
 <script src="../state/canonical.js"></script><script src="../search/search.js"></script><script src="../scorelab/scorelab.js"></script>
 <script>/* Optional Score Lab assets: kit first, then one file per lab. A missing or broken file is ignored (the lab simply is not offered inline). */
-window.ACADEMY_LAB_FILES=['roll','voice','melody','synth','arrangement','mix','eq','dynamics','sidechain','phase'];
+window.ACADEMY_LAB_FILES=['roll','voice','melody','synth','arrangement','mix','eq','dynamics','sidechain','phase','balance'];
 window.AcademyAssets=(function(){var base='../scorelab/';function load(src){return new Promise(function(res){var s=document.createElement('script');s.src=src;s.onload=s.onerror=function(){res();};document.head.appendChild(s);});}
 return load(base+'labkit.js').then(function(){return Promise.all(window.ACADEMY_LAB_FILES.map(function(id){return load(base+'labs/'+id+'.js');}));});})();</script><script>/* Optional extras: video checkpoints, portfolio, audio lifecycle. Each file loads independently; a missing file is ignored. */
 window.AcademyExtras=Promise.all(['video.js','portfolio.js','../audio/audio.js'].map(function(src){return new Promise(function(res){var s=document.createElement('script');s.src=src;s.onload=s.onerror=function(){res();};document.head.appendChild(s);});}));</script><script>/* Optional EarCheck: loaded after the extras (which include the audio owner) so it captures AcademyAudio. A missing file is ignored. */

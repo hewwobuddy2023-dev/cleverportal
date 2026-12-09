@@ -316,6 +316,7 @@
    "estimatedMinutes": 225,
    "labs": [
     "dynamics",
+    "balance",
     "sidechain",
     "phase"
    ],
@@ -2151,7 +2152,8 @@
     "dynamic range"
    ],
    "labs": [
-    "dynamics"
+    "dynamics",
+    "balance"
    ],
    "glossary": {},
    "headings": []

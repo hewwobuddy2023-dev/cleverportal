@@ -1,6 +1,6 @@
 // Run: (python3 -m http.server 8124 &) ; NODE_PATH=$(npm root -g) node tests/browser/scorelab.cjs
 const { chromium } = require('playwright'); const assert = require('assert');
-const URL = process.env.SL_URL || 'http://127.0.0.1:8124/app/scorelab/demo.html';
+const URL = process.env.SL_URL || 'http://127.0.0.1:8124/tests/fixtures/scorelab-harness.html';
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 900 } }); const p = await ctx.newPage(); const errors = [];
   p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
