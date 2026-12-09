@@ -22,10 +22,14 @@ const STAGES_VIDEO=[['learn','Learn'],['watch','Watch'],['try','Try'],['check','
 function render(el,l,ctx){
   let stage=ctx.stage||'learn';const $=s=>el.querySelector(s);const STG=ctx.video?STAGES_VIDEO:STAGES;
   const ev=()=>ctx.evidence(l.id),labs=ctx.requiredLabs(l.id),labOk=()=>labs.every(id=>ctx.labPassed(id));
+  /* Previous/Continue: Continue is disabled (with the reason) until the next lesson is open. */
+  function navBlock(){const nb=ctx.neighbours?ctx.neighbours(l.id):null;if(!nb)return'';const p=nb.prev,n=nb.next;
+    return `<nav class="lnav" aria-label="Previous and next lesson">${p?`<button type="button" class="ghost" data-nav="${esc(p.id)}">← Previous: ${esc(p.title)}</button>`:'<span></span>'}${!n?'':n.open?`<button type="button" class="primary" data-nav="${esc(n.id)}">Continue: ${esc(n.title)} →</button>`:`<span><button type="button" class="primary" disabled aria-describedby="nxt-hint">Continue: ${esc(n.title)} →</button><br><small id="nxt-hint">Unlocks when this lesson is mastered.</small></span>`}</nav>`;}
   function bar(){return `<nav class="stages" aria-label="Lesson stages">${STG.map(([k,t],i)=>`<button data-s="${k}" aria-current="${k===stage}"><span>${i+1}</span>${t}</button>`).join('')}</nav>`;}
   const parts=()=>ctx.parts?ctx.parts(l.id):lessonEvidence(l,ev(),labOk());
   function draw(){runCleanups();const m=parts();
-    el.innerHTML=`<p class="eyebrow">${esc(l.module)} · ${l.minutes} min</p><h1 id="lesson-h" tabindex="-1">${esc(l.title)}</h1><ul class="obj" aria-label="Objectives">${(ctx.objectives(l.id)||[]).map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)}</li>`).join('')}</ul>${bar()}<section id="stage" aria-live="off"></section><p class="mastery" role="status">${m.mastered?'<b>Lesson mastered ✓</b>':`Needs: ${[!m.quiz&&'100% check',!m.practice&&'practice recorded',!m.note&&'written note',!m.lab&&'required lab'].filter(Boolean).join(', ')}`}</p>`;
+    el.innerHTML=`<p class="eyebrow">${esc(l.module)} · ${l.minutes} min</p><h1 id="lesson-h" tabindex="-1">${esc(l.title)}</h1><ul class="obj" aria-label="Objectives">${(ctx.objectives(l.id)||[]).map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)}</li>`).join('')}</ul>${bar()}<section id="stage" aria-live="off"></section><p class="mastery" role="status">${m.mastered?'<b>Lesson mastered ✓</b>':`Needs: ${[!m.quiz&&'100% check',!m.practice&&'practice recorded',!m.note&&'written note',!m.lab&&'required lab'].filter(Boolean).join(', ')}`}</p>${navBlock()}`;
+    el.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ctx.navigate&&ctx.navigate(b.dataset.nav);});
     el.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{stage=b.dataset.s;ctx.onStage&&ctx.onStage(stage);draw();$('#lesson-h').focus();});
     const s=$('#stage');({learn,watch:watchIt,try:tryIt,check,reflect,sources})[stage](s);
   }

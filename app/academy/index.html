@@ -15,8 +15,16 @@ button.ghost{background:#fff;border:1px solid var(--line);border-radius:6px;padd
 .res{list-style:none;padding:0}.res li{border-bottom:1px solid var(--line);padding:8px 0}.pill{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:0 8px;color:var(--mut)}
 :focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
 header{flex-wrap:wrap}select,input,textarea{max-width:100%}#q{min-width:0}#status{font-size:13px;color:var(--mut)}@media(max-width:560px){#q{flex:1 1 100%;max-width:none;order:3}}@media(max-width:860px){#menu{display:inline-block}.wrap{display:block}aside{display:none;position:fixed;inset:56px 0 0 0;max-height:none;z-index:6}aside.open{display:block}main{padding:14px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bar i{transition:width .3s ease}
+aside h3{margin:0}aside .stg-t{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;font-family:inherit;font-size:15px;font-weight:600;line-height:1.35;color:var(--ink);cursor:pointer}
+aside .stg-body{padding-left:6px}aside button.ov,aside button.xb{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:6px;padding:6px 8px;font:inherit;cursor:pointer;color:var(--acc)}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 8px;list-style:none;padding:0;margin:0 0 8px;font-size:14px;color:var(--mut)}.crumb li+li::before{content:"/";margin-right:8px}
+.lnav{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin:16px 0}.lnav small{color:var(--mut)}
+.check li{margin:4px 0}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style></head><body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a><div id="announce" class="sr" aria-live="polite" aria-atomic="true"></div>
 <header><button id="menu" class="ghost" aria-expanded="false" aria-controls="outline">☰ Outline</button><a class="brand" href="#/">Producer Academy</a><input id="q" type="search" placeholder="Search lessons, terms, objectives" aria-label="Search the course"><nav aria-label="Account"><a href="#/progress">Progress</a> · <a href="#/notes">Notes</a> · <a href="#/portfolio">Portfolio</a></nav><span id="status" role="status"></span></header>
 <div class="wrap"><aside id="outline" aria-label="Course outline"></aside><main id="main" tabindex="-1">Loading…</main></div>
 <script src="../state/canonical.js"></script><script src="../search/search.js"></script><script src="../scorelab/scorelab.js"></script>
