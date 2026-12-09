@@ -1,7 +1,3 @@
-# Claude implementation handoff
-
-Read AGENTS.md in this research folder and implementation.md. Use the private evidence package for original screenshots and audit materials. Research is frozen evidence, not production code.
-
-Begin Phase 0 with exact source/deployment verification and a recoverable migration dry run. Implement onboarding, one lesson, one lab with objective scoring, and a remediation/retry loop before expanding. Keep all proposed screens in wireframes.html clearly distinguished from authentic reference images.
-
-Document unknown CertMaster behavior as unknown. Do not copy its branding or course assets. Do not ship a DAW instruction, loop, or assessment based on an unverified assumption. Keep tests and independent review evidence with each implementation PR.
+# Claude Code — implementation agent
+Read AGENTS.md and docs/SPRINT_NOW.md, then follow docs/academy-research/implementation.md, interface.md, curriculum.md, progress.md and labs-and-assessment.md. Fetch latest refs before editing. Use the existing application; do not make a disconnected third classroom. The private Work ZIP is optional for initial engineering and must remain private. Do not claim to have inspected it unless supplied.
+Phase 0: confirm exact baseline, identify existing implementations and storage keys, dry-run migration on fixtures. Phase 1: implement and integrate the first guided learning slice with actual objective-level Score Lab, feedback, retry and resume. Use independent scoped subagents where available and checkpoint on genuine blockers. No release to main without explicit approval. Stop only at meaningful milestones or blockers; record evidence, remote SHA and remaining work.

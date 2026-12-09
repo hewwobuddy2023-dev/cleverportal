@@ -1,9 +1,3 @@
-# Producer Academy implementation instructions
-
-Research branch only. Current live source stays unchanged until an explicit release. Use separate branches and file claims. Preserve historical material, old URLs, raw progress and old attempt records. The Music HQ repository is read-only for this project.
-
-Start with implementation.md, interface.md, curriculum.md, progress.md and labs-and-assessment.md. Evidence sources are design references. Public code may link to third-party material. Keep private audio, screenshot bytes and account data out of GitHub. Verify source URL, software version and action path before writing DAW instructions.
-
-Implement a single learner journey with real practice in the first module, one progress authority, accessible mobile controls, and Score Lab tied to measurable outcomes. Approve question objective mapping before enabling mastery. A synthetic or manually chosen fixture may test one technical skill. Musical and artistic quality need producer listening. Verify with actual browser and device checks, not solely unit tests.
-
-Before completion record remote SHA, reproduction steps, screenshots, test command/results, and release/rollback status. Research branch does not deploy.
+# Academy implementation coordination
+Read CLAUDE.md, docs/SPRINT_NOW.md and docs/academy-research/implementation.md first. Work in integration/academy-guided-learning and isolated child worktrees/branches. Research branch and live main are immutable for this assignment; Music HQ is read-only. Preserve existing routes, stable lesson IDs, raw progress, attempts, backups and music files. No publication, purchases, destructive storage migration or private/third-party media uploads. Research evidence is not a claim of current authenticated CertMaster behavior.
+Implement only the current authorized quality slice. Claim nonoverlapping files, document dependencies, use objective/version contracts, and independently review each integrated change. Preserve research documents unmodified. Do not silently replace established learning requirements or claim artistic approval. The user owns melody/drum programming. Actual plugin paths must be checked against vendor documentation. Synthetic fixtures are permitted only for explicitly labeled technical training, not musical demonstrations. Test actual browser behavior; document physical-device gaps. Journal exact commits, changes, failures, tests, evidence, unfinished work and next action. Verify remote pushes. No automatic release.
