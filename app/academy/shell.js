@@ -52,9 +52,18 @@ function labEvidence(lessonId,labId,res){res=res||{};return AS.makeEvidence({les
    (the open lesson stage and any mounted Score Lab keep their state). Text mirrors lesson-view.js (Needs: ... / Lesson mastered). */
 function refreshStatus(id){outline();if(route.lesson!==id)return;const m=$('main')&&$('main').querySelector('.mastery');if(!m)return;const p=partsFor(id);
   m.innerHTML=p.mastered?'<b>Lesson mastered ✓</b>':'Needs: '+[!p.quiz&&'100% check',!p.practice&&'practice recorded',!p.note&&'written note',!p.lab&&'required lab'].filter(Boolean).join(', ');}
+/* Before-you-start text for a Score Lab (T-12). Only facts the code enforces: evidence is saved on Submit; drafts persist in this browser. */
+function labStarted(lid){const drafted=()=>{try{return !!(window.ScoreLabKit&&ScoreLabKit.draftKey&&st.getItem(ScoreLabKit.draftKey(lid)));}catch{return false;}};
+  return (cs&&cs.evidence||[]).some(e=>e.method==='lab'&&e.objectiveId==='lab:'+lid)||drafted();}
+function labIntro(i,d){const L=C.lessons[i],stg=C.stages.find(x=>x.id===L.stageId),lid=d?d.id:SCORELAB[i];
+  return{outcome:d?'Complete the task in this Score Lab and submit a scored result.':'Make the routing edit in this Score Lab and submit a scored result.',
+    evidence:(d&&d.evaluation?'Scored by a '+d.evaluation:'Scored by the lab rubric.')+' A result is saved only when you press Submit.',
+    prerequisites:'This lesson is open: the earlier lessons in '+(stg?stg.title:'this stage')+' are mastered.',
+    minutes:L.minutes,objectives:L.objectives,started:labStarted(lid),
+    device:'Keyboard and mouse. Tested in desktop Chromium only so far; iOS Safari and Chromebook runs are still pending, so use a desktop browser if a control does not respond.'};}
 function practicals(i){const out=[];
-  if(SCORELAB[i]&&window.ScoreLab)out.push({id:SCORELAB[i],title:'Score Lab: fix the Bass routing',mount:box=>ScoreLab.mount(box,{onResult:res=>{addEvidence([labEvidence(i,SCORELAB[i],res)]);refreshStatus(i);}})});
-  (C.lessons[i].labs||[]).forEach(lid=>{const d=kitDef(lid);if(d)out.push({id:d.id,title:d.title||('Score Lab: '+d.id),mount:box=>ScoreLabKit.mount(box,d.id,{onResult:res=>{addEvidence([labEvidence(i,d.id,res)]);refreshStatus(i);}})});});
+  if(SCORELAB[i]&&window.ScoreLab)out.push({id:SCORELAB[i],title:'Score Lab: fix the Bass routing',intro:labIntro(i,null),mount:box=>ScoreLab.mount(box,{onResult:res=>{addEvidence([labEvidence(i,SCORELAB[i],res)]);refreshStatus(i);}})});
+  (C.lessons[i].labs||[]).forEach(lid=>{const d=kitDef(lid);if(d)out.push({id:d.id,title:d.title||('Score Lab: '+d.id),intro:labIntro(i,d),mount:box=>ScoreLabKit.mount(box,d.id,{onResult:res=>{addEvidence([labEvidence(i,d.id,res)]);refreshStatus(i);}})});});
   return out;}
 const labsOf=id=>(C.lessons[id].labs||[]).concat(SCORELAB[id]?[SCORELAB[id]]:[]);
 function required(id){return['quiz','practice'].concat(labsOf(id).length?['lab']:[]);}
@@ -138,12 +147,26 @@ function stagePage(id){const el=$('main'),s=stageById[id];
   el.innerHTML=`<nav aria-label="Breadcrumb"><ol class="crumb"><li><a href="#/">Course plan</a></li><li>${esc(sem?sem.title:'Electives')}</li><li aria-current="page">${esc(s.title)}</li></ol></nav>
    <p class="eyebrow">${s.required?'Required stage':'Elective (optional)'} · about ${s.estimatedMinutes||0} min</p>
    <h1 id="stg-h" tabindex="-1">${esc(s.title)}</h1>
-   ${open?'':`<div class="callout" role="note"><p><b>${s.required?'Locked until':'Preview only.'}</b> ${s.required?'the prerequisite stages below are complete:':'Electives can be previewed before their prerequisites. Their lessons open after:'}</p><ul>${pre}</ul><p>${s.required?'You can still read the outcome and objectives below.':'Electives are optional; nothing here is required.'}</p></div>`}
+   ${open?'':`<div class="callout" role="note"><p><b>${s.required?'Locked until':'Preview only.'}</b> ${s.required?'the prerequisite stages below are complete:':'Electives can be previewed before their prerequisites. Their lessons open after:'}</p><ul>${pre}</ul><p>${s.required?'You can still read the outcome and objectives below.':'Electives are optional; nothing here is required.'}</p></div>`}${open?'':workedPreview(s)}
    <article><h2>Outcome</h2><p>${esc(s.outcome||'')}</p><h2>Applied project</h2><p>${esc(s.performanceEvidence||'')}</p></article>
    <article><h2>Readiness checklist</h2><ul>${checks.map(([ok,t])=>`<li>${ok?'✓ Done':'○ Not yet'}: ${esc(t)}</li>`).join('')}</ul><p class="obj" id="stg-exam">${esc(examLine(s))}</p></article>
+   <article><h2>Items and status</h2><p class="obj">Each objective is covered by the check items in the item map. Lesson check status is shown; results are not recorded per item.</p><ul id="stg-items"><li>Loading item map…</li></ul></article>
    <article><h2>Lessons</h2><ol>${ids.map(i=>{const L=C.lessons[i],sx=mastered(i)?'Mastered ✓':lessonOpen(i)?'Open':'Locked';return `<li>${lessonOpen(i)?`<a href="#/lesson/${i}">${esc(L.title)}</a>`:esc(L.title)} <span class="pill">${sx}</span> <small>${L.minutes} min</small></li>`;}).join('')}</ol>${open&&nextId?`<p><a class="primary" href="#/lesson/${nextId}">Continue this stage</a></p>`:''}</article>
    <article><h2>Objectives preview</h2>${ids.map(i=>`<h3>${esc(C.lessons[i].title)}</h3><ul>${C.lessons[i].objectives.map(o=>`<li>${esc(o.text)}</li>`).join('')}</ul>`).join('')}</article>
-   <p><a href="#/">Back to the course plan</a></p>`;}
+   <p><a href="#/">Back to the course plan</a></p>`;
+  fillItems(s);}
+/* Items and status for the stage page (T-33): item-map objectives, with the lesson check status. Item-level results are not stored. */
+function fillItems(s){itemMap().then(im=>{const box=$('stg-items');if(!box||route.stage!==s.id)return;
+  if(!im||typeof im!=='object'){box.innerHTML='<li>Item map unavailable in this browser.</li>';return;}
+  const labOnly=new Set(im['lab-or-practice-only']||[]),byObj=im.objectiveItems||{},rows=[];
+  s.legacyIds.forEach(id=>{const quiz=partsFor(id).quiz;C.lessons[id].objectives.forEach(o=>{const n=(byObj[o.id]||[]).length;
+    const status=n?n+' item'+(n===1?'':'s')+' · lesson check '+(quiz?'passed':'not yet passed'):labOnly.has(o.id)?'assessed through a Score Lab or practice':'no item yet';
+    rows.push(`<li><b>${esc(o.id)}</b> ${esc(o.text)} <span class="pill">${esc(status)}</span></li>`);});});
+  box.innerHTML=rows.join('')||'<li>No objectives.</li>';});}
+/* One worked example for a locked stage (T-34). Picks the first lesson whose worked text contains no answer key of the stage. */
+function workedPreview(s){const Ls=s.legacyIds.map(i=>lessonsById[i]).filter(Boolean);const keys=Ls.flatMap(L=>(L.questions||[]).map(q=>String(q.correct||'')).filter(a=>a.length>=4));
+  const L=Ls.find(x=>typeof x.worked==='string'&&x.worked.trim()&&!keys.some(a=>x.worked.includes(a)));
+  return L?`<article class="worked-preview"><h2>Worked example</h2><p>From “${esc(L.title)}”:</p><p>${esc(L.worked)}</p><p class="obj">Answer keys are never shown in locked previews.</p></article>`:'';}
 /* Welcome (#/welcome, and the Home of a fresh profile until it is dismissed). The experience choice never gates anything. */
 function welcomePage(){const el=$('main'),pr=prefs(),L=C.lessons[FIRST];
   el.innerHTML=`<p class="eyebrow">Producer Academy · Setup</p><h1 id="wel-h" tabindex="-1">Welcome: make your first project</h1>
