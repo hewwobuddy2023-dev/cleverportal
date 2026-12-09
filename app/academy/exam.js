@@ -58,23 +58,43 @@ function timeState(d,now){const rem=Math.max(0,d.deadline-now);return{remainingM
 function announceMark(prevMs,remMs){for(const m of[5,1])if(prevMs>m*60000&&remMs<=m*60000&&remMs>0)return m;return 0;}
 function fmt(ms){const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0');}
 
-const api={DRAFT_KEY,PASS_PCT,LESSON_MIN_PCT,bankItems,bankSignature,minutesFor,buildAttempt,nextSeed,grade,readStore,writeStore,resolveDraft,newDraft,timeState,announceMark,fmt,shuffle,esc};
+/* ---- evidence-derived status (pure) ----
+   lastExam: latest exam evidence for the CURRENT bank signature. Evidence is append-only; 'at' orders attempts.
+   examStatus: {last, passed, lock}. lock (only while the stage is not yet passed and the last attempt failed) lists lessons whose
+   check must be re-passed (quiz pass with the current lesson bank, recorded AFTER the failed attempt) before a new attempt may start. */
+const goodEv=(e,stageId,sig)=>e&&e.method==='exam'&&e.objectiveId==='exam:'+stageId&&e.signature===sig&&!e.recheck&&e.outcome&&typeof e.outcome==='object';
+function lastExam(evidence,stageId,sig){const l=(evidence||[]).filter(e=>goodEv(e,stageId,sig));l.sort((a,b)=>(a.at||0)-(b.at||0));return l.length?l[l.length-1]:null;}
+function examStatus(evidence,stageId,sig,sigOf){evidence=evidence||[];const last=lastExam(evidence,stageId,sig),passed=evidence.some(e=>goodEv(e,stageId,sig)&&e.outcome.pass===true);
+  let lock=null;
+  if(last&&!passed&&last.outcome.pass!==true){const cov=last.outcome.coverage||{};let need=Object.keys(cov).filter(id=>cov[id]<100);if(!need.length)need=Object.keys(cov);
+    if(need.length){const repassed=id=>evidence.some(e=>e.method==='quiz'&&e.lessonId===id&&e.outcome&&e.outcome.pass===true&&!e.recheck&&(!sigOf||e.signature===sigOf(id))&&(e.at||0)>(last.at||0));
+      const pending=need.filter(id=>!repassed(id)),done=need.filter(repassed);if(pending.length)lock={pending,done,since:last.at||0};}}
+  return{last,passed,lock};}
+
+const api={lastExam,examStatus,DRAFT_KEY,PASS_PCT,LESSON_MIN_PCT,bankItems,bankSignature,minutesFor,buildAttempt,nextSeed,grade,readStore,writeStore,resolveDraft,newDraft,timeState,announceMark,fmt,shuffle,esc};
 if(typeof document==='undefined')return api;
 
 /* ---- UI ---- */
-/* opts: {stage, lessons, evidenceApi:{makeEvidence(o), append(items)}, onDone(result), storage?, now?(), titles?:{id:title}} */
+/* opts: {stage, lessons, evidenceApi:{makeEvidence(o), append(items)}, onDone(result), storage?, now?(), titles?:{id:title},
+   evidence?():array (canonical evidence, enables last-result card + retake lock), sigOf?(lessonId):string (current quiz bank signature)} */
 function mount(el,o){
   const st=o.storage||localStorage,now=o.now||Date.now,stage=o.stage;
   const lessons=lessonList(stage,o.lessons),bank=bankItems(stage,o.lessons),sig=bankSignature(stage,o.lessons);
   const title=id=>(o.titles&&o.titles[id])||((lessons.find(l=>l.id===id)||{}).title)||('Lesson '+id);
-  let draft=null,attempt=null,tick=0,prevRem=Infinity,review=false,confirmSubmit=false,notice='';
+  let draft=null,attempt=null,tick=0,prevRem=Infinity,review=false,confirmSubmit=false,notice='',first=true;
+  const status=()=>o.evidence?examStatus(o.evidence(),stage.id,sig,o.sigOf):{last:null,passed:false,lock:null};
   function load(){const r=resolveDraft(readStore(st),stage.id,sig,now());if(r.archived.length){writeStore(st,r.store);notice='An earlier unfinished attempt used a different version of the question bank, so it was archived and not resumed.';}
     draft=r.draft;attempt=draft?buildAttempt(bank,draft.seed):null;}
   function save(){const s=readStore(st);s.drafts[dkey(stage.id,sig)]=draft;if(!writeStore(st,s)){const m=el.querySelector('#ex-save');if(m)m.textContent='Could not save on this device. Do not close the page.';}}
   function drop(){const s=readStore(st);delete s.drafts[dkey(stage.id,sig)];writeStore(st,s);}
   const stop=()=>{clearInterval(tick);tick=0;};
   function setHead(h){const x=el.querySelector('h1');if(x){x.tabIndex=-1;x.focus();}}
-  function briefing(){stop();load();const mins=minutesFor(bank.length),ts=draft?timeState(draft,now()):null;
+  function lastSubmitted(){const a=readStore(st).archive.filter(x=>x.stageId===stage.id&&x.archiveReason==='submitted'&&x.sig===sig);return a.length?a[a.length-1]:null;}
+  function lockHtml(lk){return `<div class="callout ex-lock" role="status"><p><b>Retake locked.</b> Re-pass the knowledge check for ${lk.pending.length===1?'this lesson':'these lessons'} first, then come back (your new check pass is recorded after the failed exam):</p><ul>${lk.pending.map(id=>`<li><a href="#/lesson/${esc(id)}">${esc(title(id))}</a></li>`).join('')}</ul></div>`;}
+  function lastCard(sta){const l=sta.last;if(!l)return'';const out=l.outcome,cov=out.coverage||{};
+    return `<article class="ex-last" aria-labelledby="ex-lh"><h2 id="ex-lh">Your last result: ${sta.passed?'passed':(out.pass?'passed':'not passed yet')}</h2><p>${esc(out.score)}/${esc(out.total)} (${esc(out.percent)}%)${l.at?' on '+esc(new Date(l.at).toLocaleDateString()):''}.${sta.passed?' This stage exam is complete; you may still retake it.':''}</p><ul>${Object.keys(cov).map(id=>`<li><a href="#/lesson/${esc(id)}">${esc(title(id))}</a>: ${esc(cov[id])}%</li>`).join('')}</ul></article>`;}
+  function briefing(){stop();load();if(first){first=false;if(!draft){const s=lastSubmitted();if(s){attempt=buildAttempt(bank,s.seed);return results(grade(attempt,s.answers||{}),false,s.archivedAt);}}}
+    const sta=status(),lk=draft?null:sta.lock;const mins=minutesFor(bank.length),ts=draft?timeState(draft,now()):null;
     if(draft&&ts.expired){return submit(true);}
     el.innerHTML=`<p class="eyebrow">Stage exam</p><h1 id="ex-h" tabindex="-1">${esc(stage.title)}</h1>
 <article><h2>Coverage</h2><p>${bank.length} questions drawn from ${lessons.length} lessons:</p><ul>${lessons.map(l=>`<li>${esc(l.title)} <span class="pill">${bank.filter(b=>b.lesson===l.id).length} items</span></li>`).join('')}</ul></article>
@@ -84,8 +104,9 @@ function mount(el,o){
 <li>Answers are saved only on this device (browser storage) as you go. Clearing site data or switching browser loses an attempt in progress. Nothing is sent over the network.</li>
 <li>Nothing is submitted by choosing an answer. You can flag questions, jump around and change answers until you confirm.</li></ul></article>
 ${notice?`<p class="callout" role="status">${esc(notice)}</p>`:''}
-${draft?`<p role="status">Attempt in progress: ${Object.keys(draft.answers).length} of ${bank.length} answered, ${fmt(ts.remainingMs)} left.</p><button class="primary" id="ex-go">Resume exam</button>`:`<button class="primary" id="ex-go"${bank.length?'':' disabled'}>Start exam</button>`}`;
-    el.querySelector('#ex-go').onclick=()=>{if(!draft){draft=newDraft(stage,sig,bank.length,nextSeed(lastSeed(),now()),now());attempt=buildAttempt(bank,draft.seed);save();}notice='';review=false;confirmSubmit=false;prevRem=Infinity;attemptView();};}
+${lastCard(sta)}${lk?lockHtml(lk):''}
+${draft?`<p role="status">Attempt in progress: ${Object.keys(draft.answers).length} of ${bank.length} answered, ${fmt(ts.remainingMs)} left.</p><button class="primary" id="ex-go">Resume exam</button>`:`<button class="primary" id="ex-go"${bank.length&&!lk?'':' disabled'}>Start exam</button>`}`;
+    el.querySelector('#ex-go').onclick=()=>{if(!draft&&status().lock)return briefing();if(!draft){draft=newDraft(stage,sig,bank.length,nextSeed(lastSeed(),now()),now());attempt=buildAttempt(bank,draft.seed);save();}notice='';review=false;confirmSubmit=false;prevRem=Infinity;attemptView();};}
   function lastSeed(){const s=readStore(st);const a=s.archive.filter(x=>x.stageId===stage.id).pop();return a?a.seed:(el._lastSeed||0);}
   function attemptView(){const n=attempt.items.length,it=attempt.items[draft.idx],ans=draft.answers,fl=draft.flags;
     const nav=attempt.items.map((x,i)=>`<button type="button" class="ex-nav ghost" data-i="${i}" aria-current="${i===draft.idx}" aria-label="Question ${i+1}, ${ans[x.key]!=null?'answered':'unanswered'}${fl[x.key]?', flagged for review':''}">${i+1}${fl[x.key]?'⚑':''}${ans[x.key]!=null?'':'·'}</button>`).join(' ');
@@ -120,15 +141,15 @@ ${confirmSubmit?`<div class="callout" role="alertdialog" aria-labelledby="ex-cq"
     const out={pass:res.passed,score:res.score,total:res.total,percent:res.percent,coverage:cov};
     try{const api=o.evidenceApi;if(api){api.append([api.makeEvidence({lessonId:null,objectiveId:'exam:'+stage.id,attemptId:'exam-'+stage.id+'-'+seed+'-'+now(),method:'exam',signature:sig,sigKey:'exam:'+stage.id,rubricVersion:'exam-v1',itemVersion:sig,outcome:out})]);}}catch(e){notice='Result could not be saved: '+e.message;}
     el._lastSeed=seed;draft=null;attempt=null;results(res,auto);o.onDone&&o.onDone(Object.assign({stageId:stage.id,auto:!!auto},out,{remediation:res.remediation}));}
-  function results(r,auto){
+  function results(r,auto,when){const lk=status().lock;
     el.innerHTML=`<p class="eyebrow">Exam results</p><h1 id="ex-h" tabindex="-1">${r.passed?'Stage exam passed':'Not passed yet'}</h1>
-<article role="status"><h2>${r.score}/${r.total} · ${r.percent}%</h2><p>${auto?'The time ran out, so your saved answers were submitted. ':''}Needed: ${PASS_PCT}% overall${r.overallOk?' (met)':' (not met)'} and ${LESSON_MIN_PCT}% in every lesson${r.coverageOk?' (met)':' (not met)'}.</p>${notice?`<p class="callout">${esc(notice)}</p>`:''}</article>
+<article role="status"><h2>${r.score}/${r.total} · ${r.percent}%</h2>${when?`<p class="obj">Submitted ${esc(new Date(when).toLocaleString())}. This summary was restored from this device.</p>`:''}<p>${auto?'The time ran out, so your saved answers were submitted. ':''}Needed: ${PASS_PCT}% overall${r.overallOk?' (met)':' (not met)'} and ${LESSON_MIN_PCT}% in every lesson${r.coverageOk?' (met)':' (not met)'}.</p>${notice?`<p class="callout">${esc(notice)}</p>`:''}</article>
 <article><h2>By lesson</h2><table><thead><tr><th scope="col">Lesson</th><th scope="col">Correct</th><th scope="col">Coverage</th><th scope="col"></th></tr></thead><tbody>${lessons.map(l=>{const b=r.byLesson[l.id]||{right:0,total:0,percent:0,covered:false};return `<tr><th scope="row">${esc(l.title)}</th><td>${b.right}/${b.total} (${b.percent}%)</td><td>${b.covered?'Met':'Below 50%'}</td><td><a href="#/lesson/${esc(l.id)}">Review lesson</a></td></tr>`;}).join('')}</tbody></table></article>
 ${r.remediation.length?`<article><h2>Re-pass these lessons</h2><ul>${r.remediation.map(x=>`<li><a href="#/lesson/${esc(x.lessonId)}">${esc(title(x.lessonId))}</a>: ${esc(x.text)}</li>`).join('')}</ul></article>`:''}
 <article><h2>${r.missed.length?'Questions to review':'All questions correct'}</h2>${r.missed.map(m=>`<div class="ex-miss"><p><b>${esc(m.q)}</b></p><p>Your answer: ${m.chosen==null?'<i>not answered</i>':esc(m.chosen)}. Correct answer: <b>${esc(m.correct)}</b>.</p><p>${esc(m.explanation)} <a href="#/lesson/${esc(m.lesson)}">Review lesson</a></p></div>`).join('')}</article>
-<p><button class="primary" id="ex-retake">${r.passed?'Take it again':'Retake with a new question order'}</button></p>`;
+${lk&&!r.passed?lockHtml(lk):''}${lk&&!r.passed?'':`<p><button class="primary" id="ex-retake">${r.passed?'Take it again':'Retake with a new question order'}</button></p>`}`;
     const h=el.querySelector('#ex-h');h.focus();
-    el.querySelector('#ex-retake').onclick=()=>{notice='';briefing();};}
+    const rt=el.querySelector('#ex-retake');if(rt)rt.onclick=()=>{notice='';briefing();};}
   briefing();
   return{destroy:stop,get draft(){return draft;}};
 }

@@ -1,0 +1,45 @@
+{
+  "schema": "producer-academy-video-segments-v1",
+  "note": "SYNTHETIC technical-diagnostic text lessons written for Producer Academy. No third-party or private media. provider/videoId satisfy video.schema.json only; videoId is empty because no media exists. All segments are verified:null until a human sets it.",
+  "segments": [
+    {
+      "id": "L01-S1", "lessonId": "01", "objectiveId": "L01-O1",
+      "title": "Finding the fundamental (text lesson)",
+      "provider": "youtube", "videoId": "", "publisher": "Producer Academy (synthetic technical diagnostic)",
+      "objective": "Predict the fundamental of MIDI 30, 36, 60 and 69 and the same notes an octave up",
+      "start": 0, "end": 60, "verified": null, "synthetic": true, "media": null,
+      "fallback": { "kind": "text-lesson", "activityId": "L01-O1:text" },
+      "transcript": [
+        { "t": 0,  "text": "Synthetic diagnostic. Start with a clean sine wave so there is only one frequency to read." },
+        { "t": 10, "text": "MIDI note 69 is A, and in FL Studio's octave naming it is A5 at 440 Hz." },
+        { "t": 20, "text": "Each step of one semitone multiplies the frequency by the twelfth root of two. Twelve steps make an octave." },
+        { "t": 30, "text": "So one octave up always doubles the frequency: 440 Hz becomes 880 Hz, and MIDI 60 (C5, about 261.6 Hz) becomes MIDI 72 (C6, about 523.3 Hz)." },
+        { "t": 45, "text": "Record your prediction first, then the observed value, and explain any difference before touching the tuning." }
+      ],
+      "checkpoints": [ { "at": 20, "itemId": "L01-S1-C1" }, { "at": 45, "itemId": "L01-S1-C2" } ],
+      "items": {
+        "L01-S1-C1": { "prompt": "MIDI 69 sounds at 440 Hz. What is the frequency of MIDI 81, one octave higher?", "options": ["660 Hz", "880 Hz", "441 Hz"], "correct": 1, "explanation": "An octave is twelve semitones and doubles the frequency, so 440 x 2 = 880 Hz." },
+        "L01-S1-C2": { "prompt": "Your prediction and the observed fundamental disagree. What should you do first?", "options": ["Change the tuning until they match", "Record both values and explain the difference", "Delete the prediction"], "correct": 1, "explanation": "Record predicted and observed values and explain the gap before adjusting anything." }
+      }
+    },
+    {
+      "id": "L02-S1", "lessonId": "02", "objectiveId": "L02-O2",
+      "title": "Intervals as distance (text lesson)",
+      "provider": "youtube", "videoId": "", "publisher": "Producer Academy (synthetic technical diagnostic)",
+      "objective": "Name minor/major thirds, fifths, minor sevenths and octaves by semitone distance",
+      "start": 0, "end": 50, "verified": null, "synthetic": true, "media": null,
+      "fallback": { "kind": "text-lesson", "activityId": "L02-O2:text" },
+      "transcript": [
+        { "t": 0,  "text": "Synthetic diagnostic. An interval is a distance measured in semitones between two notes." },
+        { "t": 10, "text": "Minor third is 3 semitones, major third is 4, perfect fifth is 7, minor seventh is 10 and the octave is 12." },
+        { "t": 20, "text": "From C, a major third lands on E and a perfect fifth lands on G. The same shapes work from any root, such as C#, F# or A." },
+        { "t": 35, "text": "Play each interval both together and one note after the other, then check by ear and by counting semitones." }
+      ],
+      "checkpoints": [ { "at": 20, "itemId": "L02-S1-C1" }, { "at": 35, "itemId": "L02-S1-C2" } ],
+      "items": {
+        "L02-S1-C1": { "prompt": "How many semitones are in a minor seventh?", "options": ["10", "7", "11"], "correct": 0, "explanation": "A minor seventh spans 10 semitones; a major seventh would be 11." },
+        "L02-S1-C2": { "prompt": "Starting on F#, which note is a perfect fifth above?", "options": ["B", "C#", "D#"], "correct": 1, "explanation": "Seven semitones above F# is C#." }
+      }
+    }
+  ]
+}
