@@ -34,10 +34,12 @@
   ];
   var CHECK_IDS = CHECKLIST.map(function (c) { return c.id; });
 
+  // Browser: AcademyState is a global (canonical.js loaded first). Node: require the module.
   function AS() {
-    if (typeof root !== 'undefined' && root.AcademyState) return root.AcademyState;
+    var g = typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : {});
+    if (g.AcademyState) return g.AcademyState;
     if (typeof require === 'function') return require('../state/canonical.js');
-    return null;
+    throw new Error('AcademyState is not loaded');
   }
 
   function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }

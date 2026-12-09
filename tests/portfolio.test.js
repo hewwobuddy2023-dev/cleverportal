@@ -103,7 +103,7 @@ t('invalid input is rejected without writing', () => {
 });
 t('evidenceApi is used in place of storage; its failure is reported', () => {
   const seen = []; const r = P.save(GOOD, { evidenceApi: { append(item) { seen.push(item); return { ok: true }; } }, now: NOW });
-  ok(r.ok); eq(seen.length, 1); eq(seen[0].method === undefined ? seen[0].data.method : 'x', 'portfolio');
+  ok(r.ok); eq(seen.length, 1); eq(seen[0].data.method, 'portfolio');
   const bad = P.save(GOOD, { evidenceApi: { append() { return { ok: false, reason: 'quota' }; } }, now: NOW });
   eq(bad.ok, false); eq(bad.reason, 'quota');
 });
@@ -173,6 +173,21 @@ t('file change keeps metadata only in the draft; destroy removes the form', () =
 t('mount handle save() shares the same write path', () => {
   const st = memStorage(); const { handle } = mountWith(st);
   ok(handle.save(GOOD).ok); eq(AS.loadCanonical(st).state.evidence.filter(x => x.method === 'portfolio').length, 1);
+});
+
+console.log('# browser global path');
+t('loads as plain browser scripts (AcademyState global) and saves through it', () => {
+  const vm = require('vm'), fs = require('fs');
+  const sandbox = { console, Date, JSON, Math, TextEncoder, Map, Set, Object, Array, Number, String, Error };
+  sandbox.self = sandbox; sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'app', 'state', 'canonical.js'), 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'app', 'academy', 'portfolio.js'), 'utf8'), sandbox);
+  ok(sandbox.Portfolio && typeof sandbox.Portfolio.save === 'function', 'Portfolio global');
+  const st = memStorage();
+  const r = sandbox.Portfolio.save(GOOD, { storage: st, now: NOW });
+  ok(r.ok, JSON.stringify(r));
+  eq(AS.loadCanonical(st).state.evidence.filter(x => x.method === 'portfolio').length, 1);
 });
 
 console.log('\n' + pass + ' pass, ' + fail + ' fail');
