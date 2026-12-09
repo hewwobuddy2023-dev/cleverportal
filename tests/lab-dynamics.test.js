@@ -6,14 +6,16 @@ const total = r => r.objectives.reduce((a, o) => a + o.points, 0), passed = r =>
 const apply = (st, acts) => acts.reduce((s, a) => def.edit(s, a), st);
 // threshold, ratio, attack, release, makeup
 const set = (thr, ratio, attack, release, makeup) => [{ type: 'threshold', value: thr }, { type: 'ratio', value: ratio }, { type: 'attack', value: attack }, { type: 'release', value: release }, { type: 'makeup', value: makeup }];
-// every passing (threshold, ratio) pair on a grid, with the first makeup (0.5 dB steps) that passes
+// every passing (threshold, ratio) pair on a grid, with the best makeup (0.5 dB steps) for that pair
 function solutions(fx) {
   const found = [];
   [-18, -20, -24, -30].forEach(thr => [1.6, 1.8, 2, 2.2, 2.4].forEach(ratio => {
+    let best = null;
     for (let mk = -12; mk <= 12; mk += 0.5) {
-      const s = apply(def.createState(fx), set(thr, ratio, 10, 100, mk));
-      if (passed(def.score(s, { fixture: fx }))) { found.push({ thr, ratio, mk, s }); break; }
+      const s = apply(def.createState(fx), set(thr, ratio, 10, 100, mk)), r = def.score(s, { fixture: fx });
+      if (passed(r) && (!best || total(r) > best.tot)) best = { thr, ratio, mk, s, tot: total(r) };
     }
+    if (best) found.push(best);
   }));
   return found;
 }
@@ -85,7 +87,7 @@ t('negative: release too slow holds the body down', () => {
   assert.strictEqual(o.feedbackCode, 'body-low'); assert(/too slow/.test(o.feedback)); assert(o.points < 30);
 });
 t('negative: peak margin between -1 and 0 dBFS gets half margin credit', () => {
-  const fx = def.createFixture(0), r = def.score(apply(def.createState(fx), set(-18, 2, 10, 100, 6.5))), o = obj(r, 'margin');
+  const fx = def.createFixture(0), r = def.score(apply(def.createState(fx), set(-18, 2, 10, 100, 9.5))), o = obj(r, 'margin');
   assert.strictEqual(o.feedbackCode, 'margin-thin'); assert.strictEqual(o.points, 15); assert(/Lower makeup/.test(o.feedback));
 });
 t('purity and revision', () => {

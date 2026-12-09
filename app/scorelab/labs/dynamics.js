@@ -25,7 +25,7 @@
 
   function createFixture(seed) {
     seed = seed | 0;
-    var k = ((seed % 3) + 3) % 3, step = Math.floor(Math.abs(seed) / 3), v = VARIANTS[k], sh = 0.5 * step;
+    var k = ((seed % 3) + 3) % 3, step = Math.floor(Math.abs(seed) / 3), v = VARIANTS[k], sh = 0.5 * step + 0.25 * k;
     var fx = {
       seed: seed, source: v.source, transientDb: v.tp + sh, bodyDb: v.bd + sh,
       transientWindow: [v.win[0] + sh, v.win[1] + sh], peakMax: -1, clipAt: 0, bodyTolDb: 1, limiterRatio: BRICK_RATIO,
