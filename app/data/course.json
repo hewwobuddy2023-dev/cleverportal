@@ -1292,7 +1292,7 @@
    "objectives": [
     {
      "id": "L18-O1",
-     "text": "On a copy of an exercise, test pivot vs direct transitions while holding tempo constant, then vary tempo separately"
+     "text": "Test pivot vs direct transitions on a copy of an exercise, holding tempo constant, then vary tempo separately"
     },
     {
      "id": "L18-O2",
@@ -1322,7 +1322,7 @@
    "objectives": [
     {
      "id": "L19-O1",
-     "text": "Write three four-event motifs using only E5 G5 A5; choose the strongest by singing it without the DAW"
+     "text": "Write three four-event motifs in which the motif repeats with one variation; choose the strongest by singing it without the DAW"
     },
     {
      "id": "L19-O2",
@@ -1607,7 +1607,7 @@
     },
     {
      "id": "L27-O3",
-     "text": "In 3x Osc use sine only and check F#2 against MIDI 30 / 46.25 Hz"
+     "text": "Use sine only in 3x Osc and check F#2 against MIDI 30 / 46.25 Hz"
     }
    ],
    "aliases": [
@@ -2129,7 +2129,7 @@
    "objectives": [
     {
      "id": "L41-O1",
-     "text": "Level-match three versions of one sound: bypass, slow attack, fast attack"
+     "text": "Match the level of three versions of one sound: bypass, slow attack, fast attack"
     },
     {
      "id": "L41-O2",
@@ -2244,7 +2244,7 @@
     },
     {
      "id": "L44-O2",
-     "text": "Keep a clean premaster and document the changes"
+     "text": "Prepare a clean premaster and document the changes"
     }
    ],
    "aliases": [
@@ -2604,7 +2604,7 @@
     },
     {
      "id": "L55-O2",
-     "text": "Then adapt it into a synth arrangement"
+     "text": "Adapt the voiced progression into a synth arrangement"
     }
    ],
    "aliases": [
@@ -2996,7 +2996,7 @@
     },
     {
      "id": "L68-O2",
-     "text": "Keep original takes"
+     "text": "Preserve the original takes"
     }
    ],
    "aliases": [
@@ -3160,7 +3160,7 @@
     },
     {
      "id": "L06-O2",
-     "text": "Isolate the Bass routing on its own mixer insert at a level inside the stated window"
+     "text": "Isolate the Bass routing on its own free, named mixer insert with its peak inside the stated window and the Master at 0 dB"
     },
     {
      "id": "L06-O3",
@@ -3334,11 +3334,11 @@
     },
     {
      "id": "L02-O2",
-     "text": "For each root, play minor/major thirds, fifths, minor sevenths and octaves both simultaneously and sequentially"
+     "text": "Play minor/major thirds, fifths, minor sevenths and octaves on each root, both simultaneously and sequentially"
     },
     {
      "id": "L02-O3",
-     "text": "Aim for 8/10 random trials before moving on"
+     "text": "Reach 8/10 correct in random trials before moving on"
     }
    ],
    "aliases": [
@@ -3367,7 +3367,7 @@
    "objectives": [
     {
      "id": "L05-O1",
-     "text": "Do five pitch-direction trials, ten interval trials and ten quality trials; keep a mistake list"
+     "text": "Complete five pitch-direction trials, ten interval trials and ten quality trials; keep a mistake list"
     },
     {
      "id": "L05-O2",

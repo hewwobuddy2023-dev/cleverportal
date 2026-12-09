@@ -116,5 +116,67 @@ t('no answer keys in the index or in any snippet', () => {
   assert.ok(uniq.length > 50);
 });
 
+console.log('# objectives and item map');
+const itemMap = JSON.parse(fs.readFileSync(path.join(root, 'app/data/item-map.json'), 'utf8'));
+const rootItems = cur.flatMap(l => [
+  ...(l.questions || []).map((q, i) => ({ lessonId: l.id, kind: 'lesson-check', itemId: `L${l.id}-C${String(i + 1).padStart(2, '0')}`, q })),
+  ...(l.examQuestions || []).map((q, i) => ({ lessonId: l.id, kind: 'exam-only', itemId: `L${l.id}-X${String(i + 1).padStart(2, '0')}`, q })),
+]);
+const objById = {};
+Object.values(course.lessons).forEach(l => l.objectives.forEach(o => { objById[o.id] = { lessonId: l.id, text: o.text }; }));
+const mapped = new Map(itemMap.items.map(it => [it.itemId, it]));
+t('item map: every root curriculum item (lesson checks + exam-only) appears exactly once, version 1', () => {
+  assert.strictEqual(rootItems.length, 275);
+  assert.strictEqual(itemMap.items.length, rootItems.length);
+  assert.strictEqual(mapped.size, rootItems.length, 'duplicate itemId');
+  rootItems.forEach(r => { const m = mapped.get(r.itemId); assert.ok(m, 'unmapped ' + r.itemId); assert.strictEqual(m.lessonId, r.lessonId, r.itemId); assert.strictEqual(m.kind, r.kind, r.itemId); assert.strictEqual(m.version, 1, r.itemId); });
+  assert.strictEqual(itemMap.itemCount, rootItems.length);
+});
+t('item map: every item maps to an existing objective of its own lesson', () => {
+  itemMap.items.forEach(it => {
+    const o = objById[it.objectiveId];
+    assert.ok(o, it.itemId + ' -> unknown objective ' + it.objectiveId);
+    assert.strictEqual(o.lessonId, it.lessonId, it.itemId + ' maps outside its lesson');
+    assert.ok(course.lessons[it.lessonId].objectives.some(x => x.id === it.objectiveId), it.itemId);
+  });
+});
+t('item map: every objective has at least one item or is listed lab-or-practice-only', () => {
+  const lab = new Set(itemMap['lab-or-practice-only']);
+  Object.keys(objById).forEach(id => {
+    const n = (itemMap.objectiveItems[id] || []).length;
+    assert.ok(n > 0 || lab.has(id), id + ' has no item and is not lab-or-practice-only');
+    assert.ok(!(n > 0 && lab.has(id)), id + ' is listed lab-or-practice-only but has items');
+  });
+  itemMap['lab-or-practice-only'].forEach(id => assert.ok(objById[id], 'unknown objective in lab list ' + id));
+  assert.strictEqual(Object.keys(itemMap.objectiveItems).length, Object.keys(objById).length);
+});
+t('item map: contains no answer keys or question text', () => {
+  const text = fs.readFileSync(path.join(root, 'app/data/item-map.json'), 'utf8').toLowerCase();
+  rootItems.forEach(r => { assert.ok(!text.includes(r.q.correct.toLowerCase()) || r.q.correct.length < 12, 'answer text in item map: ' + r.itemId); assert.ok(!text.includes(r.q.q.toLowerCase()), 'stem in item map: ' + r.itemId); });
+});
+const NON_VERB_START = ['on', 'in', 'then', 'aim', 'keep', 'for', 'do', 'the', 'a', 'an', 'this', 'it', 'when', 'after', 'before', 'also', 'with', 'by', 'at', 'from', 'if', 'each', 'your', 'and'];
+t('objectives: every objective begins with an action verb (no On/In/Then/Aim/Keep/For/Do)', () => {
+  Object.values(objById).forEach(o => {
+    const first = (o.text.match(/^[A-Za-z]+/) || [''])[0];
+    assert.ok(first && !NON_VERB_START.includes(first.toLowerCase()), o.lessonId + ' ' + o.text);
+    assert.strictEqual(first[0], first[0].toUpperCase());
+  });
+});
+t('L06 objectives mirror the Score Lab criteria (scope, Bass routing, Keys/Pad, Song)', () => {
+  const o = id => objById['L06-' + id].text;
+  assert.match(o('O1'), /scope/i); assert.match(o('O1'), /own unique pattern/i);
+  assert.match(o('O2'), /Bass/); assert.match(o('O2'), /own free, named mixer insert/); assert.match(o('O2'), /window/); assert.match(o('O2'), /Master at 0 dB/);
+  assert.match(o('O3'), /Keys/); assert.match(o('O3'), /Pad/);
+  assert.match(o('O4'), /Song mode/);
+});
+t('L19-O1 describes motif structure without prescribing pitches', () => {
+  const o = objById['L19-O1'].text;
+  assert.ok(!/\b[A-G][#b]?\d\b/.test(o), o);
+  assert.match(o, /repeats/); assert.match(o, /variation/);
+});
+t('objectives do not contain removed pitch prescription for L19 anywhere in the course', () => {
+  assert.ok(!JSON.stringify(course).includes('E5 G5 A5'));
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

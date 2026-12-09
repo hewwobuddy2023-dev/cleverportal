@@ -138,11 +138,26 @@ const cap = s => s.replace(/[.\s]+$/, '').replace(/^./, c => c.toUpperCase());
 const OBJECTIVE_OVERRIDES = {
   '06': [
     'Choose the correct edit scope: give the target clip its own unique pattern so the other section is unchanged',
-    'Isolate the Bass routing on its own mixer insert at a level inside the stated window',
+    'Isolate the Bass routing on its own free, named mixer insert with its peak inside the stated window and the Master at 0 dB',
     'Preserve the Keys (and Pad) level and routing while you fix the Bass',
     'Verify the result in Song mode, not only in Pattern mode',
   ],
 };
+// Objective text rewrites keyed by stable objective id (text starting with a non-verb, or a non-observable verb form).
+const OBJECTIVE_REWRITES = {
+  'L02-O2': 'Play minor/major thirds, fifths, minor sevenths and octaves on each root, both simultaneously and sequentially',
+  'L02-O3': 'Reach 8/10 correct in random trials before moving on',
+  'L05-O1': 'Complete five pitch-direction trials, ten interval trials and ten quality trials; keep a mistake list',
+  'L18-O1': 'Test pivot vs direct transitions on a copy of an exercise, holding tempo constant, then vary tempo separately',
+  'L19-O1': 'Write three four-event motifs in which the motif repeats with one variation; choose the strongest by singing it without the DAW',
+  'L27-O3': 'Use sine only in 3x Osc and check F#2 against MIDI 30 / 46.25 Hz',
+  'L41-O1': 'Match the level of three versions of one sound: bypass, slow attack, fast attack',
+  'L44-O2': 'Prepare a clean premaster and document the changes',
+  'L55-O2': 'Adapt the voiced progression into a synth arrangement',
+  'L68-O2': 'Preserve the original takes',
+};
+// Every objective must open with one of these action verbs (checked below and in tests/course.test.js).
+const ACTION_VERBS = new Set(('add adapt analyze annotate ask assign audition automate balance build change choose compare complete construct convert count create describe develop diagnose draw explain export finish flag identify isolate label locate log make mark match measure play pick preserve prepare present produce reach record render repeat report revise route save sing tap test transcribe transfer use verify voice write').split(' '));
 function objectivesFor(l) {
   const out = [];
   const push = s => { s = cap(s); if (s.length > 12 && !out.some(o => o.toLowerCase() === s.toLowerCase())) out.push(s); };
@@ -150,7 +165,8 @@ function objectivesFor(l) {
   if (out.length < 2) for (const s of sentences(l.exercise)) if (!NEG.test(s)) push(s);
   if (out.length < 2) push('Explain the key idea of "' + l.title + '" with one example from your own project');
   const res = out.slice(0, 4).map((text, i) => ({ id: `L${l.id}-O${i + 1}`, text }));
-  return OBJECTIVE_OVERRIDES[l.id] ? OBJECTIVE_OVERRIDES[l.id].map((text, i) => ({ id: `L${l.id}-O${i + 1}`, text })) : res;
+  const base = OBJECTIVE_OVERRIDES[l.id] ? OBJECTIVE_OVERRIDES[l.id].map((text, i) => ({ id: `L${l.id}-O${i + 1}`, text })) : res;
+  return base.map(o => ({ id: o.id, text: OBJECTIVE_REWRITES[o.id] || o.text }));
 }
 
 // ---------- 5. labs, glossary, headings ----------
@@ -215,5 +231,47 @@ const course = {
     coreMinutes: stages.filter(s => s.required).reduce((a, s) => a + s.estimatedMinutes, 0),
     electiveMinutes: stages.filter(s => !s.required).reduce((a, s) => a + s.estimatedMinutes, 0) },
 };
+for (const l of Object.values(lessons)) for (const o of l.objectives) {
+  const first = (o.text.match(/^[A-Za-z]+/) || [''])[0].toLowerCase();
+  if (!ACTION_VERBS.has(first)) throw new Error(`objective ${o.id} does not start with an action verb: "${o.text}"`);
+}
 fs.writeFileSync(path.join(root, 'app/data/course.json'), JSON.stringify(course, null, 1) + '\n');
 console.log(`course.json: ${stages.length} stages, ${Object.keys(lessons).length} lessons, ${course.totals.minutes} min`);
+
+// ---------- 7. deterministic item -> objective map (app/data/item-map.json) ----------
+// Items are every lesson check (curriculum.json `questions`) and exam-only item (`examQuestions`).
+// Each item maps to the objective of ITS lesson with the most shared content words (ties: earlier objective);
+// items with no shared word are assigned round-robin across that lesson's objectives.
+// Objectives that no item maps to are listed under "lab-or-practice-only" (assessed by lab/practice, not by quiz items).
+const MAP_STOP = new Set('the and with from that this your each one two three for not only into what which when where then than they them their does most more some about over under is are was were be it its of to in on at by or as an a you can how why use used using'.split(' '));
+const mapToks = s => (s.toLowerCase().match(/[a-z0-9#]+/g) || []).filter(w => w.length >= 3 && !MAP_STOP.has(w));
+const items = [];
+for (const l of cur) {
+  const objs = lessons[l.id].objectives;
+  const entries = [
+    ...(l.questions || []).map((q, i) => ({ kind: 'lesson-check', itemId: `L${l.id}-C${String(i + 1).padStart(2, '0')}`, text: q.q + ' ' + q.correct })),
+    ...(l.examQuestions || []).map((q, i) => ({ kind: 'exam-only', itemId: `L${l.id}-X${String(i + 1).padStart(2, '0')}`, text: q.q + ' ' + q.correct })),
+  ];
+  let rr = 0;
+  for (const e of entries) {
+    const et = new Set(mapToks(e.text));
+    let best = -1, bestIdx = 0;
+    objs.forEach((o, k) => { const n = mapToks(o.text).filter(w => et.has(w)).length; if (n > best) { best = n; bestIdx = k; } });
+    let objectiveId, method;
+    if (best > 0) { objectiveId = objs[bestIdx].id; method = 'keyword'; }
+    else { objectiveId = objs[rr % objs.length].id; rr++; method = 'round-robin'; }
+    items.push({ itemId: e.itemId, lessonId: l.id, objectiveId, kind: e.kind, method, version: 1 });
+  }
+}
+const objectiveItems = {};
+for (const l of Object.values(lessons)) for (const o of l.objectives) objectiveItems[o.id] = [];
+for (const it of items) objectiveItems[it.objectiveId].push(it.itemId);
+const itemMap = {
+  schemaVersion: 1, generatedBy: 'app/data/build-course.mjs', source: 'curriculum.json (root, read-only)',
+  rule: 'keyword overlap with the objectives of the item lesson; no overlap -> round-robin over that lesson objectives',
+  itemCount: items.length, items,
+  objectiveItems,
+  'lab-or-practice-only': Object.keys(objectiveItems).filter(id => objectiveItems[id].length === 0),
+};
+fs.writeFileSync(path.join(root, 'app/data/item-map.json'), JSON.stringify(itemMap, null, 1) + '\n');
+console.log(`item-map.json: ${items.length} items, ${itemMap['lab-or-practice-only'].length} lab-or-practice-only objectives`);

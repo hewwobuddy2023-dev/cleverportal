@@ -1,0 +1,192 @@
+'use strict';
+/*
+ * Portfolio (P1/P2): learner-owned manual-rubric evidence. Dependency-free UMD.
+ * Saves AcademyState-compatible evidence entries (method 'portfolio', origin 'portfolio').
+ * Never uploads: file input yields METADATA only (basename, size, type, lastModified); content is never read.
+ *
+ * API
+ *   Portfolio.mount(el, { storage, evidenceApi?, lessons?, now? }) -> { save(input), getDraft(), destroy() }
+ *     el: element to render into (required).
+ *     storage: Storage-like object used with AcademyState.appendItems (required unless evidenceApi given).
+ *     evidenceApi: optional { append(item) -> { ok, reason? } }, used instead of storage.
+ *     lessons: optional [{ id, title }] for the lesson link select.
+ *     now: optional () -> ms timestamp.
+ *     save(input) runs the same path as the form submit button and returns the save() result.
+ *   Portfolio.save(input, { storage, evidenceApi?, now? }) -> { ok, reason?, errors?, evidence?, item? }
+ *   Portfolio.validate(input) -> { ok, errors: { field: message } }
+ *     input: { title, reflection, lessonId, checked: [checklistId...], file?: metadata }
+ *   Portfolio.buildEvidence(input, { now? }) -> { ok, errors, evidence? }
+ *   Portfolio.fileMetadata(fileLike) -> { name, size, type, lastModified } | null  (never reads contents)
+ *   Portfolio.CHECKLIST, Portfolio.RUBRIC_VERSION, Portfolio.REFLECTION_MIN (40), Portfolio.REFLECTION_MAX (4000)
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Portfolio = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  var RUBRIC_VERSION = 'portfolio-v1';
+  var REFLECTION_MIN = 40, REFLECTION_MAX = 4000, TITLE_MAX = 120, NAME_MAX = 200;
+  var LESSON_RE = /^(0[1-9]|[1-6][0-9]|7[0-2])$/;
+  var CHECKLIST = [
+    { id: 'exported', label: 'Exported or rendered the final work myself' },
+    { id: 'compared', label: 'Compared it against the lesson reference, not memory' },
+    { id: 'revised', label: 'Made at least one revision after first feedback' },
+    { id: 'reflected', label: 'Named what I would change next time' }
+  ];
+  var CHECK_IDS = CHECKLIST.map(function (c) { return c.id; });
+
+  function AS() {
+    if (typeof root !== 'undefined' && root.AcademyState) return root.AcademyState;
+    if (typeof require === 'function') return require('../state/canonical.js');
+    return null;
+  }
+
+  function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
+
+  function fileMetadata(f) {
+    if (!f || typeof f !== 'object' || typeof f.name !== 'string') return null;
+    var name = String(f.name).split(/[\\\/]/).pop().slice(0, NAME_MAX);
+    if (!name) return null;
+    return {
+      name: name,
+      size: typeof f.size === 'number' && isFinite(f.size) && f.size >= 0 ? f.size : 0,
+      type: typeof f.type === 'string' ? f.type.slice(0, 100) : '',
+      lastModified: typeof f.lastModified === 'number' && isFinite(f.lastModified) ? f.lastModified : 0
+    };
+  }
+
+  function validate(input) {
+    var errors = {};
+    input = isObj(input) ? input : {};
+    var title = typeof input.title === 'string' ? input.title.trim() : '';
+    if (!title) errors.title = 'Give the work a title.';
+    else if (title.length > TITLE_MAX) errors.title = 'Title is over ' + TITLE_MAX + ' characters.';
+    var reflection = typeof input.reflection === 'string' ? input.reflection.trim() : '';
+    if (reflection.length < REFLECTION_MIN) errors.reflection = 'Reflection needs at least ' + REFLECTION_MIN + ' characters (now ' + reflection.length + ').';
+    else if (reflection.length > REFLECTION_MAX) errors.reflection = 'Reflection is over ' + REFLECTION_MAX + ' characters.';
+    if (typeof input.lessonId !== 'string' || !LESSON_RE.test(input.lessonId)) errors.lessonId = 'Link the work to a lesson (01 to 72).';
+    if (input.checked !== undefined && !Array.isArray(input.checked)) errors.checked = 'Checklist must be a list of item ids.';
+    else if (Array.isArray(input.checked) && input.checked.some(function (c) { return CHECK_IDS.indexOf(c) < 0; })) errors.checked = 'Unknown checklist item.';
+    if (input.file !== undefined && input.file !== null && !fileMetadata(input.file)) errors.file = 'File metadata is incomplete.';
+    return { ok: Object.keys(errors).length === 0, errors: errors };
+  }
+
+  function buildEvidence(input, opt) {
+    opt = opt || {};
+    var v = validate(input);
+    if (!v.ok) return { ok: false, errors: v.errors };
+    var at = Number(typeof opt.now === 'function' ? opt.now() : Date.now());
+    var checked = (input.checked || []).filter(function (c, i, a) { return a.indexOf(c) === i; });
+    var total = CHECK_IDS.length;
+    var reflection = input.reflection.trim();
+    var file = input.file ? fileMetadata(input.file) : null;
+    return {
+      ok: true, errors: {},
+      evidence: {
+        source: 'portfolio-manual', schema: RUBRIC_VERSION, lessonId: input.lessonId,
+        objectiveId: 'portfolio:' + input.lessonId, origin: 'portfolio',
+        attemptId: 'portfolio-' + at, method: 'portfolio', at: at, rubricVersion: RUBRIC_VERSION,
+        outcome: {
+          pass: checked.length === total && reflection.length >= REFLECTION_MIN,
+          checked: checked.length, total: total, manual: true,
+          title: input.title.trim(), reflection: reflection, reflectionChars: reflection.length,
+          file: file
+        }
+      }
+    };
+  }
+
+  function save(input, opt) {
+    opt = opt || {};
+    var built = buildEvidence(input, opt);
+    if (!built.ok) return { ok: false, reason: 'invalid', errors: built.errors };
+    var item = AS().makeEvidence(built.evidence);
+    var res;
+    if (opt.evidenceApi && typeof opt.evidenceApi.append === 'function') {
+      res = opt.evidenceApi.append(item);
+    } else if (opt.storage) {
+      res = AS().appendItems(opt.storage, [item]);
+    } else {
+      return { ok: false, reason: 'no-storage' };
+    }
+    if (!res || res.ok === false) return { ok: false, reason: (res && res.reason) || 'write-failed', item: item };
+    return { ok: true, evidence: item.data, item: item };
+  }
+
+  function mount(el, opt) {
+    if (!el || typeof el.appendChild !== 'function') throw new TypeError('Portfolio.mount needs an element');
+    opt = opt || {};
+    if (!opt.storage && !(opt.evidenceApi && typeof opt.evidenceApi.append === 'function')) throw new TypeError('Portfolio.mount needs storage or evidenceApi');
+    var doc = el.ownerDocument || (typeof document !== 'undefined' ? document : null);
+    var draft = { title: '', reflection: '', lessonId: '', checked: [], file: null };
+    var lessons = Array.isArray(opt.lessons) ? opt.lessons : [];
+    var saveOpt = { storage: opt.storage, evidenceApi: opt.evidenceApi, now: opt.now };
+    var root_ = doc.createElement('form');
+    root_.setAttribute('aria-label', 'Portfolio evidence');
+    function field(tag, attrs, text) {
+      var n = doc.createElement(tag);
+      Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      if (text) n.textContent = text;
+      return n;
+    }
+    function labelled(id, text, control) {
+      var w = field('div', { class: 'pf-field' });
+      w.appendChild(field('label', { for: id }, text)); w.appendChild(control); return w;
+    }
+    var title = field('input', { id: 'pf-title', type: 'text', maxlength: String(TITLE_MAX) });
+    var lesson = field('select', { id: 'pf-lesson-sel' });
+    lesson.appendChild(field('option', { value: '' }, 'Choose a lesson'));
+    lessons.forEach(function (l) { lesson.appendChild(field('option', { value: String(l.id) }, String(l.id) + ' ' + String(l.title || ''))); });
+    var reflection = field('textarea', { id: 'pf-reflection', rows: '5' });
+    var file = field('input', { id: 'pf-file', type: 'file', accept: 'audio/*,.flp,.wav,.mp3' });
+    var list = field('fieldset', { id: 'pf-checklist' });
+    list.appendChild(field('legend', {}, 'Revision checklist (self-assessed)'));
+    var boxes = CHECKLIST.map(function (c) {
+      var cb = field('input', { type: 'checkbox', value: c.id, id: 'pf-c-' + c.id });
+      list.appendChild(labelled('pf-c-' + c.id, c.label, cb));
+      return { id: c.id, box: cb };
+    });
+    var status = field('p', { id: 'pf-status', role: 'status' });
+    var submit = field('button', { id: 'pf-save', type: 'submit' }, 'Save evidence');
+    var fileNote = field('p', { id: 'pf-file-note' }, 'Only the file name, size and type are kept. The file is not uploaded or read.');
+    [labelled('pf-title', 'Title', title), labelled('pf-lesson-sel', 'Linked lesson', lesson), labelled('pf-reflection', 'Reflection (at least ' + REFLECTION_MIN + ' characters)', reflection),
+      labelled('pf-file', 'Your file (metadata only, optional)', file), fileNote, list, status, submit].forEach(function (n) { root_.appendChild(n); });
+    lesson.name = 'lessonId';
+
+    function readInputs() {
+      var checked = boxes.filter(function (b) { return b.box.checked; }).map(function (b) { return b.id; });
+      return { title: title.value, reflection: reflection.value, lessonId: lesson.value, checked: checked, file: draft.file };
+    }
+    function onFile() {
+      var f = file.files && file.files[0];
+      draft.file = f ? fileMetadata(f) : null;
+    }
+    function doSave() {
+      var input = readInputs(); draft = Object.assign({}, draft, input);
+      var r = save(input, saveOpt);
+      if (r.ok) { status.textContent = 'Saved evidence for lesson ' + input.lessonId + '.'; return r; }
+      status.textContent = r.reason === 'invalid' ? 'Not saved: ' + Object.keys(r.errors).map(function (k) { return r.errors[k]; }).join(' ') : 'Not saved (' + r.reason + ').';
+      return r;
+    }
+    root_.addEventListener('submit', function (e) { if (e.preventDefault) e.preventDefault(); doSave(); });
+    file.addEventListener('change', onFile);
+    el.appendChild(root_);
+    return {
+      save: function (input) { return save(input, saveOpt); },
+      getDraft: function () { return Object.assign({}, draft); },
+      submit: doSave,
+      destroy: function () { if (root_.parentNode) root_.parentNode.removeChild(root_); }
+    };
+  }
+
+  return {
+    mount: mount,
+    save: save,
+    validate: validate,
+    buildEvidence: buildEvidence,
+    fileMetadata: fileMetadata,
+    CHECKLIST: CHECKLIST.map(function (c) { return { id: c.id, label: c.label }; }),
+    RUBRIC_VERSION: RUBRIC_VERSION,
+    REFLECTION_MIN: REFLECTION_MIN,
+    REFLECTION_MAX: REFLECTION_MAX
+  };
+});

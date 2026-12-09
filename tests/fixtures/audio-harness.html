@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>audio harness</title></head>
+<body><main id="audio-harness">
+<button type="button" id="unlock">Enable audio</button>
+<button type="button" id="play">Play diagnostic</button>
+<button type="button" id="stop">Stop</button>
+<button type="button" id="dispose">Dispose</button>
+<output id="status" aria-live="polite"></output>
+</main>
+<script src="../../app/audio/audio.js"></script>
+<script>
+  window.__audio = AcademyAudio.create({
+    AudioContext: window.AudioContext || null,
+    manifest: [
+      { id: 'diag-pulse-110', kind: 'synthetic-diagnostic', label: 'Synthetic diagnostic pulse (not dembow)', license: 'generated-in-repo', loudnessCeilingDb: -18 },
+      { id: 'my-loop', kind: 'user-owned', label: 'Your loop (metadata only)', license: 'user-owned', loudnessCeilingDb: -12 }
+    ]
+  });
+  window.__audio.bindLifecycle(window, document);
+  window.__last = null;
+  function show(r) { window.__last = r; document.getElementById('status').textContent = JSON.stringify(r.reason ? { reason: r.reason } : { ok: true }); }
+  document.getElementById('unlock').addEventListener('click', function (e) { show(window.__audio.gesture(e)); });
+  document.getElementById('play').addEventListener('click', function (e) { show(window.__audio.play('diag-pulse-110', { freq: 110 })); });
+  document.getElementById('stop').addEventListener('click', function () { window.__audio.stopAll('button'); show({ ok: true }); });
+  document.getElementById('dispose').addEventListener('click', function () { window.__audio.dispose(); show({ ok: true }); });
+</script></body></html>

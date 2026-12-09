@@ -1,0 +1,2802 @@
+{
+ "schemaVersion": 1,
+ "generatedBy": "app/data/build-course.mjs",
+ "source": "curriculum.json (root, read-only)",
+ "rule": "keyword overlap with the objectives of the item lesson; no overlap -> round-robin over that lesson objectives",
+ "itemCount": 275,
+ "items": [
+  {
+   "itemId": "L01-C01",
+   "lessonId": "01",
+   "objectiveId": "L01-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L01-C02",
+   "lessonId": "01",
+   "objectiveId": "L01-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L01-C03",
+   "lessonId": "01",
+   "objectiveId": "L01-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L01-C04",
+   "lessonId": "01",
+   "objectiveId": "L01-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L01-C05",
+   "lessonId": "01",
+   "objectiveId": "L01-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L01-X01",
+   "lessonId": "01",
+   "objectiveId": "L01-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L02-C01",
+   "lessonId": "02",
+   "objectiveId": "L02-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L02-C02",
+   "lessonId": "02",
+   "objectiveId": "L02-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L02-C03",
+   "lessonId": "02",
+   "objectiveId": "L02-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L03-C01",
+   "lessonId": "03",
+   "objectiveId": "L03-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L03-C02",
+   "lessonId": "03",
+   "objectiveId": "L03-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L03-C03",
+   "lessonId": "03",
+   "objectiveId": "L03-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L04-C01",
+   "lessonId": "04",
+   "objectiveId": "L04-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L04-C02",
+   "lessonId": "04",
+   "objectiveId": "L04-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L04-C03",
+   "lessonId": "04",
+   "objectiveId": "L04-O3",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L05-C01",
+   "lessonId": "05",
+   "objectiveId": "L05-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L05-C02",
+   "lessonId": "05",
+   "objectiveId": "L05-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L05-C03",
+   "lessonId": "05",
+   "objectiveId": "L05-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L06-C01",
+   "lessonId": "06",
+   "objectiveId": "L06-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L06-C02",
+   "lessonId": "06",
+   "objectiveId": "L06-O4",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L06-C03",
+   "lessonId": "06",
+   "objectiveId": "L06-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L49-C01",
+   "lessonId": "49",
+   "objectiveId": "L49-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L49-C02",
+   "lessonId": "49",
+   "objectiveId": "L49-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L49-C03",
+   "lessonId": "49",
+   "objectiveId": "L49-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L49-X01",
+   "lessonId": "49",
+   "objectiveId": "L49-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L50-C01",
+   "lessonId": "50",
+   "objectiveId": "L50-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L50-C02",
+   "lessonId": "50",
+   "objectiveId": "L50-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L50-C03",
+   "lessonId": "50",
+   "objectiveId": "L50-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L51-C01",
+   "lessonId": "51",
+   "objectiveId": "L51-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L51-C02",
+   "lessonId": "51",
+   "objectiveId": "L51-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L51-C03",
+   "lessonId": "51",
+   "objectiveId": "L51-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L52-C01",
+   "lessonId": "52",
+   "objectiveId": "L52-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L52-C02",
+   "lessonId": "52",
+   "objectiveId": "L52-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L52-C03",
+   "lessonId": "52",
+   "objectiveId": "L52-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L53-C01",
+   "lessonId": "53",
+   "objectiveId": "L53-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L53-C02",
+   "lessonId": "53",
+   "objectiveId": "L53-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L53-C03",
+   "lessonId": "53",
+   "objectiveId": "L53-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L53-X01",
+   "lessonId": "53",
+   "objectiveId": "L53-O2",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L07-C01",
+   "lessonId": "07",
+   "objectiveId": "L07-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L07-C02",
+   "lessonId": "07",
+   "objectiveId": "L07-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L07-C03",
+   "lessonId": "07",
+   "objectiveId": "L07-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L08-C01",
+   "lessonId": "08",
+   "objectiveId": "L08-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L08-C02",
+   "lessonId": "08",
+   "objectiveId": "L08-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L08-C03",
+   "lessonId": "08",
+   "objectiveId": "L08-O3",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L08-C04",
+   "lessonId": "08",
+   "objectiveId": "L08-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L08-C05",
+   "lessonId": "08",
+   "objectiveId": "L08-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L08-X01",
+   "lessonId": "08",
+   "objectiveId": "L08-O2",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L09-C01",
+   "lessonId": "09",
+   "objectiveId": "L09-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L09-C02",
+   "lessonId": "09",
+   "objectiveId": "L09-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L09-C03",
+   "lessonId": "09",
+   "objectiveId": "L09-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L10-C01",
+   "lessonId": "10",
+   "objectiveId": "L10-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L10-C02",
+   "lessonId": "10",
+   "objectiveId": "L10-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L10-C03",
+   "lessonId": "10",
+   "objectiveId": "L10-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L10-C04",
+   "lessonId": "10",
+   "objectiveId": "L10-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L10-C05",
+   "lessonId": "10",
+   "objectiveId": "L10-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L10-X01",
+   "lessonId": "10",
+   "objectiveId": "L10-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L11-C01",
+   "lessonId": "11",
+   "objectiveId": "L11-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L11-C02",
+   "lessonId": "11",
+   "objectiveId": "L11-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L11-C03",
+   "lessonId": "11",
+   "objectiveId": "L11-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L12-C01",
+   "lessonId": "12",
+   "objectiveId": "L12-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L12-C02",
+   "lessonId": "12",
+   "objectiveId": "L12-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L12-C03",
+   "lessonId": "12",
+   "objectiveId": "L12-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L13-C01",
+   "lessonId": "13",
+   "objectiveId": "L13-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L13-C02",
+   "lessonId": "13",
+   "objectiveId": "L13-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L13-C03",
+   "lessonId": "13",
+   "objectiveId": "L13-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L13-X01",
+   "lessonId": "13",
+   "objectiveId": "L13-O1",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L14-C01",
+   "lessonId": "14",
+   "objectiveId": "L14-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L14-C02",
+   "lessonId": "14",
+   "objectiveId": "L14-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L14-C03",
+   "lessonId": "14",
+   "objectiveId": "L14-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L15-C01",
+   "lessonId": "15",
+   "objectiveId": "L15-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L15-C02",
+   "lessonId": "15",
+   "objectiveId": "L15-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L15-C03",
+   "lessonId": "15",
+   "objectiveId": "L15-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L16-C01",
+   "lessonId": "16",
+   "objectiveId": "L16-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L16-C02",
+   "lessonId": "16",
+   "objectiveId": "L16-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L16-C03",
+   "lessonId": "16",
+   "objectiveId": "L16-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L16-X01",
+   "lessonId": "16",
+   "objectiveId": "L16-O2",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L17-C01",
+   "lessonId": "17",
+   "objectiveId": "L17-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L17-C02",
+   "lessonId": "17",
+   "objectiveId": "L17-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L17-C03",
+   "lessonId": "17",
+   "objectiveId": "L17-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L17-C04",
+   "lessonId": "17",
+   "objectiveId": "L17-O3",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L17-C05",
+   "lessonId": "17",
+   "objectiveId": "L17-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L17-X01",
+   "lessonId": "17",
+   "objectiveId": "L17-O2",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L18-C01",
+   "lessonId": "18",
+   "objectiveId": "L18-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L18-C02",
+   "lessonId": "18",
+   "objectiveId": "L18-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L18-C03",
+   "lessonId": "18",
+   "objectiveId": "L18-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L54-C01",
+   "lessonId": "54",
+   "objectiveId": "L54-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L54-C02",
+   "lessonId": "54",
+   "objectiveId": "L54-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L54-C03",
+   "lessonId": "54",
+   "objectiveId": "L54-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L54-X01",
+   "lessonId": "54",
+   "objectiveId": "L54-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L55-C01",
+   "lessonId": "55",
+   "objectiveId": "L55-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L55-C02",
+   "lessonId": "55",
+   "objectiveId": "L55-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L55-C03",
+   "lessonId": "55",
+   "objectiveId": "L55-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L56-C01",
+   "lessonId": "56",
+   "objectiveId": "L56-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L56-C02",
+   "lessonId": "56",
+   "objectiveId": "L56-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L56-C03",
+   "lessonId": "56",
+   "objectiveId": "L56-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L57-C01",
+   "lessonId": "57",
+   "objectiveId": "L57-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L57-C02",
+   "lessonId": "57",
+   "objectiveId": "L57-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L57-C03",
+   "lessonId": "57",
+   "objectiveId": "L57-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L58-C01",
+   "lessonId": "58",
+   "objectiveId": "L58-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L58-C02",
+   "lessonId": "58",
+   "objectiveId": "L58-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L58-C03",
+   "lessonId": "58",
+   "objectiveId": "L58-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L58-X01",
+   "lessonId": "58",
+   "objectiveId": "L58-O2",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L59-C01",
+   "lessonId": "59",
+   "objectiveId": "L59-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L59-C02",
+   "lessonId": "59",
+   "objectiveId": "L59-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L59-C03",
+   "lessonId": "59",
+   "objectiveId": "L59-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L19-C01",
+   "lessonId": "19",
+   "objectiveId": "L19-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L19-C02",
+   "lessonId": "19",
+   "objectiveId": "L19-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L19-C03",
+   "lessonId": "19",
+   "objectiveId": "L19-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L19-C04",
+   "lessonId": "19",
+   "objectiveId": "L19-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L19-C05",
+   "lessonId": "19",
+   "objectiveId": "L19-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L19-X01",
+   "lessonId": "19",
+   "objectiveId": "L19-O1",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L20-C01",
+   "lessonId": "20",
+   "objectiveId": "L20-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L20-C02",
+   "lessonId": "20",
+   "objectiveId": "L20-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L20-C03",
+   "lessonId": "20",
+   "objectiveId": "L20-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L21-C01",
+   "lessonId": "21",
+   "objectiveId": "L21-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L21-C02",
+   "lessonId": "21",
+   "objectiveId": "L21-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L21-C03",
+   "lessonId": "21",
+   "objectiveId": "L21-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L22-C01",
+   "lessonId": "22",
+   "objectiveId": "L22-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L22-C02",
+   "lessonId": "22",
+   "objectiveId": "L22-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L22-C03",
+   "lessonId": "22",
+   "objectiveId": "L22-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L23-C01",
+   "lessonId": "23",
+   "objectiveId": "L23-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L23-C02",
+   "lessonId": "23",
+   "objectiveId": "L23-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L23-C03",
+   "lessonId": "23",
+   "objectiveId": "L23-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L24-C01",
+   "lessonId": "24",
+   "objectiveId": "L24-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L24-C02",
+   "lessonId": "24",
+   "objectiveId": "L24-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L24-C03",
+   "lessonId": "24",
+   "objectiveId": "L24-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L24-C04",
+   "lessonId": "24",
+   "objectiveId": "L24-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L24-C05",
+   "lessonId": "24",
+   "objectiveId": "L24-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L24-X01",
+   "lessonId": "24",
+   "objectiveId": "L24-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L25-C01",
+   "lessonId": "25",
+   "objectiveId": "L25-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L25-C02",
+   "lessonId": "25",
+   "objectiveId": "L25-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L25-C03",
+   "lessonId": "25",
+   "objectiveId": "L25-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L26-C01",
+   "lessonId": "26",
+   "objectiveId": "L26-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L26-C02",
+   "lessonId": "26",
+   "objectiveId": "L26-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L26-C03",
+   "lessonId": "26",
+   "objectiveId": "L26-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L60-C01",
+   "lessonId": "60",
+   "objectiveId": "L60-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L60-C02",
+   "lessonId": "60",
+   "objectiveId": "L60-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L60-C03",
+   "lessonId": "60",
+   "objectiveId": "L60-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L60-X01",
+   "lessonId": "60",
+   "objectiveId": "L60-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L61-C01",
+   "lessonId": "61",
+   "objectiveId": "L61-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L61-C02",
+   "lessonId": "61",
+   "objectiveId": "L61-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L61-C03",
+   "lessonId": "61",
+   "objectiveId": "L61-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L62-C01",
+   "lessonId": "62",
+   "objectiveId": "L62-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L62-C02",
+   "lessonId": "62",
+   "objectiveId": "L62-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L62-C03",
+   "lessonId": "62",
+   "objectiveId": "L62-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L63-C01",
+   "lessonId": "63",
+   "objectiveId": "L63-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L63-C02",
+   "lessonId": "63",
+   "objectiveId": "L63-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L63-C03",
+   "lessonId": "63",
+   "objectiveId": "L63-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L63-X01",
+   "lessonId": "63",
+   "objectiveId": "L63-O2",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L27-C01",
+   "lessonId": "27",
+   "objectiveId": "L27-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L27-C02",
+   "lessonId": "27",
+   "objectiveId": "L27-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L27-C03",
+   "lessonId": "27",
+   "objectiveId": "L27-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L28-C01",
+   "lessonId": "28",
+   "objectiveId": "L28-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L28-C02",
+   "lessonId": "28",
+   "objectiveId": "L28-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L28-C03",
+   "lessonId": "28",
+   "objectiveId": "L28-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L29-C01",
+   "lessonId": "29",
+   "objectiveId": "L29-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L29-C02",
+   "lessonId": "29",
+   "objectiveId": "L29-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L29-C03",
+   "lessonId": "29",
+   "objectiveId": "L29-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L30-C01",
+   "lessonId": "30",
+   "objectiveId": "L30-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L30-C02",
+   "lessonId": "30",
+   "objectiveId": "L30-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L30-C03",
+   "lessonId": "30",
+   "objectiveId": "L30-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L31-C01",
+   "lessonId": "31",
+   "objectiveId": "L31-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L31-C02",
+   "lessonId": "31",
+   "objectiveId": "L31-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L31-C03",
+   "lessonId": "31",
+   "objectiveId": "L31-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L31-C04",
+   "lessonId": "31",
+   "objectiveId": "L31-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L31-C05",
+   "lessonId": "31",
+   "objectiveId": "L31-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L31-X01",
+   "lessonId": "31",
+   "objectiveId": "L31-O2",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L32-C01",
+   "lessonId": "32",
+   "objectiveId": "L32-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L32-C02",
+   "lessonId": "32",
+   "objectiveId": "L32-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L32-C03",
+   "lessonId": "32",
+   "objectiveId": "L32-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L33-C01",
+   "lessonId": "33",
+   "objectiveId": "L33-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L33-C02",
+   "lessonId": "33",
+   "objectiveId": "L33-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L33-C03",
+   "lessonId": "33",
+   "objectiveId": "L33-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L34-C01",
+   "lessonId": "34",
+   "objectiveId": "L34-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L34-C02",
+   "lessonId": "34",
+   "objectiveId": "L34-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L34-C03",
+   "lessonId": "34",
+   "objectiveId": "L34-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L64-C01",
+   "lessonId": "64",
+   "objectiveId": "L64-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L64-C02",
+   "lessonId": "64",
+   "objectiveId": "L64-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L64-C03",
+   "lessonId": "64",
+   "objectiveId": "L64-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L64-X01",
+   "lessonId": "64",
+   "objectiveId": "L64-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L65-C01",
+   "lessonId": "65",
+   "objectiveId": "L65-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L65-C02",
+   "lessonId": "65",
+   "objectiveId": "L65-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L65-C03",
+   "lessonId": "65",
+   "objectiveId": "L65-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L65-X01",
+   "lessonId": "65",
+   "objectiveId": "L65-O2",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L66-C01",
+   "lessonId": "66",
+   "objectiveId": "L66-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L66-C02",
+   "lessonId": "66",
+   "objectiveId": "L66-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L66-C03",
+   "lessonId": "66",
+   "objectiveId": "L66-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L35-C01",
+   "lessonId": "35",
+   "objectiveId": "L35-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L35-C02",
+   "lessonId": "35",
+   "objectiveId": "L35-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L35-C03",
+   "lessonId": "35",
+   "objectiveId": "L35-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L35-X01",
+   "lessonId": "35",
+   "objectiveId": "L35-O2",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L36-C01",
+   "lessonId": "36",
+   "objectiveId": "L36-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L36-C02",
+   "lessonId": "36",
+   "objectiveId": "L36-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L36-C03",
+   "lessonId": "36",
+   "objectiveId": "L36-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L36-C04",
+   "lessonId": "36",
+   "objectiveId": "L36-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L36-C05",
+   "lessonId": "36",
+   "objectiveId": "L36-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L36-X01",
+   "lessonId": "36",
+   "objectiveId": "L36-O2",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L37-C01",
+   "lessonId": "37",
+   "objectiveId": "L37-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L37-C02",
+   "lessonId": "37",
+   "objectiveId": "L37-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L37-C03",
+   "lessonId": "37",
+   "objectiveId": "L37-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L37-X01",
+   "lessonId": "37",
+   "objectiveId": "L37-O2",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L38-C01",
+   "lessonId": "38",
+   "objectiveId": "L38-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L38-C02",
+   "lessonId": "38",
+   "objectiveId": "L38-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L38-C03",
+   "lessonId": "38",
+   "objectiveId": "L38-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L39-C01",
+   "lessonId": "39",
+   "objectiveId": "L39-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L39-C02",
+   "lessonId": "39",
+   "objectiveId": "L39-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L39-C03",
+   "lessonId": "39",
+   "objectiveId": "L39-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L39-C04",
+   "lessonId": "39",
+   "objectiveId": "L39-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L39-C05",
+   "lessonId": "39",
+   "objectiveId": "L39-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L39-X01",
+   "lessonId": "39",
+   "objectiveId": "L39-O2",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L40-C01",
+   "lessonId": "40",
+   "objectiveId": "L40-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L40-C02",
+   "lessonId": "40",
+   "objectiveId": "L40-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L40-C03",
+   "lessonId": "40",
+   "objectiveId": "L40-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L40-C04",
+   "lessonId": "40",
+   "objectiveId": "L40-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L40-C05",
+   "lessonId": "40",
+   "objectiveId": "L40-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L40-X01",
+   "lessonId": "40",
+   "objectiveId": "L40-O1",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L41-C01",
+   "lessonId": "41",
+   "objectiveId": "L41-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L41-C02",
+   "lessonId": "41",
+   "objectiveId": "L41-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L41-C03",
+   "lessonId": "41",
+   "objectiveId": "L41-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L41-C04",
+   "lessonId": "41",
+   "objectiveId": "L41-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L41-C05",
+   "lessonId": "41",
+   "objectiveId": "L41-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L41-X01",
+   "lessonId": "41",
+   "objectiveId": "L41-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L42-C01",
+   "lessonId": "42",
+   "objectiveId": "L42-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L42-C02",
+   "lessonId": "42",
+   "objectiveId": "L42-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L42-C03",
+   "lessonId": "42",
+   "objectiveId": "L42-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L42-C04",
+   "lessonId": "42",
+   "objectiveId": "L42-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L42-C05",
+   "lessonId": "42",
+   "objectiveId": "L42-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L42-X01",
+   "lessonId": "42",
+   "objectiveId": "L42-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L43-C01",
+   "lessonId": "43",
+   "objectiveId": "L43-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L43-C02",
+   "lessonId": "43",
+   "objectiveId": "L43-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L43-C03",
+   "lessonId": "43",
+   "objectiveId": "L43-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L43-C04",
+   "lessonId": "43",
+   "objectiveId": "L43-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L43-C05",
+   "lessonId": "43",
+   "objectiveId": "L43-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L43-X01",
+   "lessonId": "43",
+   "objectiveId": "L43-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L44-C01",
+   "lessonId": "44",
+   "objectiveId": "L44-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L44-C02",
+   "lessonId": "44",
+   "objectiveId": "L44-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L44-C03",
+   "lessonId": "44",
+   "objectiveId": "L44-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L45-C01",
+   "lessonId": "45",
+   "objectiveId": "L45-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L45-C02",
+   "lessonId": "45",
+   "objectiveId": "L45-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L45-C03",
+   "lessonId": "45",
+   "objectiveId": "L45-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L45-X01",
+   "lessonId": "45",
+   "objectiveId": "L45-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L67-C01",
+   "lessonId": "67",
+   "objectiveId": "L67-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L67-C02",
+   "lessonId": "67",
+   "objectiveId": "L67-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L67-C03",
+   "lessonId": "67",
+   "objectiveId": "L67-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L67-X01",
+   "lessonId": "67",
+   "objectiveId": "L67-O2",
+   "kind": "exam-only",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L68-C01",
+   "lessonId": "68",
+   "objectiveId": "L68-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L68-C02",
+   "lessonId": "68",
+   "objectiveId": "L68-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L68-C03",
+   "lessonId": "68",
+   "objectiveId": "L68-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L69-C01",
+   "lessonId": "69",
+   "objectiveId": "L69-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L69-C02",
+   "lessonId": "69",
+   "objectiveId": "L69-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L69-C03",
+   "lessonId": "69",
+   "objectiveId": "L69-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L69-X01",
+   "lessonId": "69",
+   "objectiveId": "L69-O2",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L70-C01",
+   "lessonId": "70",
+   "objectiveId": "L70-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L70-C02",
+   "lessonId": "70",
+   "objectiveId": "L70-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L70-C03",
+   "lessonId": "70",
+   "objectiveId": "L70-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L46-C01",
+   "lessonId": "46",
+   "objectiveId": "L46-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L46-C02",
+   "lessonId": "46",
+   "objectiveId": "L46-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L46-C03",
+   "lessonId": "46",
+   "objectiveId": "L46-O2",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L46-X01",
+   "lessonId": "46",
+   "objectiveId": "L46-O2",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L47-C01",
+   "lessonId": "47",
+   "objectiveId": "L47-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L47-C02",
+   "lessonId": "47",
+   "objectiveId": "L47-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L47-C03",
+   "lessonId": "47",
+   "objectiveId": "L47-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L47-X01",
+   "lessonId": "47",
+   "objectiveId": "L47-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L71-C01",
+   "lessonId": "71",
+   "objectiveId": "L71-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L71-C02",
+   "lessonId": "71",
+   "objectiveId": "L71-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L71-C03",
+   "lessonId": "71",
+   "objectiveId": "L71-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L71-X01",
+   "lessonId": "71",
+   "objectiveId": "L71-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L48-C01",
+   "lessonId": "48",
+   "objectiveId": "L48-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L48-C02",
+   "lessonId": "48",
+   "objectiveId": "L48-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L48-C03",
+   "lessonId": "48",
+   "objectiveId": "L48-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L48-X01",
+   "lessonId": "48",
+   "objectiveId": "L48-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L72-C01",
+   "lessonId": "72",
+   "objectiveId": "L72-O1",
+   "kind": "lesson-check",
+   "method": "keyword",
+   "version": 1
+  },
+  {
+   "itemId": "L72-C02",
+   "lessonId": "72",
+   "objectiveId": "L72-O1",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L72-C03",
+   "lessonId": "72",
+   "objectiveId": "L72-O2",
+   "kind": "lesson-check",
+   "method": "round-robin",
+   "version": 1
+  },
+  {
+   "itemId": "L72-X01",
+   "lessonId": "72",
+   "objectiveId": "L72-O1",
+   "kind": "exam-only",
+   "method": "keyword",
+   "version": 1
+  }
+ ],
+ "objectiveItems": {
+  "L10-O1": [
+   "L10-C01",
+   "L10-C02",
+   "L10-C03",
+   "L10-C04",
+   "L10-C05",
+   "L10-X01"
+  ],
+  "L10-O2": [],
+  "L10-O3": [],
+  "L11-O1": [
+   "L11-C01",
+   "L11-C02",
+   "L11-C03"
+  ],
+  "L11-O2": [],
+  "L12-O1": [
+   "L12-C01",
+   "L12-C02"
+  ],
+  "L12-O2": [
+   "L12-C03"
+  ],
+  "L13-O1": [
+   "L13-C02",
+   "L13-X01"
+  ],
+  "L13-O2": [
+   "L13-C01",
+   "L13-C03"
+  ],
+  "L14-O1": [
+   "L14-C01",
+   "L14-C02"
+  ],
+  "L14-O2": [
+   "L14-C03"
+  ],
+  "L15-O1": [
+   "L15-C01",
+   "L15-C03"
+  ],
+  "L15-O2": [
+   "L15-C02"
+  ],
+  "L16-O1": [
+   "L16-C01",
+   "L16-C03"
+  ],
+  "L16-O2": [
+   "L16-C02",
+   "L16-X01"
+  ],
+  "L17-O1": [
+   "L17-C01",
+   "L17-C02",
+   "L17-C05"
+  ],
+  "L17-O2": [
+   "L17-C03",
+   "L17-X01"
+  ],
+  "L17-O3": [
+   "L17-C04"
+  ],
+  "L18-O1": [
+   "L18-C01"
+  ],
+  "L18-O2": [
+   "L18-C02",
+   "L18-C03"
+  ],
+  "L19-O1": [
+   "L19-C01",
+   "L19-C02",
+   "L19-C03",
+   "L19-C04",
+   "L19-C05",
+   "L19-X01"
+  ],
+  "L19-O2": [],
+  "L20-O1": [
+   "L20-C01",
+   "L20-C02"
+  ],
+  "L20-O2": [
+   "L20-C03"
+  ],
+  "L21-O1": [
+   "L21-C01",
+   "L21-C02",
+   "L21-C03"
+  ],
+  "L21-O2": [],
+  "L22-O1": [
+   "L22-C01",
+   "L22-C03"
+  ],
+  "L22-O2": [
+   "L22-C02"
+  ],
+  "L23-O1": [
+   "L23-C01",
+   "L23-C02",
+   "L23-C03"
+  ],
+  "L23-O2": [],
+  "L24-O1": [
+   "L24-C01",
+   "L24-C02",
+   "L24-C04",
+   "L24-X01"
+  ],
+  "L24-O2": [
+   "L24-C03",
+   "L24-C05"
+  ],
+  "L25-O1": [
+   "L25-C01"
+  ],
+  "L25-O2": [
+   "L25-C02",
+   "L25-C03"
+  ],
+  "L26-O1": [
+   "L26-C01",
+   "L26-C02"
+  ],
+  "L26-O2": [
+   "L26-C03"
+  ],
+  "L27-O1": [
+   "L27-C01",
+   "L27-C02"
+  ],
+  "L27-O2": [
+   "L27-C03"
+  ],
+  "L27-O3": [],
+  "L28-O1": [
+   "L28-C01",
+   "L28-C03"
+  ],
+  "L28-O2": [
+   "L28-C02"
+  ],
+  "L29-O1": [
+   "L29-C01",
+   "L29-C02",
+   "L29-C03"
+  ],
+  "L29-O2": [],
+  "L30-O1": [
+   "L30-C01",
+   "L30-C02",
+   "L30-C03"
+  ],
+  "L30-O2": [],
+  "L31-O1": [
+   "L31-C01",
+   "L31-C02",
+   "L31-C04"
+  ],
+  "L31-O2": [
+   "L31-C03",
+   "L31-C05",
+   "L31-X01"
+  ],
+  "L32-O1": [
+   "L32-C01",
+   "L32-C02"
+  ],
+  "L32-O2": [
+   "L32-C03"
+  ],
+  "L33-O1": [
+   "L33-C01",
+   "L33-C02",
+   "L33-C03"
+  ],
+  "L33-O2": [],
+  "L34-O1": [
+   "L34-C02",
+   "L34-C03"
+  ],
+  "L34-O2": [
+   "L34-C01"
+  ],
+  "L34-O3": [],
+  "L34-O4": [],
+  "L35-O1": [
+   "L35-C01"
+  ],
+  "L35-O2": [
+   "L35-C02",
+   "L35-C03",
+   "L35-X01"
+  ],
+  "L35-O3": [],
+  "L36-O1": [
+   "L36-C01",
+   "L36-C03",
+   "L36-C05"
+  ],
+  "L36-O2": [
+   "L36-C02",
+   "L36-C04",
+   "L36-X01"
+  ],
+  "L37-O1": [
+   "L37-C01",
+   "L37-C03"
+  ],
+  "L37-O2": [
+   "L37-C02",
+   "L37-X01"
+  ],
+  "L38-O1": [
+   "L38-C01",
+   "L38-C02",
+   "L38-C03"
+  ],
+  "L38-O2": [],
+  "L39-O1": [
+   "L39-C02",
+   "L39-C03",
+   "L39-C05"
+  ],
+  "L39-O2": [
+   "L39-C01",
+   "L39-C04",
+   "L39-X01"
+  ],
+  "L40-O1": [
+   "L40-C01",
+   "L40-C02",
+   "L40-C04",
+   "L40-X01"
+  ],
+  "L40-O2": [
+   "L40-C03",
+   "L40-C05"
+  ],
+  "L41-O1": [
+   "L41-C01",
+   "L41-C02",
+   "L41-C04",
+   "L41-X01"
+  ],
+  "L41-O2": [
+   "L41-C03",
+   "L41-C05"
+  ],
+  "L42-O1": [
+   "L42-C01",
+   "L42-C02",
+   "L42-C04",
+   "L42-C05",
+   "L42-X01"
+  ],
+  "L42-O2": [
+   "L42-C03"
+  ],
+  "L43-O1": [
+   "L43-C01",
+   "L43-C02",
+   "L43-C03",
+   "L43-C05",
+   "L43-X01"
+  ],
+  "L43-O2": [
+   "L43-C04"
+  ],
+  "L44-O1": [
+   "L44-C01",
+   "L44-C03"
+  ],
+  "L44-O2": [
+   "L44-C02"
+  ],
+  "L45-O1": [
+   "L45-C01",
+   "L45-C03",
+   "L45-X01"
+  ],
+  "L45-O2": [
+   "L45-C02"
+  ],
+  "L46-O1": [
+   "L46-C01"
+  ],
+  "L46-O2": [
+   "L46-C02",
+   "L46-C03",
+   "L46-X01"
+  ],
+  "L47-O1": [
+   "L47-C01",
+   "L47-C03",
+   "L47-X01"
+  ],
+  "L47-O2": [
+   "L47-C02"
+  ],
+  "L48-O1": [
+   "L48-C01",
+   "L48-C02",
+   "L48-X01"
+  ],
+  "L48-O2": [
+   "L48-C03"
+  ],
+  "L49-O1": [
+   "L49-C03",
+   "L49-X01"
+  ],
+  "L49-O2": [
+   "L49-C01",
+   "L49-C02"
+  ],
+  "L50-O1": [
+   "L50-C01"
+  ],
+  "L50-O2": [
+   "L50-C02",
+   "L50-C03"
+  ],
+  "L51-O1": [
+   "L51-C01",
+   "L51-C02",
+   "L51-C03"
+  ],
+  "L51-O2": [],
+  "L52-O1": [
+   "L52-C01",
+   "L52-C03"
+  ],
+  "L52-O2": [
+   "L52-C02"
+  ],
+  "L53-O1": [
+   "L53-C01",
+   "L53-C02",
+   "L53-C03"
+  ],
+  "L53-O2": [
+   "L53-X01"
+  ],
+  "L54-O1": [
+   "L54-C01",
+   "L54-C02",
+   "L54-X01"
+  ],
+  "L54-O2": [
+   "L54-C03"
+  ],
+  "L55-O1": [
+   "L55-C01",
+   "L55-C02",
+   "L55-C03"
+  ],
+  "L55-O2": [],
+  "L56-O1": [
+   "L56-C01"
+  ],
+  "L56-O2": [
+   "L56-C02",
+   "L56-C03"
+  ],
+  "L57-O1": [
+   "L57-C03"
+  ],
+  "L57-O2": [
+   "L57-C01",
+   "L57-C02"
+  ],
+  "L58-O1": [
+   "L58-C01",
+   "L58-C03"
+  ],
+  "L58-O2": [
+   "L58-C02",
+   "L58-X01"
+  ],
+  "L59-O1": [
+   "L59-C01",
+   "L59-C02"
+  ],
+  "L59-O2": [
+   "L59-C03"
+  ],
+  "L60-O1": [
+   "L60-C01",
+   "L60-C02",
+   "L60-C03",
+   "L60-X01"
+  ],
+  "L60-O2": [],
+  "L61-O1": [
+   "L61-C01",
+   "L61-C02",
+   "L61-C03"
+  ],
+  "L61-O2": [],
+  "L62-O1": [
+   "L62-C01",
+   "L62-C02",
+   "L62-C03"
+  ],
+  "L62-O2": [],
+  "L63-O1": [
+   "L63-C01",
+   "L63-C02",
+   "L63-C03"
+  ],
+  "L63-O2": [
+   "L63-X01"
+  ],
+  "L64-O1": [
+   "L64-C01",
+   "L64-C02",
+   "L64-C03",
+   "L64-X01"
+  ],
+  "L64-O2": [],
+  "L65-O1": [
+   "L65-C01",
+   "L65-C02",
+   "L65-C03"
+  ],
+  "L65-O2": [
+   "L65-X01"
+  ],
+  "L66-O1": [
+   "L66-C01",
+   "L66-C03"
+  ],
+  "L66-O2": [
+   "L66-C02"
+  ],
+  "L67-O1": [
+   "L67-C02",
+   "L67-C03"
+  ],
+  "L67-O2": [
+   "L67-C01",
+   "L67-X01"
+  ],
+  "L68-O1": [
+   "L68-C01",
+   "L68-C02",
+   "L68-C03"
+  ],
+  "L68-O2": [],
+  "L69-O1": [
+   "L69-C01",
+   "L69-C02"
+  ],
+  "L69-O2": [
+   "L69-C03",
+   "L69-X01"
+  ],
+  "L70-O1": [
+   "L70-C01",
+   "L70-C03"
+  ],
+  "L70-O2": [
+   "L70-C02"
+  ],
+  "L71-O1": [
+   "L71-C01",
+   "L71-C02",
+   "L71-C03",
+   "L71-X01"
+  ],
+  "L71-O2": [],
+  "L72-O1": [
+   "L72-C01",
+   "L72-C02",
+   "L72-X01"
+  ],
+  "L72-O2": [
+   "L72-C03"
+  ],
+  "L06-O1": [
+   "L06-C01"
+  ],
+  "L06-O2": [
+   "L06-C03"
+  ],
+  "L06-O3": [],
+  "L06-O4": [
+   "L06-C02"
+  ],
+  "L04-O1": [
+   "L04-C01"
+  ],
+  "L04-O2": [
+   "L04-C02"
+  ],
+  "L04-O3": [
+   "L04-C03"
+  ],
+  "L03-O1": [
+   "L03-C01",
+   "L03-C02"
+  ],
+  "L03-O2": [
+   "L03-C03"
+  ],
+  "L03-O3": [],
+  "L01-O1": [
+   "L01-C01",
+   "L01-C02",
+   "L01-C03",
+   "L01-C04",
+   "L01-C05",
+   "L01-X01"
+  ],
+  "L01-O2": [],
+  "L02-O1": [
+   "L02-C01"
+  ],
+  "L02-O2": [
+   "L02-C02",
+   "L02-C03"
+  ],
+  "L02-O3": [],
+  "L05-O1": [
+   "L05-C01",
+   "L05-C02",
+   "L05-C03"
+  ],
+  "L05-O2": [],
+  "L07-O1": [
+   "L07-C01",
+   "L07-C02",
+   "L07-C03"
+  ],
+  "L07-O2": [],
+  "L07-O3": [],
+  "L08-O1": [
+   "L08-C01",
+   "L08-C04"
+  ],
+  "L08-O2": [
+   "L08-C02",
+   "L08-C05",
+   "L08-X01"
+  ],
+  "L08-O3": [
+   "L08-C03"
+  ],
+  "L09-O1": [
+   "L09-C01",
+   "L09-C02",
+   "L09-C03"
+  ],
+  "L09-O2": []
+ },
+ "lab-or-practice-only": [
+  "L10-O2",
+  "L10-O3",
+  "L11-O2",
+  "L19-O2",
+  "L21-O2",
+  "L23-O2",
+  "L27-O3",
+  "L29-O2",
+  "L30-O2",
+  "L33-O2",
+  "L34-O3",
+  "L34-O4",
+  "L35-O3",
+  "L38-O2",
+  "L51-O2",
+  "L55-O2",
+  "L60-O2",
+  "L61-O2",
+  "L62-O2",
+  "L64-O2",
+  "L68-O2",
+  "L71-O2",
+  "L06-O3",
+  "L03-O3",
+  "L01-O2",
+  "L02-O3",
+  "L05-O2",
+  "L07-O2",
+  "L07-O3",
+  "L09-O2"
+ ]
+}
