@@ -54,3 +54,8 @@ This is a static site. Everything runs in the learner's browser, and the learner
 - docs/academy/AUDIT.md and BACKLOG.md were being rewritten by an agent that hit the usage limit mid-way: treat them as UNREVIEWED and possibly incomplete. Resume: re-run the audit (see BACKLOG/AUDIT), verify each row against code and tests.
 - Known open items: arrangement separation declaration is self-reported; shipped answer keys / learner-writable storage (integrity limits section); glossary covers 40/72 lessons with >=1 term (source text limits); only lessons 04/06 have video and 05 has ear check; objective-to-item map is heuristic and needs content-owner review; physical devices, producer listening approval, licensed assets, CertMaster evidence, release authorization remain external blockers.
 - To preview locally: `python3 -m http.server 8124` in repo root, open /app/academy/index.html. No hosted URL exists for this branch (deploying/merging to main requires explicit approval).
+
+## Governance verification (T-01), run with git
+- `git diff origin/research/academy-evidence-and-design HEAD -- docs/academy-research` (research 5a62914) is EMPTY: research specs unmodified.
+- Remote head of claude/academy-slice is verified with `git ls-remote` after every push (see journal commits).
+- NOTICE: origin/main is now bc66596 (college-math review work), not the 3c64ed2 recorded in AGENTS.md; origin/main is NOT an ancestor of this branch, so before any release the branch must be reconciled with main by the owner. Nothing here merged, rebased or pushed to main.
