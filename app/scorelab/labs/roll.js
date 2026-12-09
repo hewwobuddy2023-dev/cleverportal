@@ -101,15 +101,15 @@
     bars.forEach((nb, b) => {
       const base = b * STEPS, c = fx.chords[b];
       if (!nb.length) { bassObs.push('bar ' + (b + 1) + ': empty'); bassMsg.push('Bar ' + (b + 1) + ' has no bass.'); return; }
-      const low = nb.reduce((m, n) => (n.pitch < m.pitch ? n : m), nb[0]);
+      const lead = nb.filter(n => n.step - base <= fx.tolerance.bassOnsetSteps), low = (lead.length ? lead : nb).reduce((m, n) => (n.pitch < m.pitch ? n : m), (lead.length ? lead : nb)[0]);
       const bn = nb.filter(n => n.pitch >= fx.bass.min && n.pitch <= fx.bass.max);
       const early = bn.some(n => n.step - base <= fx.tolerance.bassOnsetSteps);
       const rootLow = low.pitch % 12 === c.rootPc;
-      bassPts += perBar(W.bass) * ((bn.length ? 1 : 0) + (early ? 1 : 0) + (rootLow ? 1 : 0)) / 3;
+      bassPts += perBar(W.bass) * (rootLow ? 0.5 + (bn.length ? 0.25 : 0) + (early ? 0.25 : 0) : 0);
       bassObs.push('bar ' + (b + 1) + ': lowest note ' + flName(low.pitch));
       if (!bn.length) bassMsg.push('Bar ' + (b + 1) + ' has no note in the bass register (MIDI ' + fx.bass.min + '–' + fx.bass.max + '); doubling the root up high is not an independent bass. Add ' + pcName(c.rootPc) + ' lower down.');
       else if (!early) bassMsg.push('Bar ' + (b + 1) + ': the bass arrives too late; start it by step ' + fx.tolerance.bassOnsetSteps + '.');
-      if (!rootLow) bassMsg.push('Bar ' + (b + 1) + ': the lowest note is ' + pcName(low.pitch) + ', but the chord root is ' + pcName(c.rootPc) + '; lower the root beneath it or change the bass note to ' + pcName(c.rootPc) + '.');
+      if (!rootLow) bassMsg.push('Bar ' + (b + 1) + ': the lowest note on beat 1 is ' + pcName(low.pitch) + ', but the chord root is ' + pcName(c.rootPc) + '; lower the root beneath it or change the bass note to ' + pcName(c.rootPc) + '.');
     });
     const mk = (id, pts, obs, exp, msgs, okText) => {
       const p = r1(pts), full = p >= W[id] - 0.001;

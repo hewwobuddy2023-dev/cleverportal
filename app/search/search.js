@@ -130,7 +130,6 @@
         out.push({ d: d, item: {
           lessonId: d.id, stageId: d.stageId, title: clip(d.title, 80),
           stageTitle: clip(stages[d.stageId].title, 60), required: d.required, minutes: d.minutes,
-          lessonType: d.lessonType,
           objective: clip(pickObjective(d, toks), 140), snippet: pickSnippet(d, toks),
           matchedOn: how, score: Math.round(score * 10) / 10
         } });
@@ -171,7 +170,7 @@
         if (facetFilter(opts, 'track')(m.d)) facets.track[m.d.required ? 'required' : 'elective']++;
         if (facetFilter(opts, 'type')(m.d)) facets.type[m.d.lessonType] = (facets.type[m.d.lessonType] || 0) + 1;
       });
-      var f = facetFilter(opts), hits = all.filter(function (m) { return f(m.d); }).map(function (m) { return m.item; });
+      var f = facetFilter(opts), hits = all.filter(function (m) { return f(m.d); }).map(function (m) { m.item.lessonType = m.d.lessonType; return m.item; }); // page() results add lessonType; query() shape is unchanged
       var c = parseCursor(q, opts.cursor), start = 0;
       if (c) { while (start < hits.length && !after(hits[start], c)) start++; }
       var results = hits.slice(start, start + size), end = start + results.length;

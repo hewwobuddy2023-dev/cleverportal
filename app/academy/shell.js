@@ -10,6 +10,16 @@ let cs=null,derivedCache={},partsCache={};
 function sigs(){const o={};Object.keys(lessonsById).forEach(id=>o['lesson:'+id]=LessonView.bankSig(lessonsById[id]));return o;}
 const PRIMARY={'fl-navigation':'06','minor-1767':'08','eq-diagnosis':'40','audio-latency':'45','motif-development':'19'},extra={};
 const SCORELAB={'06':'sl-nav'};
+function kitDef(id){const K=window.ScoreLabKit;if(!K||typeof K.mount!=='function')return null;let d=null;
+  try{const pick=c=>Array.isArray(c)?c.find(x=>x&&x.id===id):(c&&typeof c==='object'?c[id]:null);
+    d=(typeof K.get==='function'&&K.get(id))||pick(K.defs)||pick(K.registry)||pick(K.labs)||(typeof K.list==='function'&&pick(K.list()))||(typeof K.all==='function'&&pick(K.all()))||null;}catch{}
+  return d&&d.id===id?d:null;}
+function labEvidence(lessonId,labId,res){res=res||{};return AS.makeEvidence({lessonId,objectiveId:'lab:'+labId,attemptId:String(res.attemptId||Date.now()),method:'lab',signature:res.fixtureHash||(res.fixture&&res.fixture.hash)||String(res.rubricVersion||'v1'),sigKey:'lab:'+labId,rubricVersion:String(res.rubricVersion||'v1'),
+  outcome:{pass:res.status==='passed',score:res.total,status:res.status,criticalFailures:res.criticalFailures,objectives:(res.objectives||[]).map(o=>({id:o.id,points:o.points,max:o.max,feedbackCode:o.feedbackCode}))}});}
+function practicals(i){const out=[];
+  if(SCORELAB[i]&&window.ScoreLab)out.push({id:SCORELAB[i],title:'Score Lab: fix the Bass routing',mount:box=>ScoreLab.mount(box,{onResult:res=>{addEvidence([labEvidence(i,SCORELAB[i],res)]);outline();}})});
+  (C.lessons[i].labs||[]).forEach(lid=>{const d=kitDef(lid);if(d)out.push({id:d.id,title:d.title||('Score Lab: '+d.id),mount:box=>ScoreLabKit.mount(box,d.id,{onResult:res=>{addEvidence([labEvidence(i,d.id,res)]);outline();}})});});
+  return out;}
 const labsOf=id=>(C.lessons[id].labs||[]).concat(SCORELAB[id]?[SCORELAB[id]]:[]);
 function required(id){return['quiz','practice'].concat(labsOf(id).length?['lab']:[]);}
 function opts(){const labLessons={};Object.values(C.lessons).forEach(l=>(l.labs||[]).forEach(x=>labLessons[x]=l.id));
@@ -29,6 +39,8 @@ function labPassed(id){return(cs&&cs.evidence||[]).some(e=>e.method==='lab'&&e.o
 const mastered=id=>partsFor(id).mastered;
 function examSig(s){return ExamView.bankSignature(s,lessonsById);}
 function examPassed(s){return(cs&&cs.evidence||[]).some(e=>e.method==='exam'&&e.objectiveId==='exam:'+s.id&&e.outcome&&e.outcome.pass===true&&e.signature===examSig(s)&&!e.recheck);}
+const sigOf=id=>LessonView.bankSig(lessonsById[id]);
+const examInfo=s=>ExamView.examStatus(cs&&cs.evidence||[],s.id,examSig(s),sigOf);
 const lessonsDone=s=>s.legacyIds.every(mastered);
 const stageDone=s=>lessonsDone(s)&&examPassed(s);
 const stageById=Object.create(null);
@@ -36,36 +48,58 @@ function stageOpen(s){return s.parents.every(p=>stageDone(stageById[p]));}
 function lessonOpen(id){const s=stageById[C.lessons[id].stageId];if(!stageOpen(s))return false;return s.legacyIds.slice(0,s.legacyIds.indexOf(id)).every(mastered);}
 function nextRequired(){for(const s of C.stages){if(!s.required)continue;if(!stageOpen(s))continue;const id=s.legacyIds.find(i=>!mastered(i));if(id)return id;}return null;}
 function pct(){const core=C.stages.filter(s=>s.required).flatMap(s=>s.legacyIds);return core.length?Math.round(core.filter(mastered).length/core.length*100):0;}
-function stageBlock(s,open){const o=stageOpen(s),n=s.legacyIds.filter(mastered).length;return `<details ${s.id===open?'open':''}><summary>${esc(s.title)} <span class="pill">${n}/${s.legacyIds.length}${s.required?'':' · elective'}${o?'':' · locked'}</span></summary>${lessonsDone(s)?`<button class="item" data-x="${s.id}">${examPassed(s)?'✓':'▶'} Stage exam (85% and every lesson covered)</button>`:''}${s.legacyIds.map(id=>`<button class="item" data-l="${id}" ${lessonOpen(id)?'':'disabled'} aria-current="${route.lesson===id}">${mastered(id)?'✓':lessonOpen(id)?'○':'🔒'} ${esc(C.lessons[id].title)}</button>`).join('')}</details>`;}
-function outline(){const open=route.lesson?C.lessons[route.lesson].stageId:null;const inSem=new Set(C.semesters.flatMap(se=>se.stageIds));
+const openStages=new Set();
+function stageBlock(s,open){const o=stageOpen(s),n=s.legacyIds.filter(mastered).length,isOpen=s.id===open||openStages.has(s.id);let ex='';
+  if(lessonsDone(s)){const i=examInfo(s);ex=`<button class="item" data-x="${s.id}">${i.passed?'✓ Stage exam passed':i.lock?'⚠ Stage exam: re-pass '+i.lock.pending.length+' lesson check'+(i.lock.pending.length===1?'':'s')+' to retake':'▶ Stage exam (85% and every lesson covered)'}</button>`;}
+  return `<details data-stage="${s.id}" ${isOpen?'open':''}><summary aria-expanded="${isOpen}">${esc(s.title)} <span class="pill">${n}/${s.legacyIds.length}${s.required?'':' · elective'}${o?'':' · locked'}</span></summary>${ex}${s.legacyIds.map(id=>`<button class="item" data-l="${id}" ${lessonOpen(id)?'':'disabled'} aria-current="${route.lesson===id}">${mastered(id)?'✓':lessonOpen(id)?'○':'🔒'} ${esc(C.lessons[id].title)}</button>`).join('')}</details>`;}
+/* Outline is ONE tab stop (roving tabindex): Up/Down/Home/End move between stage headings and the lessons of expanded stages; Right/Left expand/collapse. */
+const rowKey=x=>x.dataset.l?'l'+x.dataset.l:x.dataset.x?'x'+x.dataset.x:'s'+x.parentNode.dataset.stage;
+const outlineRows=()=>[...$('outline').querySelectorAll('summary, details[open] button.item:not(:disabled)')];
+function setRoving(key){const r=outlineRows();r.forEach(x=>x.tabIndex=-1);const t=(key&&r.find(x=>rowKey(x)===key))||r.find(x=>x.getAttribute('aria-current')==='true')||(route.lesson&&r.find(x=>rowKey(x)==='s'+C.lessons[route.lesson].stageId))||r[0];if(t)t.tabIndex=0;return t;}
+function outline(){const af=document.activeElement,keep=af&&$('outline').contains(af)&&af.closest('summary,button.item')?rowKey(af.closest('summary,button.item')):null;
+  const open=route.lesson?C.lessons[route.lesson].stageId:null;const inSem=new Set(C.semesters.flatMap(se=>se.stageIds));
   $('outline').innerHTML=`<div class="card"><b>Required course: ${pct()}%</b><div class="bar" aria-hidden="true"><i style="width:${pct()}%"></i></div></div>`+C.semesters.map(se=>`<h2>${esc(se.title)}</h2>`+se.stageIds.map(id=>stageBlock(stageById[id],open)).join('')).join('')+`<h2>Electives</h2>`+C.stages.filter(s=>!inSem.has(s.id)).map(s=>stageBlock(s,open)).join('');
-  $('outline').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{location.hash='#/exam/'+b.dataset.x;});
-  $('outline').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>go('lesson',b.dataset.l));}
+  $('outline').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{focusNext=true;location.hash='#/exam/'+b.dataset.x;});
+  $('outline').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{focusNext=true;go('lesson',b.dataset.l);});
+  const t=setRoving(keep);if(keep&&t)t.focus();}
+function outlineKeys(){const o=$('outline');
+  o.addEventListener('focusin',e=>{const r=e.target.closest&&e.target.closest('summary,button.item');if(r&&r.tabIndex===-1){outlineRows().forEach(x=>x.tabIndex=-1);r.tabIndex=0;}});
+  o.addEventListener('click',e=>{const sm=e.target.closest('summary');if(sm)setTimeout(()=>{const d=sm.parentNode;d.open?openStages.add(d.dataset.stage):openStages.delete(d.dataset.stage);sm.setAttribute('aria-expanded',String(d.open));const t=outlineRows();t.forEach(x=>x.tabIndex=-1);sm.tabIndex=0;},0);});
+  o.addEventListener('keydown',e=>{const cur=e.target.closest&&e.target.closest('summary,button.item');if(!cur)return;const r=outlineRows(),i=r.indexOf(cur);let n=null;
+    if(e.key==='ArrowDown')n=r[Math.min(r.length-1,i+1)];else if(e.key==='ArrowUp')n=r[Math.max(0,i-1)];else if(e.key==='Home')n=r[0];else if(e.key==='End')n=r[r.length-1];
+    else if(e.key==='ArrowRight'&&cur.tagName==='SUMMARY'&&!cur.parentNode.open){cur.parentNode.open=true;openStages.add(cur.parentNode.dataset.stage);cur.setAttribute('aria-expanded','true');e.preventDefault();return;}
+    else if(e.key==='ArrowLeft'){const d=cur.parentNode;if(cur.tagName==='SUMMARY'&&d.open){d.open=false;openStages.delete(d.dataset.stage);cur.setAttribute('aria-expanded','false');e.preventDefault();}else if(cur.tagName==='BUTTON'){n=d.querySelector('summary');}if(!n)return;}
+    if(n){e.preventDefault();r.forEach(x=>x.tabIndex=-1);n.tabIndex=0;n.focus();}});}
 function go(type,id){location.hash=type==='lesson'?'#/lesson/'+id:'#/'+(type||'');}
 function parse(){const hh=location.hash.replace(/^#\/?/,'');if(hh==='progress')return{view:'progress'};if(hh==='notes')return{view:'notes'};if(hh.startsWith('exam/'))return{exam:hh.slice(5)};const h=location.hash.replace(/^#\/?/,''),q=new URLSearchParams(location.search);let m;
   if((m=h.match(/^lesson[-/](\d\d)$/))||(m=[0,q.get('lesson')])[1]&&/^\d\d$/.test(m[1]))return{lesson:m[1]};
   if(h.startsWith('search/'))return{search:decodeURIComponent(h.slice(7))};return{};}
-function home(){const n=nextRequired(),l=n&&C.lessons[n];$('main').innerHTML=`<p class="eyebrow">Producer Academy · Music production & engineering</p><h1>${pct()?'Welcome back':'Start here'}</h1>
- <article><h2>${n?'Continue: '+esc(l.title):'All required lessons mastered'}</h2>${n?`<p>Why this one: it is the first unmastered lesson in the earliest unlocked required stage (${esc(C.stages.find(s=>s.id===l.stageId).title)}). ${l.minutes} minutes.</p><button class="primary" id="go">${pct()?'Resume':'Begin'} →</button>`:'<p>Review your portfolio and electives.</p>'}</article>
+function legacyLast(){try{const j=JSON.parse(st.getItem('producer-academy-v4')||'null'),l=j&&j.last;return typeof l==='string'&&lessonsById[l]?l:null;}catch{return null;}}
+const academyActive=()=>!!cs&&((cs.evidence||[]).some(e=>e.origin==='academy')||(cs.notes||[]).some(n=>n.origin==='academy'));
+/* Resume: the legacy v4 `last` lesson is honoured only until the learner has academy-shell activity, and only if it is open and not yet mastered. */
+function resumeTarget(){if(!academyActive()){const l=legacyLast();if(l&&lessonOpen(l)&&!mastered(l))return{id:l,legacy:true};}const n=nextRequired();return n?{id:n,legacy:false}:null;}
+function home(){const rt=resumeTarget(),n=rt&&rt.id,l=n&&C.lessons[n];$('main').innerHTML=`<p class="eyebrow">Producer Academy · Music production & engineering</p><h1>${pct()?'Welcome back':'Start here'}</h1>
+ <article><h2>${n?'Continue: '+esc(l.title):'All required lessons mastered'}</h2>${n?`<p>Why this one: ${rt.legacy?'it is where you stopped in an earlier version of the Academy':'it is the first unmastered lesson in the earliest unlocked required stage ('+esc(C.stages.find(s=>s.id===l.stageId).title)+')'}. ${l.minutes} minutes.</p><button class="primary" id="go">${pct()?'Resume':'Begin'} →</button>`:'<p>Review your portfolio and electives.</p>'}</article>
  <article><h2>Your path</h2><p>${C.stages.filter(s=>s.required).length} required stages across four semesters, plus electives. Every one of the 72 original lessons is included; advanced ones sit in clearly marked electives rather than being dropped.</p></article>`;
   if(n)$('go').onclick=()=>go('lesson',n);}
 function lessonPage(id){if(!lessonsById[id])return home();if(!lessonOpen(id)){const need=C.stages.find(s=>s.id===C.lessons[id].stageId);$('main').innerHTML=`<h1>${esc(C.lessons[id].title)}</h1><div class="callout"><b>Locked.</b> Finish the previous lessons and stages first (${esc(need.title)} requires ${need.parents.map(p=>esc(stageById[p].title)).join(', ')||'the lessons before it'}). <button class="primary" id="go">Go to next required lesson</button></div>`;const n=nextRequired();if(n)$('go').onclick=()=>go('lesson',n);return;}
-  const el=$('main');LessonView.render(el,lessonsById[id],{stage:uiStage[id],objectives:i=>C.lessons[i].objectives,requiredLabs:i=>C.lessons[i].labs||[],extra:i=>extra[i]||null,practical:i=>SCORELAB[i]&&window.ScoreLab?{id:SCORELAB[i],title:'Score Lab: fix the Bass routing',mount:box=>ScoreLab.mount(box,{onResult:(res,rec)=>{addEvidence([AS.makeEvidence({lessonId:i,objectiveId:'lab:'+SCORELAB[i],attemptId:String(res.attemptId||Date.now()),method:'lab',signature:res.fixtureHash,sigKey:'lab:'+SCORELAB[i],rubricVersion:String(res.rubricVersion||'v1'),outcome:{pass:res.status==='passed',score:res.total,status:res.status,criticalFailures:res.criticalFailures,objectives:(res.objectives||[]).map(o=>({id:o.id,points:o.points,max:o.max,feedbackCode:o.feedbackCode}))}})]);outline();}})}:null,labPassed,evidence:evFor,parts:partsFor,
+  const el=$('main');view=LessonView.render(el,lessonsById[id],{stage:uiStage[id],objectives:i=>C.lessons[i].objectives,requiredLabs:i=>C.lessons[i].labs||[],extra:i=>extra[i]||null,practical:practicals,labPassed,evidence:evFor,parts:partsFor,
    onStage:x=>{uiStage[id]=x;try{sessionStorage.setItem('academy-stage-'+id,x);}catch{}},
    recordQuiz:(i,r)=>{addEvidence([AS.makeEvidence({lessonId:i,objectiveId:i+':check',attemptId:'q'+Date.now(),method:'quiz',signature:r.sig,sigKey:'lesson:'+i,rubricVersion:'quiz-v1',itemVersion:r.sig,outcome:{pass:!!r.passed,score:r.right,total:r.total,results:r.results}})]);outline();},
    setPractice:(i,v)=>{addEvidence([AS.makeEvidence({lessonId:i,objectiveId:i+':practice',attemptId:'p'+Date.now(),method:'practice',outcome:{pass:!!v,selfReported:true}})]);outline();},
    setNote:(i,t)=>{clearTimeout(noteT);noteT=setTimeout(()=>{if(String(t).trim()){addEvidence([AS.makeNote(i,String(t).slice(0,30000))]);outline();const m=document.querySelector('.mastery');if(m&&partsFor(i).mastered)m.innerHTML='<b>Lesson mastered ✓</b>';}},700);}});}
-let noteT=0;
+let noteT=0,view=null,focusNext=false;
 function searchPage(q){$('q').value=q;const r=AcademySearch.query(q);$('main').innerHTML=`<h1>Search: ${esc(q)}</h1><ul class="res">${r.slice(0,30).map(x=>`<li><a href="#/lesson/${x.lessonId}"><b>${esc(x.title)}</b></a> <span class="pill">${esc(x.stageId)}</span><br><small>${esc(x.snippet||x.objective||'')}</small></li>`).join('')||'<li>No results. Try a simpler term (e.g. “EQ”, “chord”, “sidechain”).</li>'}</ul>`;}
 function showMigration(pv){const c=pv.counts;$('main').innerHTML=`<h1>Bring your earlier progress</h1><article><p>We found progress from earlier versions on this browser. Nothing has been changed. Preview: <b>${c.imported||0}</b> items to import, <b>${c.duplicate||0}</b> duplicates, <b>${c.recheck||0}</b> to re-check (the question bank or lab rules changed), <b>${c.unresolved||0}</b> that could not be matched (kept in an archive).</p><p>Importing keeps your old data untouched and takes a raw snapshot first. Past passes on changed questions are kept as history but you will re-check them before they count.</p><button class="primary" id="imp">Import and continue</button> <button class="ghost" id="skp">Start fresh (keep old data)</button></article>`;$('imp').onclick=()=>{const r=migrate();if(r&&r.ok===false){$('status').textContent='Import failed ('+r.reason+'). Nothing was changed.';return;}reload();draw();};$('skp').onclick=()=>{AS.appendItems(st,[],opts());reload();draw();};}
-function examPage(id){const sg=stageById[id];if(!sg||!lessonsDone(sg)){$('main').innerHTML='<h1>Stage exam</h1><div class="callout"><b>Locked.</b> Master every lesson in the stage first.</div>';return;}ExamView.mount($('main'),{stage:sg,lessons:lessonsById,titles:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.title])),storage:st,evidenceApi:{makeEvidence:AS.makeEvidence,append:items=>{addEvidence(items);outline();}},onDone:()=>{reload();outline();}});}
-function draw(){if(!cs&&AS.previewMigration){const pv=ensure();if(pv)return showMigration(pv);}route=parse();outline();if(route.view==='progress')Portability.mountProgress($('main'),{course:C,lessons:CUR,opts,storage:st});else if(route.view==='notes')Portability.mountNotes($('main'),{course:C,lessons:CUR,opts,storage:st});else if(route.exam)examPage(route.exam);else if(route.search!=null)searchPage(route.search);else if(route.lesson)lessonPage(route.lesson);else home();$('outline').classList.remove('open');$('menu').setAttribute('aria-expanded','false');}
+function examPage(id){const sg=stageById[id];if(!sg||!lessonsDone(sg)){$('main').innerHTML='<h1>Stage exam</h1><div class="callout"><b>Locked.</b> Master every lesson in the stage first.</div>';return;}ExamView.mount($('main'),{stage:sg,lessons:lessonsById,titles:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.title])),storage:st,evidence:()=>cs&&cs.evidence||[],sigOf,evidenceApi:{makeEvidence:AS.makeEvidence,append:items=>{addEvidence(items);outline();}},onDone:()=>{reload();outline();}});}
+function draw(){if(view){view.destroy();view=null;}if(!cs&&AS.previewMigration){const pv=ensure();if(pv)return showMigration(pv);}route=parse();outline();if(route.view==='progress')Portability.mountProgress($('main'),{course:C,lessons:CUR,opts,storage:st});else if(route.view==='notes')Portability.mountNotes($('main'),{course:C,lessons:CUR,opts,storage:st});else if(route.exam)examPage(route.exam);else if(route.search!=null)searchPage(route.search);else if(route.lesson)lessonPage(route.lesson);else home();$('outline').classList.remove('open');$('menu').setAttribute('aria-expanded','false');if(focusNext){focusNext=false;const h=$('main').querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}}
 async function boot(){
   try{const[a,b,w1,w2]=await Promise.all([fetch('../data/course.json').then(r=>r.json()),fetch('../../curriculum.json').then(r=>r.json()),fetch('../../content/pilot/lessons.json').then(r=>r.json()).catch(()=>({lessons:[]})),fetch('../../content/foundations/lessons.json').then(r=>r.json()).catch(()=>({lessons:[]}))]);C=a;CUR=b;[...w1.lessons,...w2.lessons].forEach(w=>{const id=PRIMARY[w.id];if(id)extra[id]=w;});}catch(e){$('main').textContent='Failed to load course: '+e.message;return;}
-  CUR.forEach(l=>lessonsById[l.id]=l);C.stages.forEach(s=>stageById[s.id]=s);AcademySearch.init({course:C,curriculum:CUR});const pend=ensure();if(pend)showMigration(pend);
+  try{await window.AcademyAssets;}catch{}outlineKeys();CUR.forEach(l=>lessonsById[l.id]=l);C.stages.forEach(s=>stageById[s.id]=s);AcademySearch.init({course:C,curriculum:CUR});const pend=ensure();if(pend)showMigration(pend);
   $('menu').onclick=()=>{const o=$('outline').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(o));};
   $('q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim())location.hash='#/search/'+encodeURIComponent(e.target.value.trim());};
   window.addEventListener('hashchange',draw);let labSeen=null;function syncLabs(){let raw='';try{raw=st.getItem('producer-academy-v3-lab-receipts')||'';}catch{}if(labSeen===null){labSeen=raw;return;}if(raw!==labSeen){labSeen=raw;if(cs){const r=migrate();if(r&&r.ok===false)$('status').textContent='Could not record lab result ('+r.reason+').';}}reload();}
   syncLabs();window.addEventListener('storage',()=>{syncLabs();draw();});window.addEventListener('focus',()=>{syncLabs();draw();});draw();}
+window.AcademyShell={opts:()=>opts(),resume:()=>resumeTarget(),nextRequired:()=>nextRequired(),kitDef};
 boot();
 })();
