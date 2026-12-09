@@ -59,3 +59,7 @@ This is a static site. Everything runs in the learner's browser, and the learner
 - `git diff origin/research/academy-evidence-and-design HEAD -- docs/academy-research` (research 5a62914) is EMPTY: research specs unmodified.
 - Remote head of claude/academy-slice is verified with `git ls-remote` after every push (see journal commits).
 - NOTICE: origin/main is now bc66596 (college-math review work), not the 3c64ed2 recorded in AGENTS.md; origin/main is NOT an ancestor of this branch, so before any release the branch must be reconciled with main by the owner. Nothing here merged, rebased or pushed to main.
+
+## Decision recorded: exam item metadata not yet wired into shell signatures
+`ExamView.bankSignature(stage,lessons,itemMeta)` supports item version/approval (T-07) but the shell intentionally still calls it without itemMeta: adding the suffix would change every existing exam signature and stale learners' saved passes. Wire it together with a one-time recheck/migration decision when an item approval workflow exists (all items are currently 'unreviewed', X-15).
+Decision D-2: balance Score Lab attached to lesson 41.
