@@ -12,7 +12,8 @@ const PRIMARY={'fl-navigation':'06','minor-1767':'08','eq-diagnosis':'40','audio
 const SCORELAB={'06':'sl-nav'};
 /* Video checkpoints (app/academy/video.js): content/video/lesson-NN.json optional. Absent file = no Watch step. Video never affects mastery. */
 const videoCache={};
-function loadVideo(id){if(id in videoCache)return Promise.resolve(videoCache[id]);return fetch('../../content/video/lesson-'+id+'.json').then(r=>r.ok?r.json():null).then(d=>{videoCache[id]=d&&Array.isArray(d.segments)?d:null;return videoCache[id];}).catch(()=>{videoCache[id]=null;return null;});}
+let videoIndex=null;function videoIds(){return videoIndex||(videoIndex=fetch('../../content/video/index.json').then(r=>r.ok?r.json():{lessons:[]}).then(d=>Array.isArray(d.lessons)?d.lessons:[]).catch(()=>[]));}
+function loadVideo(id){if(id in videoCache)return Promise.resolve(videoCache[id]);return videoIds().then(ids=>ids.indexOf(id)<0?null:fetch('../../content/video/lesson-'+id+'.json').then(r=>r.ok?r.json():null)).then(d=>{videoCache[id]=d&&Array.isArray(d.segments)?d:null;return videoCache[id];}).catch(()=>{videoCache[id]=null;return null;});}
 function videoEvidence(e){return AS.makeEvidence({lessonId:String(e.lessonId),objectiveId:'video:'+e.segmentId,attemptId:'video-'+e.checkpointId+'-'+e.at,method:'video',rubricVersion:'video-v1',sigKey:'video:'+e.lessonId,at:Number(e.at)||Date.now(),
   outcome:{pass:e.correct===true,correct:e.correct===true,checkpointId:String(e.checkpointId),segmentId:String(e.segmentId)}});}
 function mountVideo(id,box){const d=videoCache[id];if(!d||!window.VideoCheckpoints){box.textContent='Video checkpoints are unavailable in this browser.';return null;}
