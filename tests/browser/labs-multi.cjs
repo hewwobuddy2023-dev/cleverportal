@@ -9,8 +9,7 @@
 //   5. the two drafts stay separate: balance edits do not change the dynamics draft; canonical evidence has lab:dynamics and lab:balance
 //      as separate items, each filed under lesson 41.
 //   6. reload keeps mastery.
-//   7. DEFECT CHECK (expected to fail until labkit scopes its DOM ids): with two labs mounted, every element id on the page is unique.
-//      Two Score Labs on one lesson both render #sl-title, #sl-controls, #sl-score ... so the id is duplicated.
+//   7. DUPLICATE-ID CHECK: with two labs mounted, every element id on the page is unique (labkit scopes its ids per lab: sl-<part>-<labId>).
 // Run: (python3 -m http.server 8124 --bind 127.0.0.1 &) ; NODE_PATH=$(npm root -g) BASE=http://127.0.0.1:8124 node tests/browser/labs-multi.cjs
 const assert=require('node:assert/strict');const path=require('path');const {chromium}=require('playwright');
 const ROOT=path.join(__dirname,'../..');
@@ -47,12 +46,12 @@ async function passLabThroughUi(p,labId,boxIndex){
   assert.ok(rep.ok&&rep.outcome==='fresh','draft for '+labId+' replayed: '+JSON.stringify(rep));
   const BOX='#practical-box-'+boxIndex;
   await p.goto(U+'#/lesson/'+LESSON);await p.reload();await p.waitForSelector('.stages');
-  await p.click('.stages >> text=Try');await p.waitForSelector(BOX+' #sl-title');
-  await p.waitForFunction(b=>/Resumed your last draft/.test((document.querySelector(b+' #sl-notice')||{}).textContent||''),BOX,{timeout:5000});
-  await p.click(BOX+' #sl-score');
-  await p.waitForFunction(b=>/Result: [\d.]+\/100, passed/.test((document.querySelector(b+' #sl-results')||{}).textContent||''),BOX,{timeout:5000});
-  await p.waitForFunction(b=>!(document.querySelector(b+' #sl-submit')||{disabled:true}).disabled,BOX,{timeout:5000});
-  await p.click(BOX+' #sl-submit');
+  await p.click('.stages >> text=Try');await p.waitForSelector(BOX+' [id^="sl-title-"]');
+  await p.waitForFunction(b=>/Resumed your last draft/.test((document.querySelector(b+' [id^="sl-notice-"]')||{}).textContent||''),BOX,{timeout:5000});
+  await p.click(BOX+' [id^="sl-score-"]');
+  await p.waitForFunction(b=>/Result: [\d.]+\/100, passed/.test((document.querySelector(b+' [id^="sl-results-"]')||{}).textContent||''),BOX,{timeout:5000});
+  await p.waitForFunction(b=>!(document.querySelector(b+' [id^="sl-submit-"]')||{disabled:true}).disabled,BOX,{timeout:5000});
+  await p.click(BOX+' [id^="sl-submit-"]');
   await p.waitForFunction(id=>/Passed/.test((document.querySelector('[data-lab-state="'+id+'"]')||{}).textContent||''),labId,{timeout:5000});
 }
 const mastery=p=>p.textContent('#main .mastery');
@@ -69,11 +68,11 @@ const continueBtn=p=>p.evaluate(()=>{const b=[...document.querySelectorAll('#mai
   await seed(p,await prereqSpecs());
   await seed(p,ownSpecs(LESSON));
   await p.goto(U+'#/lesson/'+LESSON);await p.reload();await p.waitForSelector('.stages');
-  await p.click('.stages >> text=Try');await p.waitForSelector('#practical-box-1 #sl-title');
+  await p.click('.stages >> text=Try');await p.waitForSelector('#practical-box-1 [id^="sl-title-"]');
 
   await check('both labs mount on lesson 41 with separate practical boxes',async()=>{
-    assert.equal(await p.locator('#practical-box-0 #sl-title').count(),1);assert.equal(await p.locator('#practical-box-1 #sl-title').count(),1);
-    const t0=await p.textContent('#practical-box-0 #sl-title'),t1=await p.textContent('#practical-box-1 #sl-title');
+    assert.equal(await p.locator('#practical-box-0 [id^="sl-title-"]').count(),1);assert.equal(await p.locator('#practical-box-1 [id^="sl-title-"]').count(),1);
+    const t0=await p.textContent('#practical-box-0 [id^="sl-title-"]'),t1=await p.textContent('#practical-box-1 [id^="sl-title-"]');
     assert.notEqual(t0,t1,'two different labs: '+t0+' / '+t1);
     console.log('   box0: '+t0+'  box1: '+t1);});
   await check('before any lab: mastery lists the required lab, lesson not mastered',async()=>{
@@ -111,8 +110,8 @@ const continueBtn=p=>p.evaluate(()=>{const b=[...document.querySelectorAll('#mai
     await p.reload();await p.goto(U+'#/lesson/'+LESSON);await p.reload();await p.waitForSelector('.stages');
     assert.match(await mastery(p),/Lesson mastered ✓/);});
   await check('no page or console errors',async()=>{assert.deepEqual(errs,[]);});
-  await check('DEFECT: with both labs mounted, element ids are unique (labkit duplicates sl-* ids)',async()=>{
-    await p.click('.stages >> text=Try');await p.waitForSelector('#practical-box-1 #sl-title');
+  await check('with both labs mounted, element ids are unique (lab ids are scoped per lab)',async()=>{
+    await p.click('.stages >> text=Try');await p.waitForSelector('#practical-box-1 [id^="sl-title-"]');
     const dups=await p.evaluate(()=>{const c={};document.querySelectorAll('[id]').forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1);});
     assert.deepEqual(dups,[],'duplicate ids on the lesson page: '+dups.join(', '));});
  }finally{await b.close();}

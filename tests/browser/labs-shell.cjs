@@ -43,14 +43,14 @@ const expectedMiss=u=>u.endsWith('/favicon.ico')||absentLabs.some(a=>u.endsWith(
    await p.goto(U+'#/lesson/'+lessonId);await p.reload();await p.waitForSelector('.stages');
    assert.equal(await p.locator('.callout b:text-is("Locked.")').count(),0,'lesson '+lessonId+' is open (not locked)');
    await p.click('.stages >> text=Try');
-   await p.waitForSelector('#practical-box-0 #sl-title');
-   assert.match(await p.textContent('#practical-box-0 #sl-title'),/Score Lab/,'lab title mounted');
-   assert.equal(await p.locator('#practical-box-0 #sl-controls').count(),1,'lab controls mounted');
+   await p.waitForSelector('#practical-box-0 [id^="sl-title-"]');
+   assert.match(await p.textContent('#practical-box-0 [id^="sl-title-"]'),/Score Lab/,'lab title mounted');
+   assert.equal(await p.locator('#practical-box-0 [id^="sl-controls-"]').count(),1,'lab controls mounted');
    assert.equal(await p.locator('a[href*="labs/index.html?id='+labId+'"]').count(),0,'inline lab replaces the legacy link');
-   await p.click('#practical-box-0 #sl-score');
-   await p.waitForSelector('#practical-box-0 #sl-table tbody tr');
-   const rows=await p.locator('#practical-box-0 #sl-table tbody tr').count();assert.ok(rows>=2,'feedback table has per-objective rows');
-   assert.match(await p.textContent('#practical-box-0 #sl-results'),/Result: /,'result heading shown');
+   await p.click('#practical-box-0 [id^="sl-score-"]');
+   await p.waitForSelector('#practical-box-0 [id^="sl-table-"] tbody tr');
+   const rows=await p.locator('#practical-box-0 [id^="sl-table-"] tbody tr').count();assert.ok(rows>=2,'feedback table has per-objective rows');
+   assert.match(await p.textContent('#practical-box-0 [id^="sl-results-"]'),/Result: /,'result heading shown');
    console.log('ok - lesson '+lessonId+' ('+labId+'): lab mounted, Score produced a feedback table with '+rows+' objective rows');
  }
  assert.deepEqual(errs,[]);console.log('labs shell browser test passed');

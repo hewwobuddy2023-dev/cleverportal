@@ -40,8 +40,8 @@ async function seed(p,specs){const r=await p.evaluate(specs=>{const items=specs.
 // Browser-side helpers (run inside the page).
 // A lesson can mount more than one lab (lesson 41: dynamics and balance). Each lab is scoped to its own practical box, and BOX is set per run.
 let BOX='#practical-box-0';
-const ctlSel=()=>`${BOX} #sl-controls input:not([type=hidden]), ${BOX} #sl-controls select, ${BOX} #sl-controls textarea`;
-const editSel=()=>ctlSel()+`, ${BOX} #sl-controls button`;   // buttons are editable too (e.g. "Add event" in an empty lab)
+const ctlSel=()=>`${BOX} [id^="sl-controls-"] input:not([type=hidden]), ${BOX} [id^="sl-controls-"] select, ${BOX} [id^="sl-controls-"] textarea`;
+const editSel=()=>ctlSel()+`, ${BOX} [id^="sl-controls-"] button`;   // buttons are editable too (e.g. "Add event" in an empty lab)
 const namedSel=()=>`${BOX} input:not([type=hidden]), ${BOX} select, ${BOX} textarea, ${BOX} button`;
 async function readDraft(p,id){return p.evaluate(([k])=>{const r=localStorage.getItem(k);return r?JSON.parse(r):null;},[DRAFT_PREFIX+id]);}
 async function draftState(p,id){const d=await readDraft(p,id);assert.ok(d&&d.session&&d.session.state,'draft exists for '+id);return d.session.state;}
@@ -52,7 +52,7 @@ async function overflow(p){return p.evaluate(()=>({sw:document.documentElement.s
 async function openLab(p,lessonId){
   await p.goto(U+'#/lesson/'+lessonId);await p.reload();await p.waitForSelector('.stages');
   assert.equal(await p.locator('.callout b:text-is("Locked.")').count(),0,'lesson '+lessonId+' is open (not locked)');
-  await p.click('.stages >> text=Try');await p.waitForSelector(BOX+' #sl-title');
+  await p.click('.stages >> text=Try');await p.waitForSelector(BOX+' [id^="sl-title-"]');
 }
 
 // Edit one control by keyboard. Candidates are tried in DOM order; the first whose edit advances the draft revision wins.
@@ -118,8 +118,8 @@ async function editOneControl(p,id){
       await check('prerequisites seeded',()=>seed(p,prereqSpecs(lessonId)));
       await check('lab mounted in Try stage (kit, not legacy link)',async()=>{
         await openLab(p,lessonId);
-        assert.match(await p.textContent(BOX+' #sl-title'),/Score Lab/);
-        assert.equal(await p.locator(BOX+' #sl-controls').count(),1,'controls mounted');
+        assert.match(await p.textContent(BOX+' [id^="sl-title-"]'),/Score Lab/);
+        assert.equal(await p.locator(BOX+' [id^="sl-controls-"]').count(),1,'controls mounted');
         assert.equal(await p.locator('a[href*="labs/index.html?id='+labId+'"]').count(),0,'legacy lab link absent');});
       await check('every input, select, textarea and button has an accessible name',async()=>{
         const names=await p.evaluate(sel=>{const byId=i=>document.getElementById(i);
@@ -138,10 +138,10 @@ async function editOneControl(p,id){
       let stateBeforeScore=null,ctlBeforeReload=null;
       await check('Score Lab shows per-objective feedback table rows',async()=>{
         stateBeforeScore=await draftState(p,labId);
-        await p.click(BOX+' #sl-score');
-        await p.waitForSelector(BOX+' #sl-table tbody tr');
-        const rows=await p.locator(BOX+' #sl-table tbody tr').count();assert.ok(rows>=2,'feedback rows: '+rows);
-        assert.match(await p.textContent(BOX+' #sl-results'),/Result: /,'result heading shown');
+        await p.click(BOX+' [id^="sl-score-"]');
+        await p.waitForSelector(BOX+' [id^="sl-table-"] tbody tr');
+        const rows=await p.locator(BOX+' [id^="sl-table-"] tbody tr').count();assert.ok(rows>=2,'feedback rows: '+rows);
+        assert.match(await p.textContent(BOX+' [id^="sl-results-"]'),/Result: /,'result heading shown');
         log('   feedback table rows: '+rows);});
       await check('Score does not alter lab state',async()=>{
         const after=await draftState(p,labId);
@@ -150,8 +150,8 @@ async function editOneControl(p,id){
       await check('reload resumes the saved draft',async()=>{
         const preState=await draftState(p,labId);ctlBeforeReload=await controlsSig(p);
         await p.reload();await openLab(p,lessonId);
-        await p.waitForFunction(b=>/Resumed your last draft/.test((document.querySelector(b+' #sl-notice')||{}).textContent||''),BOX,{timeout:5000});
-        const notice=await p.textContent(BOX+' #sl-notice');
+        await p.waitForFunction(b=>/Resumed your last draft/.test((document.querySelector(b+' [id^="sl-notice-"]')||{}).textContent||''),BOX,{timeout:5000});
+        const notice=await p.textContent(BOX+' [id^="sl-notice-"]');
         assert.match(notice,new RegExp('revision '+preState.revision+'\\b'),'notice names saved revision '+preState.revision+': '+notice);
         assert.deepEqual(await draftState(p,labId),preState,'stored state unchanged by resume');
         const ctlAfterReload=await controlsSig(p);

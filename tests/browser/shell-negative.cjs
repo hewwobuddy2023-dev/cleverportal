@@ -6,6 +6,9 @@
 //   N4 stale mapping: a draft whose fixture signature no longer matches the lab is archived (not applied) and a fresh task starts.
 //   N5 concurrent edit in a second tab: the second tab's edit reaches the first tab through the storage event; the first tab
 //      resumes at the higher revision and its next edit builds on it (no lost revision).
+//      N5b (same scenario, second phase): tab A misses the storage event (a capture-phase listener stops it), tab B saves two more
+//      revisions, then A edits from its older copy. Compare-and-set: A must NOT overwrite the stored draft; its older copy is
+//      archived, the newer draft is adopted with a notice, and A's next edit builds on the adopted revision.
 // Run: (python3 -m http.server 8124 --bind 127.0.0.1 &) ; NODE_PATH=$(npm root -g) BASE=http://127.0.0.1:8124 node tests/browser/shell-negative.cjs
 const assert=require('node:assert/strict');const path=require('path');const {chromium}=require('playwright');
 const ROOT=path.join(__dirname,'../..');
@@ -31,7 +34,7 @@ function prereqSpecs(lessonId){const sid=C.lessons[lessonId].stageId,anc=ancesto
 async function seed(p,specs){const r=await p.evaluate(specs=>{const items=specs.map(s=>s.note?AcademyState.makeNote(s.note.target,s.note.text):AcademyState.makeEvidence(s.ev));return AcademyState.appendItems(localStorage,items,AcademyShell.opts());},specs);
   assert.ok(r&&r.ok!==false,'seed committed: '+JSON.stringify(r));}
 async function openTry(p){await p.goto(U+'#/lesson/'+LESSON);await p.reload();await p.waitForSelector('.stages');
-  await p.click('.stages >> text=Try');await p.waitForSelector(BOX+' #sl-title');}
+  await p.click('.stages >> text=Try');await p.waitForSelector(BOX+' [id^="sl-title-"]');}
 async function labEvidence(p){return p.evaluate(id=>AcademyState.loadCanonical(localStorage).state.evidence.filter(e=>e.objectiveId==='lab:'+id).length,LAB);}
 async function draftRev(p){return p.evaluate(k=>{const d=localStorage.getItem(k);return d?JSON.parse(d).revision:null;},DRAFT);}
 
@@ -53,10 +56,10 @@ const scenarios={
    const p=await ctx.newPage();await p.goto(U);await p.waitForSelector('#outline .item',{state:'attached'});
    await seed(p,prereqSpecs(LESSON));
    await openTry(p);
-   await p.click(BOX+' #sl-score');
-   await p.waitForFunction(b=>/Result: /.test((document.querySelector(b+' #sl-results')||{}).textContent||''),BOX,{timeout:5000});
-   assert.match(await p.textContent(BOX+' #sl-results'),/needs-work|unscorable/,'default state does not pass');
-   assert.ok(await p.isDisabled(BOX+' #sl-submit'),'Submit receipt is disabled');
+   await p.click(BOX+' [id^="sl-score-"]');
+   await p.waitForFunction(b=>/Result: /.test((document.querySelector(b+' [id^="sl-results-"]')||{}).textContent||''),BOX,{timeout:5000});
+   assert.match(await p.textContent(BOX+' [id^="sl-results-"]'),/needs-work|unscorable/,'default state does not pass');
+   assert.ok(await p.isDisabled(BOX+' [id^="sl-submit-"]'),'Submit receipt is disabled');
    assert.equal(await labEvidence(p),0,'no lab evidence written');
    assert.match(await p.textContent('[data-lab-state="'+LAB+'"]'),/not yet passed|Goal and constraints/i,'Try card still says not passed');
  },
@@ -80,8 +83,8 @@ const scenarios={
    await p.evaluate(([id,key])=>{const d=ScoreLabKit.get(id);const ld=ScoreLabKit.load(d,localStorage);const s=ld.session;ScoreLabKit.edit(d,s,{type:'set',notes:[{step:0,pitch:60,len:16}]});ScoreLabKit.save(d,s,localStorage);
      const raw=JSON.parse(localStorage.getItem(key));raw.fixtureSig='roll:stale-signature';localStorage.setItem(key,JSON.stringify(raw));},[LAB,DRAFT]);
    await openTry(p);
-   await p.waitForFunction(b=>/archived/.test((document.querySelector(b+' #sl-notice')||{}).textContent||''),BOX,{timeout:5000});
-   assert.match(await p.textContent(BOX+' #sl-notice'),/did not match this lab version, so it was archived/);
+   await p.waitForFunction(b=>/archived/.test((document.querySelector(b+' [id^="sl-notice-"]')||{}).textContent||''),BOX,{timeout:5000});
+   assert.match(await p.textContent(BOX+' [id^="sl-notice-"]'),/did not match this lab version, so it was archived/);
    const archive=await p.evaluate(k=>JSON.parse(localStorage.getItem(k+':archive')||'[]'),DRAFT);
    assert.equal(archive.length,1,'one archived draft');
    assert.match(archive[0].reason,/fixture signature/,'archive reason names the fixture signature');
@@ -89,25 +92,43 @@ const scenarios={
    assert.equal(await labEvidence(p),0,'the stale draft did not produce lab evidence');
  },
  async 'N5 concurrent edit in a second tab reaches the first tab; the higher revision is kept'(ctx){
+   // Init script (runs before page scripts): storage listeners can be switched off per page with window.__blockStorage.
+   await ctx.addInitScript(()=>{const add=window.addEventListener.bind(window);window.addEventListener=(t,f,o)=>t==='storage'?add(t,e=>{if(!window.__blockStorage)f(e);},o):add(t,f,o);});
    const a=await ctx.newPage();await a.goto(U);await a.waitForSelector('#outline .item',{state:'attached'});
    await seed(a,prereqSpecs(LESSON));
    await openTry(a);
    const bTab=await ctx.newPage();await bTab.goto(U+'#/lesson/'+LESSON);await bTab.waitForSelector('.stages');
-   await bTab.click('.stages >> text=Try');await bTab.waitForSelector(BOX+' #sl-title');
+   await bTab.click('.stages >> text=Try');await bTab.waitForSelector(BOX+' [id^="sl-title-"]');
    // second tab: two real edits through its own control buttons
    // roll grid cells dispatch edits (the Bar buttons only change the view)
-   const btn=bTab.locator(BOX+' #sl-controls button:not([disabled])').filter({hasNotText:/^Bar /});
+   const btn=bTab.locator(BOX+' [id^="sl-controls-"] button:not([disabled])').filter({hasNotText:/^Bar /});
    assert.ok(await btn.count()>=2,'roll lab has editable buttons');
    await btn.nth(0).click();await btn.nth(1).click();
    const revB=await draftRev(bTab);assert.ok(revB>=2,'second tab wrote revision '+revB);
    // first tab: the storage event redraws the lesson and the lab resumes the newer draft
-   await a.waitForFunction(([b,r])=>new RegExp('Resumed your last draft \\(revision '+r+'\\)').test((document.querySelector(b+' #sl-notice')||{}).textContent||''),[BOX,revB],{timeout:5000});
+   await a.waitForFunction(([b,r])=>new RegExp('Resumed your last draft \\(revision '+r+'\\)').test((document.querySelector(b+' [id^="sl-notice-"]')||{}).textContent||''),[BOX,revB],{timeout:5000});
    // first tab then edits: it must build on revision revB, not overwrite it
-   await a.locator(BOX+' #sl-controls button:not([disabled])').filter({hasNotText:/^Bar /}).nth(2).click();
+   await a.locator(BOX+' [id^="sl-controls-"] button:not([disabled])').filter({hasNotText:/^Bar /}).nth(2).click();
    const revA=await draftRev(a);
    assert.equal(revA,revB+1,'first tab edit builds on the newer revision (stored '+revA+', expected '+(revB+1)+')');
    const kept=await a.evaluate(k=>JSON.parse(localStorage.getItem(k)).session.state,DRAFT);
    assert.equal(kept.revision,revB+1);
+   // N5b: tab A ignores storage events (as if they were missed); tab B then saves two newer revisions.
+   await a.evaluate(()=>{window.__blockStorage=true;});
+   await bTab.locator(BOX+' [id^="sl-controls-"] button:not([disabled])').filter({hasNotText:/^Bar /}).nth(0).click();
+   await bTab.locator(BOX+' [id^="sl-controls-"] button:not([disabled])').filter({hasNotText:/^Bar /}).nth(1).click();
+   const revB2=await draftRev(bTab);assert.equal(revB2,revB+3,'second tab wrote two more revisions (stored '+revB2+')');
+   // tab A edits from its older copy (revision revB+1 -> revB+2): this must be refused, not written over the newer draft
+   await a.locator(BOX+' [id^="sl-controls-"] button:not([disabled])').filter({hasNotText:/^Bar /}).nth(3).click();
+   assert.equal(await draftRev(a),revB2,'stored draft (revision '+revB2+') was not overwritten by the older tab');
+   await a.waitForFunction(([b,r])=>new RegExp('Another tab saved a newer draft \\(revision '+r+'\\)').test((document.querySelector(b+' [id^="sl-notice-"]')||{}).textContent||''),[BOX,revB2],{timeout:5000});
+   const arch=await a.evaluate(k=>JSON.parse(localStorage.getItem(k+':archive')||'[]'),DRAFT);
+   assert.ok(arch.length>=1,'older copy archived');
+   assert.equal(JSON.parse(arch[arch.length-1].raw).session.state.revision,revB+2,'archived copy is the older revision (revB+2)');
+   assert.match(await a.textContent(BOX+' [id^="sl-notice-"]'),/archived and not applied/);
+   // the adopted draft is what tab A now shows and builds on
+   await a.locator(BOX+' [id^="sl-controls-"] button:not([disabled])').filter({hasNotText:/^Bar /}).nth(4).click();
+   assert.equal(await draftRev(a),revB2+1,'tab A edit after adoption builds on revision '+revB2);
  },
 };
 

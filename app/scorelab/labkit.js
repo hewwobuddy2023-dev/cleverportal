@@ -93,14 +93,17 @@
   function draftKey(id) { return DRAFT_PREFIX + id; }
   function archiveKey(id) { return draftKey(id) + ':archive'; }
   function serialize(def, sess) { return JSON.stringify({ schema: DRAFT_SCHEMA, labId: def.id, fixtureSig: sess.fixtureSig, revision: sess.state.revision, rubricVersion: def.rubricVersion, savedAt: new Date().toISOString(), session: sess }); }
-  // Compare-and-set on the revision: if the stored draft is at a HIGHER revision than this session (another tab saved first),
-  // the stored draft is left untouched, this session's copy is archived (not applied) and { conflict: true, storedRevision } is returned;
-  // the caller adopts the stored draft (mount does this through load()). An unreadable stored value is not a conflict (load() archives it).
-  function save(def, sess, store) {
+  // Compare-and-set on the revision. `expected` is the stored revision this session last synced with (mount tracks it; -1 = no draft
+  // seen); when omitted it is the session's own revision. If the stored draft is at a HIGHER revision than expected (another tab saved
+  // first), the stored draft is left untouched, this session's copy is archived (not applied) and { conflict: true, storedRevision } is
+  // returned; the caller adopts the stored draft (mount does this through load()). Using the synced revision, not the current one, lets
+  // reset / equivalent-task (which legitimately restart at revision 0) save without tripping the check. An unreadable stored value is no conflict.
+  function save(def, sess, store, expected) {
     def = resolve(def); store = store || defaultStore();
     try {
       var cur = null; try { var prev = JSON.parse(store.getItem(draftKey(def.id)) || 'null'); if (prev && typeof prev.revision === 'number') cur = prev.revision; } catch (e) { cur = null; }
-      if (cur !== null && cur > sess.state.revision) {
+      var base = typeof expected === 'number' ? expected : sess.state.revision;
+      if (cur !== null && cur > base) {
         archive(def, store, serialize(def, sess), 'superseded: a newer draft (revision ' + cur + ') was saved in another tab; this older copy (revision ' + sess.state.revision + ') was not applied', true);
         return { ok: true, conflict: true, storedRevision: cur, revision: sess.state.revision };
       }
@@ -156,17 +159,35 @@
     if (!doc.getElementById('sl-kit-style')) { var st = h('style', { id: 'sl-kit-style' }); st.textContent = CSS; (doc.head || doc.documentElement).appendChild(st); }
     el.textContent = ''; el.classList.add('scorelab');
     var big = typeof window !== 'undefined' && window.innerHeight >= 700 && window.innerWidth >= 700;
-    var head = h('header', {}, [h('h2', { id: 'sl-title', text: def.title })]);
-    var brief = h('p', { id: 'sl-brief' }), evalNote = h('p', { id: 'sl-eval', text: 'How this is evaluated: ' + def.evaluation + '.' });
-    var noticeEl = h('p', { id: 'sl-notice', role: 'status', 'aria-live': 'polite' });
-    var ctl = h('section', { id: 'sl-controls', 'aria-label': 'Lab controls' });
-    var results = h('section', { id: 'sl-results', 'aria-label': 'Score results', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false' });
-    var hist = h('section', { id: 'sl-history', 'aria-label': 'Attempt history' });
-    var bar = h('div', { id: 'sl-bar', role: 'group', 'aria-label': 'Lab actions', style: (big ? 'position:sticky;bottom:0;' : '') + 'background:#fff;border-top:1px solid #999;padding:6px;z-index:5' });
+    // DOM ids are scoped per lab (sl-<part>-<labId>) so two labs on one page never share an id (lesson 41: dynamics + balance).
+    // Lab-owned controls keep their own prefixes; the ids here are the only ones the kit generates.
+    function sid(part) { return 'sl-' + part + '-' + def.id; }
+    function byId(fid) { return fid ? el.querySelector('[id="' + fid + '"]') : null; }   // focus restore searches this lab's mount only
+    function focusedId() { var ae = doc.activeElement; return ae && ae.id && el.contains(ae) ? ae.id : null; }
+    var head = h('header', {}, [h('h2', { id: sid('title'), text: def.title })]);
+    var brief = h('p', { id: sid('brief') }), evalNote = h('p', { id: sid('eval'), text: 'How this is evaluated: ' + def.evaluation + '.' });
+    var noticeEl = h('p', { id: sid('notice'), role: 'status', 'aria-live': 'polite' });
+    var ctl = h('section', { id: sid('controls'), 'aria-label': 'Lab controls' });
+    var results = h('section', { id: sid('results'), 'aria-label': 'Score results', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false' });
+    var hist = h('section', { id: sid('history'), 'aria-label': 'Attempt history' });
+    var bar = h('div', { id: sid('bar'), class: 'sl-bar', role: 'group', 'aria-label': 'Lab actions', style: (big ? 'position:sticky;bottom:0;' : '') + 'background:#fff;border-top:1px solid #999;padding:6px;z-index:5' });
     [head, brief, evalNote, noticeEl, ctl, results, hist, bar].forEach(function (n) { el.appendChild(n); });
 
     function setNotice(t) { notice = t; noticeEl.textContent = t; }
-    function persist() { var r = save(def, sess, store); if (!r.ok) setNotice('Draft could not be saved (' + r.error + '). Your work is still on screen; free storage space and edit again.'); }
+    // Compare-and-set: another tab saved a newer draft first. Our older copy is archived by save(); adopt the stored draft and say so.
+    // synced = the stored revision this tab last loaded or wrote (-1 when no draft was seen).
+    var synced = loaded.outcome === 'resumed' ? sess.state.revision : -1;
+    function persist() {
+      var r = save(def, sess, store, synced);
+      if (r.conflict) {
+        var older = r.revision, l = load(def, store); sess = l.session; synced = l.outcome === 'resumed' ? sess.state.revision : -1;
+        setNotice(l.outcome === 'archived' ? 'A saved draft did not match this lab version, so it was archived (not applied) and a fresh task was started.'
+          : 'Another tab saved a newer draft (revision ' + sess.state.revision + '). Your older copy (revision ' + older + ') was archived and not applied; the newer draft is loaded.');
+        return false;
+      }
+      if (!r.ok) { setNotice('Draft could not be saved (' + r.error + '). Your work is still on screen; free storage space and edit again.'); return false; }
+      synced = sess.state.revision; return true;
+    }
     function stale() { return isStale(sess); }
     function dispatch(action) {
       try { edit(def, sess, action); } catch (e) { setNotice('That change was not applied: ' + String(e && e.message || e)); render(); return false; }
@@ -174,41 +195,41 @@
     }
     function renderBar() {
       bar.textContent = '';
-      bar.appendChild(h('button', { type: 'button', id: 'sl-score', text: 'Score Lab', onclick: doScore }));
-      bar.appendChild(h('span', { id: 'sl-stale', role: 'note', class: 'sl-stale', text: stale() ? 'STALE: edited after scoring (scored revision ' + sess.lastScoredRevision + ', now ' + sess.state.revision + '). Score again.' : '' }));
-      bar.appendChild(h('button', { type: 'button', id: 'sl-submit', disabled: !(sess.lastResult && sess.lastResult.status === 'passed' && !stale()), text: 'Submit receipt', onclick: doSubmit }));
-      bar.appendChild(h('button', { type: 'button', id: 'sl-revise', text: 'Revise this attempt', onclick: function () { revise(sess); persist(); setNotice('Revising: your work is kept; attempt ' + sess.attemptNo + ' started.'); render(); } }));
-      bar.appendChild(h('button', { type: 'button', id: 'sl-transfer', text: 'Try an equivalent task', onclick: function () { sess = transfer(def, sess); persist(); setNotice('New equivalent task (different values). Earlier attempts are kept.'); render(); } }));
-      bar.appendChild(h('button', { type: 'button', id: 'sl-reset', text: 'Reset to starting state', onclick: function () { reset(def, sess); persist(); setNotice('Reset: the starting state of this task was restored. Attempt history is kept.'); render(); } }));
+      bar.appendChild(h('button', { type: 'button', id: sid('score'), text: 'Score Lab', onclick: doScore }));
+      bar.appendChild(h('span', { id: sid('stale'), role: 'note', class: 'sl-stale', text: stale() ? 'STALE: edited after scoring (scored revision ' + sess.lastScoredRevision + ', now ' + sess.state.revision + '). Score again.' : '' }));
+      bar.appendChild(h('button', { type: 'button', id: sid('submit'), disabled: !(sess.lastResult && sess.lastResult.status === 'passed' && !stale()), text: 'Submit receipt', onclick: doSubmit }));
+      bar.appendChild(h('button', { type: 'button', id: sid('revise'), text: 'Revise this attempt', onclick: function () { revise(sess); persist(); setNotice('Revising: your work is kept; attempt ' + sess.attemptNo + ' started.'); render(); } }));
+      bar.appendChild(h('button', { type: 'button', id: sid('transfer'), text: 'Try an equivalent task', onclick: function () { sess = transfer(def, sess); persist(); setNotice('New equivalent task (different values). Earlier attempts are kept.'); render(); } }));
+      bar.appendChild(h('button', { type: 'button', id: sid('reset'), text: 'Reset to starting state', onclick: function () { reset(def, sess); persist(); setNotice('Reset: the starting state of this task was restored. Attempt history is kept.'); render(); } }));
     }
     function renderResults() {
       results.textContent = ''; var r = sess.lastResult;
       if (!r) { results.appendChild(h('p', { text: 'No score yet. Score Lab evaluates your current state without changing it.' })); return; }
       results.appendChild(h('h3', { text: 'Result: ' + (r.status === 'unscorable' ? 'unscorable (not a zero)' : r.total + '/100, ' + r.status) + (stale() ? ' (STALE)' : '') }));
-      if (stale()) results.appendChild(h('p', { id: 'sl-stale-banner', role: 'note', class: 'sl-stale', text: 'This result is for revision ' + r.stateRevision + '; you have edited since. Score again for current feedback.' }));
+      if (stale()) results.appendChild(h('p', { id: sid('banner'), role: 'note', class: 'sl-stale', text: 'This result is for revision ' + r.stateRevision + '; you have edited since. Score again for current feedback.' }));
       results.appendChild(h('p', { text: 'Rubric ' + r.rubricVersion + ', revision ' + r.stateRevision + ', pass mark ' + r.passMark + ', evaluated by ' + r.evaluation + '.' }));
-      if (r.status === 'unscorable') results.appendChild(h('p', { id: 'sl-unscorable', text: 'Could not evaluate: ' + r.reason }));
-      if (r.criticalFailures.length) { var cu = h('ul', { id: 'sl-critical', 'aria-label': 'Critical failures' }); r.criticalFailures.forEach(function (c) { cu.appendChild(h('li', { 'data-code': c.code, text: 'Critical: ' + c.feedback })); }); results.appendChild(cu); }
+      if (r.status === 'unscorable') results.appendChild(h('p', { id: sid('unscorable'), text: 'Could not evaluate: ' + r.reason }));
+      if (r.criticalFailures.length) { var cu = h('ul', { id: sid('critical'), 'aria-label': 'Critical failures' }); r.criticalFailures.forEach(function (c) { cu.appendChild(h('li', { 'data-code': c.code, text: 'Critical: ' + c.feedback })); }); results.appendChild(cu); }
       var tb = h('tbody');
       r.objectives.forEach(function (o) {
         tb.appendChild(h('tr', { 'data-obj': o.id, 'data-code': o.feedbackCode }, [h('th', { scope: 'row', text: o.label }), h('td', { text: r.status === 'unscorable' ? 'n/a' : o.points + '/' + o.max }), h('td', { text: o.observed }), h('td', { text: o.expected }), h('td', { text: '[' + o.feedbackCode + '] ' + o.feedback })]));
       });
       var th = ['Objective', 'Points', 'Observed', 'Expected', 'Feedback'].map(function (t) { return h('th', { scope: 'col', text: t }); });
-      results.appendChild(h('table', { id: 'sl-table' }, [h('caption', { text: 'Per-objective feedback' }), h('thead', {}, [h('tr', {}, th)]), tb]));
+      results.appendChild(h('table', { id: sid('table') }, [h('caption', { text: 'Per-objective feedback' }), h('thead', {}, [h('tr', {}, th)]), tb]));
     }
     function renderHistory() {
       hist.textContent = ''; hist.appendChild(h('h3', { text: 'Attempt history' }));
       if (!sess.attempts.length) { hist.appendChild(h('p', { text: 'No scored attempts yet.' })); return; }
       var ol = h('ol', {}); sess.attempts.forEach(function (a) { ol.appendChild(h('li', { text: a.attemptId + ' (' + a.retryMode + ') rev ' + a.stateRevision + ': ' + (a.total === null ? 'unscorable' : a.total + '/100') + ' ' + a.status + ', rubric ' + a.rubricVersion })); }); hist.appendChild(ol);
     }
-    function doScore() { scoreSession(def, sess); persist(); var ae = doc.activeElement, fid = ae && ae.id; renderBar(); renderResults(); renderHistory(); if (fid) { var n = doc.getElementById(fid); if (n && n.focus) n.focus(); } }   // never mutates state, never starts audio; focus stays on the button
+    function doScore() { scoreSession(def, sess); persist(); var fid = focusedId(); renderBar(); renderResults(); renderHistory(); var n = byId(fid); if (n && n.focus) n.focus(); }   // never mutates state, never starts audio; focus stays on the button
     function doSubmit() { var rec = makeReceipt(def, sess.lastResult); if (options.onResult) options.onResult(sess.lastResult, rec); setNotice('Receipt saved for revision ' + rec.stateRevision + '.'); }
     function render() {
-      var ae = doc.activeElement, fid = ae && ae.id && el.contains(ae) ? ae.id : null;
+      var fid = focusedId();
       brief.textContent = def.task(sess.fixture);
       ctl.textContent = ''; if (typeof def.controls === 'function') def.controls(ctl, sess.state, { dispatch: dispatch, fixture: sess.fixture, state: sess.state, doc: doc, h: h, labId: def.id });
       renderBar(); renderResults(); renderHistory(); noticeEl.textContent = notice;
-      if (fid) { var n = doc.getElementById(fid); if (n && n.focus) n.focus(); }
+      var n = byId(fid); if (n && n.focus) n.focus();
     }
     render();
     return { get session() { return sess; }, def: def, render: render, destroy: function () { el.textContent = ''; } };

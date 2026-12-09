@@ -1,7 +1,7 @@
 /* Score Lab: balance after routing and trim (A5.13 contract, labs-and-assessment.md).
    Deterministic arithmetic model of stem peaks summed at the master (worst-case coherent) - not rendered audio.
    Objectives: measured master peak 40; relative balance range 40; named graph and no missing signal 20.
-   Monitor level is listening only and never changes the measured signal. Lesson attachment is pending decision D-2 (41 or 43). */
+   Monitor level is listening only and never changes the measured signal. Attached to lesson 41 (with the dynamics lab). */
 (function (root, factory) {
   var def = factory();
   if (typeof module === 'object' && module.exports) module.exports = def;

@@ -62,12 +62,12 @@ const LABS=[['10','roll'],['17','voice'],['19','melody'],['31','synth'],['36','a
       step='lesson opened, lab resumed';
       await p.goto(U+'#/lesson/'+lessonId);await p.reload();await p.waitForSelector('.stages');
       assert.equal(await p.locator('.callout b:text-is("Locked.")').count(),0,'lesson '+lessonId+' is open');
-      await p.click('.stages >> text=Try');await p.waitForSelector(BOX+' #sl-title');
-      await p.waitForFunction(b=>/Resumed your last draft/.test((document.querySelector(b+' #sl-notice')||{}).textContent||''),BOX,{timeout:5000});
-      step='Score Lab pressed';await p.click(BOX+' #sl-score');
-      await p.waitForFunction(b=>/Result: [\d.]+\/100, passed/.test((document.querySelector(b+' #sl-results')||{}).textContent||''),BOX,{timeout:5000});
-      step='Submit receipt pressed';await p.waitForFunction(b=>!(document.querySelector(b+' #sl-submit')||{disabled:true}).disabled,BOX,{timeout:5000});
-      await p.click(BOX+' #sl-submit');
+      await p.click('.stages >> text=Try');await p.waitForSelector(BOX+' [id^="sl-title-"]');
+      await p.waitForFunction(b=>/Resumed your last draft/.test((document.querySelector(b+' [id^="sl-notice-"]')||{}).textContent||''),BOX,{timeout:5000});
+      step='Score Lab pressed';await p.click(BOX+' [id^="sl-score-"]');
+      await p.waitForFunction(b=>/Result: [\d.]+\/100, passed/.test((document.querySelector(b+' [id^="sl-results-"]')||{}).textContent||''),BOX,{timeout:5000});
+      step='Submit receipt pressed';await p.waitForFunction(b=>!(document.querySelector(b+' [id^="sl-submit-"]')||{disabled:true}).disabled,BOX,{timeout:5000});
+      await p.click(BOX+' [id^="sl-submit-"]');
       step='lesson shows lab Passed';
       await p.waitForFunction(id=>/Passed/.test((document.querySelector('[data-lab-state="'+id+'"]')||{}).textContent||''),labId,{timeout:5000});
       assert.match(await p.textContent('[data-lab-state="'+labId+'"]'),/Passed ✓/);
@@ -82,7 +82,7 @@ const LABS=[['10','roll'],['17','voice'],['19','melody'],['31','synth'],['36','a
       assert.deepEqual(errs,[],'page/console errors');
       results.push({tag,ok:true,evidence:ev.length,score:ev[0].score});
       console.log('ok - '+tag+': Score Lab passed (score '+ev[0].score+'), receipt saved, canonical lab:'+labId+' x'+ev.length+', Passed after reload');
-    }catch(e){failed++;results.push({tag,ok:false});const shown=await p.textContent(BOX+' #sl-results').catch(()=>'(no results panel)');
+    }catch(e){failed++;results.push({tag,ok:false});const shown=await p.textContent(BOX+' [id^="sl-results-"]').catch(()=>'(no results panel)');
       console.log('FAIL - '+tag+' | '+step+' | '+String(e&&e.message||e).split('\n')[0]+' | results panel: '+String(shown).replace(/\s+/g,' ').slice(0,300)+(errs.length?' | '+errs.slice(0,2).join('; '):''));}
     finally{await ctx.close();}
   }
