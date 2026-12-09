@@ -222,4 +222,12 @@ t('controls() re-renders cleanly into the same element (no duplicated controls)'
   assert.strictEqual(walk(el).filter(n => n.attrs.id === 'synth-level').length, first); assert.strictEqual(first, 1);
 });
 
+// Regression (review A8-R2 H3): a 1 ms release on the seed-1 task must not pass through ScoreLabKit.score.
+const KIT = require('../app/scorelab/labkit.js');
+t('regression H3: 1 ms release (seed 1) is not a pass via ScoreLabKit.score and names the click', () => {
+  const base = solve(def.createFixture(1), 'A'); assert(base, 'no seed-1 route A solution');
+  const r = KIT.score(def, apply(base, [['release', 1]]));
+  assert.notStrictEqual(r.status, 'passed'); assert.strictEqual(obj(r, 'release').feedbackCode, 'RELEASE_ABRUPT');
+  assert(obj(r, 'release').points < 0.8 * 35, 'release ' + obj(r, 'release').points); assert(/click/.test(obj(r, 'release').feedback));
+});
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

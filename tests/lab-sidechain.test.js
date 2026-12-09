@@ -206,4 +206,11 @@ t('controls() re-renders cleanly into the same element (no duplicated controls)'
   assert.strictEqual(walk(el).filter(n => n.attrs.id === 'sc-depth').length, 1);
 });
 
+// Regression (review A8-R2 H2): a 2 dB dip (depth 2) must not pass through the kit ScoreLabKit.score.
+const KIT = require('../app/scorelab/labkit.js');
+t('regression H2: depth 2 (shallow duck) is not a pass via ScoreLabKit.score and asks for more depth', () => {
+  const r = KIT.score(def, withChange(solved(0, 'A'), 'depth', 2));
+  assert.notStrictEqual(r.status, 'passed'); assert.strictEqual(obj(r, 'duck').feedbackCode, 'DUCK_TOO_LITTLE');
+  assert(obj(r, 'duck').points < 0.8 * 35, 'duck ' + obj(r, 'duck').points); assert(/Increase the ducking depth/.test(obj(r, 'duck').feedback));
+});
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

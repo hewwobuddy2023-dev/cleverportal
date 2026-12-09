@@ -99,7 +99,7 @@
     var b = state.brief, S = state.sections, car = b.carrier, cl = LANE_LABEL[car];
     var cnt = S.map(count), peak = Math.max.apply(null, cnt);
     var live = function (i) { return S[i].lanes[car]; };
-    var stmts = [], vars = [], offCarrier = [];
+    var stmts = [], vars = [], offCarrier = [], crit = [];
     S.forEach(function (x, i) {
       if (x.marker === 'statement' || x.marker === 'variation') { if (!live(i)) offCarrier.push(i); else (x.marker === 'statement' ? stmts : vars).push(i); }
     });
@@ -138,14 +138,21 @@
     var o2 = obj('variation', vp, { variations: vars.map(function (i) { return i + 1; }), kinds: withKind.map(function (i) { return S[i].kind; }), unchanged: unchanged, contrast: low >= 0 }, 'at least one variation with a stated kind' + (b.requireContrast ? ' and a drop then lift in layers' : ''), vp === 30 ? 'VAR_OK' : vcode, vfb.join(' '));
 
     // 3. timing and collision constraints (10 collisions + 10 timing)
+    // Collisions come from lane data: a collision is any section where the lead lane and the bass lane are both on.
+    // A separation can only be declared on such a section; a declared separation on a section without that overlap is not counted.
+    // The lab stores no notes or registers, so the declaration itself is self-reported; an undeclared overlap is a critical failure.
     var coll = [], unres = [];
     S.forEach(function (x, i) { if (x.lanes.lead && x.lanes.bass) { coll.push(i); if (SEPS.indexOf(x.sep) < 0) unres.push(i); } });
     var cp = coll.length ? 10 * (coll.length - unres.length) / coll.length : 10, cfb = [];
     if (unres.length) cfb.push('Lead and bass play together in ' + unres.map(sn).join(', ') + ' with no separation. Move one to a different register or interlock their rhythms, and record it.');
+    unres.forEach(function (i) { crit.push({ code: 'COLLISION_UNSEPARATED', feedback: 'Lead and bass both play in ' + sn(i) + ' with no declared separation.' }); });
     var empties = S.map(function (x, i) { return cnt[i] === 0 ? i : -1; }).filter(function (i) { return i >= 0; });
     var tp = 10;
     if (cnt[0] > b.openingMaxLanes) { tp -= 5; cfb.push('The opening has ' + cnt[0] + ' lanes. Start with at most ' + b.openingMaxLanes + ' so there is room to build.'); }
-    if (empties.length) { tp -= 5; cfb.push('Empty section(s): ' + empties.map(sn).join(', ') + '. Keep at least one lane playing, or use FX for the gap.'); }
+    if (empties.length) {
+      tp = 0; cfb.push('Empty section(s): ' + empties.map(sn).join(', ') + '. Keep at least one lane playing, or use FX for the gap.');
+      empties.forEach(function (i) { crit.push({ code: 'EMPTY_SECTION', feedback: sn(i).charAt(0).toUpperCase() + sn(i).slice(1) + ' has no lanes playing.' }); });
+    }
     if (!cfb.length) cfb.push(coll.length ? 'All ' + coll.length + ' lead/bass overlaps are separated and the timing is sound.' : 'No lead/bass collisions and the timing is sound.');
     var o3 = obj('constraints', cp + tp, { unresolvedCollisions: unres.map(function (i) { return i + 1; }), openingLanes: cnt[0], emptySections: empties.map(function (i) { return i + 1; }) }, 'every lead+bass overlap separated, opening <= ' + b.openingMaxLanes + ' lanes, no empty section', cp + tp === 20 ? 'CONSTRAINTS_OK' : unres.length ? 'COLLISION' : 'TIMING', cfb.join(' '));
 
@@ -155,7 +162,7 @@
       okTxt && okChk ? 'Manual objective recorded from your own explanation and listening; it is self-reported and not machine-checked.' :
         'Manual objective, self-reported: ' + (!okTxt ? 'write at least ' + b.minExplainChars + ' characters on what you kept and what you changed (' + txt.length + ' so far)' : '') + (!okTxt && !okChk ? ' and ' : '') + (!okChk ? 'tick the box to confirm you listened to your arrangement in your DAW' : '') + '.');
     o4.manual = true;
-    return { objectives: [o1, o2, o3, o4], criticalFailures: [] };
+    return { objectives: [o1, o2, o3, o4], criticalFailures: crit };
   }
 
   function controls(el, state, ctx) {

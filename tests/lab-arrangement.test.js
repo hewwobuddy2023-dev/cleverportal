@@ -161,5 +161,25 @@ t('controls: labelled keyboard-operable buttons, dispatches actions, no fixed wi
   buttons[0].listeners.click(); assert.deepStrictEqual(acts[0], { type: 'toggle', section: 0, lane: 'drums' });
   buttons[5 * 8].listeners.click(); assert.deepStrictEqual(acts[1], { type: 'marker', section: 0, value: 'statement' });
 });
+// Regression (review A8-R2 M2): empty sections, undeclared collisions and declared-but-unused separations.
+const KIT = require('../app/scorelab/labkit.js');
+t('regression M2: structure-only pass with five empty sections and filler text does not pass via ScoreLabKit.score', () => {
+  const L = [{ lanes: ['C'], m: 'S' }, { lanes: [] }, { lanes: ['C'], m: 'S' }, { lanes: [] }, { lanes: ['C'], m: 'V', k: 'register' }, { lanes: [] }, { lanes: [] }, { lanes: [] }];
+  let { s } = build(0, L, { explain: false });
+  s = def.edit(s, { type: 'explain', text: 'x'.repeat(40) }); s = def.edit(s, { type: 'listened', value: true });
+  const r = KIT.score(def, s);
+  assert.notStrictEqual(r.status, 'passed'); assert.strictEqual(r.criticalFailures.filter(c => c.code === 'EMPTY_SECTION').length, 5);
+  assert.ok(pts(r, 'constraints') <= 10, 'constraints ' + pts(r, 'constraints'));
+});
+t('regression M2: lead and bass overlapping with no declared separation is a critical failure via ScoreLabKit.score', () => {
+  const { s } = build(0, A.map(x => ({ lanes: x.lanes, m: x.m, k: x.k })));
+  const r = KIT.score(def, s);
+  assert.notStrictEqual(r.status, 'passed'); assert.ok(r.criticalFailures.some(c => c.code === 'COLLISION_UNSEPARATED'));
+});
+t('regression M2: a declared separation where lead and bass do not overlap is not a failure and earns nothing extra', () => {
+  const { s } = build(0, A.map((x, i) => (i === 3 ? { lanes: x.lanes, sep: 'rhythm' } : { lanes: x.lanes, m: x.m, k: x.k, sep: x.sep })));
+  const r = KIT.score(def, s);
+  assert.deepStrictEqual(r.criticalFailures, []); assert.strictEqual(pts(r, 'constraints'), 20);
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

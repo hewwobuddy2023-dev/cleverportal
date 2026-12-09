@@ -12,6 +12,16 @@
   function r1(x) { return Math.round(x * 10) / 10; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  // The excess-cut objective needs a bell CUT whose centre is within +-10% of the excess frequency for full credit.
+  var CENTRE_TOL = 0.10;
+  // Nearest cutting bell (gain < 0) to the excess frequency; within = inside the tolerance band.
+  function centre(st, f0) {
+    var best = null;
+    st.bands.forEach(function (b) { if (b && b.type === 'bell' && b.gain < 0 && (best === null || Math.abs(b.f - f0) < Math.abs(best.f - f0))) best = b; });
+    if (!best) return { band: null, dev: Infinity, within: false };
+    var dev = Math.abs(best.f - f0) / f0;
+    return { band: best, dev: dev, within: dev <= CENTRE_TOL + 1e-9 };
+  }
 
   // magnitude (dB) of one biquad band at frequency f
   function bandDb(b, f) {
@@ -66,14 +76,23 @@
   function score(st, opts) {
     var fx = (opts && opts.fixture) || createFixture(st.seed | 0), m = measure(fx, st), W = def.weights, lo = fx.ratioWindow[0], hi = fx.ratioWindow[1], crit = [], obj = [];
     var ok = m.ratio >= lo - 1e-9 && m.ratio <= hi + 1e-9, rp, rf, rc;
-    if (ok) { rp = W.ratio; rc = 'ratio-ok'; rf = 'The ' + fx.f0 + ' Hz excess now sits ' + r1(m.ratio) + ' dB above the upper harmonics, inside the target.'; }
-    else {
+    // Placement: the cut must be a bell whose centre is within +-10% of the excess frequency. Outside that band the
+    // ratio objective is capped below the kit's 80% objective floor (75% of the weight, scaled down with distance).
+    var pl = centre(st, fx.f0), near = Math.round(fx.f0 / 10) * 10, cap = W.ratio;
+    if (!pl.within) cap = W.ratio * 0.75 * clamp(1 - (pl.dev - CENTRE_TOL) / 0.4, 0, 1);
+    var centreMsg = !pl.band ? 'Use a bell (not a shelf or low-pass) and set its centre near ' + near + ' Hz.' : 'The bell centre is ' + Math.round(pl.band.f) + ' Hz, ' + Math.round(pl.dev * 100) + '% from the excess; move the centre toward about ' + near + ' Hz.';
+    if (ok) {
+      rp = Math.min(W.ratio, cap);
+      if (pl.within) { rc = 'ratio-ok'; rf = 'The ' + fx.f0 + ' Hz excess now sits ' + r1(m.ratio) + ' dB above the upper harmonics, inside the target.'; }
+      else { rc = 'ratio-off-centre'; rf = 'The excess is cut by the right amount, but it is not on the excess. ' + centreMsg; }
+    } else {
       var err = m.ratio > hi ? m.ratio - hi : lo - m.ratio, span = Math.max(1, Math.abs(m.ratio0 - (lo + hi) / 2));
       rp = m.ratio > hi ? W.ratio * 0.75 * clamp((m.ratio0 - m.ratio) / Math.max(0.1, m.ratio0 - hi), 0, 1) : W.ratio * 0.75 * clamp(1 - err / span, 0, 1);
-      if (m.ratio > hi) { rc = Math.abs(m.ratio - m.ratio0) < 0.3 ? 'ratio-untouched' : 'ratio-high'; rf = 'The ' + fx.f0 + ' Hz bump is still ' + r1(m.ratio) + ' dB above the upper harmonics (aim ' + lo + ' to ' + hi + '). Cut about ' + r1(m.ratio - hi) + ' dB more with a bell centred near ' + fx.f0 + ' Hz. A flat curve or a change in overall level does not move this ratio.'; }
+      rp = Math.min(rp, cap);
+      if (m.ratio > hi) { rc = Math.abs(m.ratio - m.ratio0) < 0.3 ? 'ratio-untouched' : 'ratio-high'; rf = 'The ' + fx.f0 + ' Hz bump is still ' + r1(m.ratio) + ' dB above the upper harmonics (aim ' + lo + ' to ' + hi + '). Cut about ' + r1(m.ratio - hi) + ' dB more with a bell. ' + (pl.within ? 'Its centre is on the excess.' : centreMsg) + ' A flat curve or a change in overall level does not move this ratio.'; }
       else { rc = 'ratio-over'; rf = 'You cut too far: ' + fx.f0 + ' Hz now sits ' + r1(m.ratio) + ' dB against the upper harmonics. Give back about ' + r1(lo - m.ratio) + ' dB.'; }
     }
-    obj.push({ id: 'ratio', points: rp, max: W.ratio, observed: r1(m.ratio) + ' dB', expected: lo + ' to ' + hi + ' dB', feedbackCode: rc, feedback: rf });
+    obj.push({ id: 'ratio', points: rp, max: W.ratio, observed: r1(m.ratio) + ' dB' + (pl.band ? ', centre ' + Math.round(pl.band.f) + ' Hz' : ', no cut bell'), expected: lo + ' to ' + hi + ' dB, centre within ' + Math.round(CENTRE_TOL * 100) + '% of the excess', feedbackCode: rc, feedback: rf });
     var items = fx.partials.filter(function (p) { return p.role !== 'excess'; }), kept = 0, lost = [];
     items.forEach(function (p) { var r = m.resp[p.id]; if (Math.abs(r) <= fx.preserveTolDb + 1e-9) kept++; else lost.push(p.id === 'body' ? 'the body (' + p.f + ' Hz) is ' + (r < 0 ? 'cut' : 'boosted') + ' by ' + r1(Math.abs(r)) + ' dB' : 'the ' + p.f + ' Hz harmonic is ' + (r < 0 ? 'cut' : 'boosted') + ' by ' + r1(Math.abs(r)) + ' dB'); });
     obj.push({ id: 'preserve', points: W.preserve * kept / items.length, max: W.preserve, observed: kept + ' of ' + items.length + ' regions within ' + fx.preserveTolDb + ' dB', expected: 'body and upper harmonics unchanged', feedbackCode: kept === items.length ? 'preserve-ok' : 'preserve-damaged',

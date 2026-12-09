@@ -87,12 +87,15 @@
     bars.forEach((nb, b) => {
       const base = b * STEPS, up = nb.filter(n => n.pitch >= fx.upper.min);
       if (!nb.length) { rhyObs.push('bar ' + (b + 1) + ': empty'); rhyMsg.push('Bar ' + (b + 1) + ' is empty, so the chord change is missing.'); return; }
-      const down = up.some(n => n.step - base <= fx.tolerance.chordOnsetSteps);
+      // A beat-1 attack only counts as the chord change when it is a chord tone of this bar (an off-chord note is not a chord).
+      const beat1 = up.filter(n => n.step - base <= fx.tolerance.chordOnsetSteps), c = fx.chords[b];
+      const down = beat1.some(n => c.pcs.includes(n.pitch % 12));
       const grid = nb.every(n => (n.step - base) % fx.grid === 0);
       const inside = nb.every(n => n.step + n.len <= base + STEPS);
       rhyPts += perBar(W.rhythm) * ((down ? 1 : 0) + (grid ? 1 : 0) + (inside ? 1 : 0)) / 3;
       rhyObs.push('bar ' + (b + 1) + ': ' + (down ? 'downbeat chord' : 'no downbeat chord') + (grid ? '' : ', off-grid hit') + (inside ? '' : ', crosses barline'));
-      if (!down) { const first = up.length ? Math.min(...up.map(n => n.step - base)) : null; rhyMsg.push('Bar ' + (b + 1) + ': the chord ' + (first === null ? 'never starts' : 'starts at step ' + first + ', ' + first + ' step' + (first === 1 ? '' : 's') + ' late') + '; move it to step 0 (beat 1).'); }
+      if (!down && beat1.length) rhyMsg.push('Bar ' + (b + 1) + ': beat 1 holds no chord tone of ' + c.roman + '; put the chord root or another chord tone on step 0.');
+      else if (!down) { const first = up.length ? Math.min(...up.map(n => n.step - base)) : null; rhyMsg.push('Bar ' + (b + 1) + ': the chord ' + (first === null ? 'never starts' : 'starts at step ' + first + ', ' + first + ' step' + (first === 1 ? '' : 's') + ' late') + '; move it to step 0 (beat 1).'); }
       if (!grid) rhyMsg.push('Bar ' + (b + 1) + ' has a hit off the 8th-note grid; snap it to the nearest even step.');
       if (!inside) rhyMsg.push('Bar ' + (b + 1) + ' has a note that rings into the next bar; shorten it so one chord is heard per bar.');
     });

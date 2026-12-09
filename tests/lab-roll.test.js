@@ -45,4 +45,16 @@ t('edit bumps revision, never mutates input, validates', () => {
   [{ type: 'add', step: 64, pitch: 60, len: 1 }, { type: 'add', step: 0, pitch: 20, len: 1 }, { type: 'add', step: 0.5, pitch: 60, len: 1 }, { type: 'nope' }].forEach(a => assert.throws(() => def.edit(s1, a)));
   JSON.parse(JSON.stringify(s1)); });
 t('transfer seed uses state.seed when no fixture is supplied', () => { const f1 = def.createFixture(1); let s = def.createState(f1); s = def.edit(s, { type: 'set', notes: solA(f1) }); assert.strictEqual(total(def.score(s)), 100); assert.strictEqual(s.seed, 1); });
+// Regression (review A8-R2 H1): bars 1-2 correct, bars 3-4 with one off-chord note on beat 1 plus the root in bass.
+const KIT = require('../app/scorelab/labkit.js');
+t('regression H1: half-wrong chords do not pass via ScoreLabKit.score, feedback is directional', () => {
+  const fx = def.createFixture(0);
+  const notes = solA(fx).filter(x => x.pitch < 55 || Math.floor(x.step / 16) < 2);
+  fx.chords.forEach((c, b) => { if (b < 2) return; let p = 55; while (c.pcs.includes(p % 12)) p++; notes.push({ step: b * 16, pitch: p, len: 16 }); });
+  const r = KIT.score(def, def.edit(def.createState(fx), { type: 'set', notes }));
+  assert.notStrictEqual(r.status, 'passed'); assert.strictEqual(total(r), 75);
+  assert.ok(pts(r, 'chord') < 0.8 * 40, 'chord ' + pts(r, 'chord'));
+  assert.ok(/Bar 3 \(VI\): add C#, E, A; remove G/.test(r.objectives[0].feedback));
+  assert.ok(pts(r, 'rhythm') < 30 && /Bar 3: beat 1 holds no chord tone/.test(r.objectives[1].feedback));
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

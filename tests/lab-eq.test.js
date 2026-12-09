@@ -63,4 +63,15 @@ t('fixture sig and hash differ per seed', () => {
   const sg = new Set(), hs = new Set(); for (let i = 0; i < 9; i++) { const f = def.createFixture(i); sg.add(f.sig); hs.add(f.hash); assert.strictEqual(f.sig, def.createFixture(i).sig); }
   assert.strictEqual(sg.size, 9); assert.strictEqual(hs.size, 9); assert(def.createFixture(1).f0 !== def.createFixture(0).f0); assert(typeof def.task(def.createFixture(1)) === 'string');
 });
+// Regression (review A8-R2 M3): the excess-cut objective needs the bell centre within +-10% of the excess frequency.
+const KIT = require('../app/scorelab/labkit.js');
+t('regression M3: 374 Hz bell (15% off the 440 Hz excess) is not a pass via ScoreLabKit.score; centre feedback is directional', () => {
+  const fx = def.createFixture(0), r = KIT.score(def, apply(def.createState(fx), bell(0, 374, -18, 3))), o = obj(r, 'ratio');
+  assert.notStrictEqual(r.status, 'passed'); assert.strictEqual(o.feedbackCode, 'ratio-off-centre');
+  assert(o.points > 0 && o.points < 0.8 * 40, 'ratio ' + o.points); assert(/move the centre toward about 440 Hz/.test(o.feedback));
+});
+t('regression M3: a bell centre 9% off (400 Hz) still solves in full, inside the +-10% tolerance', () => {
+  const fx = def.createFixture(0), s = solve(fx, g => bell(0, 400, g, 3));
+  assert(s, 'no solution'); assert.strictEqual(obj(def.score(s), 'ratio').points, 40); assert.strictEqual(KIT.score(def, s).status, 'passed');
+});
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

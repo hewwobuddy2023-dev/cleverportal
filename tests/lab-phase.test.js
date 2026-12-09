@@ -86,4 +86,11 @@ t('fixture sig and hash differ per seed; deterministic; transfer changes the pad
   assert.notStrictEqual(def.createFixture(1).source, def.createFixture(0).source); assert(typeof def.task(def.createFixture(1)) === 'string');
   assert(def.task(def.createFixture(1)).includes(def.createFixture(1).source));
 });
+// Regression (review A8-R2 M1): pad spread 0.35 leaves the pad outside its window; the kit must not pass it.
+const KIT = require('../app/scorelab/labkit.js');
+t('regression M1: pad spread 0.35 (seed 0) is not a pass via ScoreLabKit.score and gives a directional widen hint', () => {
+  const r = KIT.score(def, def.edit(def.createState(def.createFixture(0)), spread('pad', 0.35)));
+  assert.notStrictEqual(r.status, 'passed'); assert.strictEqual(obj(r, 'widen').feedbackCode, 'widen-narrow');
+  assert(obj(r, 'widen').points < 0.8 * 35, 'widen ' + obj(r, 'widen').points); assert(/too centred/.test(obj(r, 'widen').feedback));
+});
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

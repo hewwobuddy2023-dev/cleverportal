@@ -81,6 +81,21 @@ function fromReader(r,c,ctx){
   if(isObj(j.labs))fromLabs({key:r.key,json:j.labs},c,ctx,'lab-receipts');
   if(isObj(j.exams))for(const k of Object.keys(j.exams))c.push(ev({source:'reader-exam',schema:'reader-v'+schema,lessonId:null,objectiveId:'exam:'+k,origin:'reader',attemptId:'exam-'+k,method:'exam',at:Number(j.updated)||0,outcome:{pass:false,historicalOnly:true,raw:capJson(j.exams[k]).slice(0,2000)},recheck:true,sigKey:'exam:'+k}));
 }
+/* Schema consistency for LEGACY lab receipts (migration import only; live Score Lab receipts are written by the shell, not here).
+   Returns a reason string when the receipt must be archived instead of imported, else null:
+   - passed:true but some check is not ok (or there are no checks);
+   - score/total both present but not finite, total<=0, score<0 or score>total, or the check points do not add up to score;
+   - timestamp later than now + FUTURE_SKEW_MS.
+   This is a consistency check on what the file says. It cannot prove the attempt happened (see docs/academy/STATUS.md, known integrity limits). */
+const FUTURE_SKEW_MS=5*60000;
+function receiptFault(x,now){
+  if(x.passed===true&&(!x.checks.length||!x.checks.every(k=>k&&k.ok===true)))return 'checks-not-all-ok';
+  if(x.score!=null&&x.total!=null){const s=Number(x.score),t=Number(x.total);
+    if(!Number.isFinite(s)||!Number.isFinite(t)||t<=0||s<0||s>t)return 'score-total-mismatch';
+    const pts=x.checks.map(k=>k&&k.points);
+    if(pts.length&&pts.every(p=>Number.isFinite(p))&&Math.abs(pts.reduce((a,b)=>a+b,0)-s)>0.5)return 'score-total-mismatch';}
+  if(Number(x.at)>now+FUTURE_SKEW_MS)return 'future-timestamp';
+  return null;}
 function fromLabs(r,c,ctx,origin){
   origin=origin||'lab-receipts';const j=r.json;
   for(const id of Object.keys(j)){const arr=j[id];
@@ -89,6 +104,7 @@ function fromLabs(r,c,ctx,origin){
     arr.forEach((x,i)=>{const p=id+'['+i+']';
       if(!isObj(x)||x.id!==id||!Number.isFinite(x.at)||!Array.isArray(x.checks)){ctx.out.push(mkArchive(origin,r.key,p,'malformed-receipt',x));return;}
       if(bytes(stable(x))>MAX_ITEM){ctx.out.push(mkArchive(origin,r.key,p,'oversized-receipt',{id,at:x.at}));return;}
+      const fault=receiptFault(x,ctx.now);if(fault){ctx.out.push(mkArchive(origin,r.key,p,fault,x));return;}
       const sig=x.signature||x.fixtureSig||undefined;
       c.push(ev({source:'lab-receipt',schema:'lab-v'+x.schema,lessonId:(ctx.labLessons&&ctx.labLessons[id])||null,objectiveId:'lab:'+id,origin,attemptId:String(x.at),method:'lab',at:x.at,rubricVersion:String(x.rubricVersion||'legacy'),signature:sig,sigKey:'lab:'+id,outcome:{pass:!!x.passed&&x.checks.length>0&&x.checks.every(k=>k&&k.ok===true),score:Number(x.score)||0,total:Number(x.total)||x.checks.length}}));
       if(isObj(x.state))c.push(draft('lab:'+id,id,origin,x.state,x.revision||x.at,x.at,sig));
@@ -134,7 +150,7 @@ function fromMap(r,c,ctx){
     c.push({kind:'bookmark',origin:r.origin,id:'B|'+r.origin+'|'+k+'|'+hash(j[k]),data:{type:t==='tabs'?'tab':'bookmark',target:k,value:j[k],origin:r.origin}});}
 }
 function validate(st,opt){opt=opt||{};const mb=opt.maxBytes||MAX_BYTES;
-  const ctx={ids:new Set((opt.lessonIds||[]).map(String)),objectives:opt.objectives,labIds:opt.labIds?new Set(opt.labIds):null,labLessons:opt.labLessons,targetIds:opt.targetIds?new Set(opt.targetIds):null,out:[]};
+  const ctx={ids:new Set((opt.lessonIds||[]).map(String)),objectives:opt.objectives,labIds:opt.labIds?new Set(opt.labIds):null,labLessons:opt.labLessons,targetIds:opt.targetIds?new Set(opt.targetIds):null,now:opt.now!=null?opt.now:Date.now(),out:[]};
   const items=[],inv=[];
   for(const spec of LEGACY){const r=readKey(st,spec,mb);inv.push({key:r.key,kind:r.kind,present:r.present,bytes:r.bytes,parse:r.parse,schema:r.schema});
     if(!r.present)continue;
@@ -253,8 +269,14 @@ function commitInner(st,newState,opt,wantSnapshot){
 function isQuota(e){return !!e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014||/quota/i.test(String(e.message||e.name||'')));}
 function loadCanonical(st){const raw=rd(st,CANON_KEY);if(raw==null)return{state:null,raw:null};
   try{const s=JSON.parse(raw);const bad=validateCanonical(s);if(bad)return{state:null,raw,error:bad};return{state:s,raw};}catch(e){return{state:null,raw,error:'corrupt-json'};}}
+/* Legacy keys whose stored text could not be read at all (bad JSON, wrong top-level shape, or over the size cap). Their bytes are never changed. */
+const UNREADABLE=['corrupt-json','bad-shape','oversized'];
+const UNREADABLE_REASONS=['corrupt-json','bad-shape','oversized-json'];
 function previewMigration(st,opt){opt=opt||{};const v=validate(st,opt);const l=loadCanonical(st);
-  const r=merge(l.state,v.items,opt);return{counts:r.counts,wouldChange:changed(r.counts),canonicalExisting:!!l.state,canonicalError:l.error||null,inventory:v.inventory,archivedReasons:summarise(r.state.archive),perKey:planByKey(v.items,v.inventory)};}
+  const r=merge(l.state,v.items,opt);const corruptKeys=v.inventory.filter(k=>UNREADABLE.includes(k.parse)).map(k=>({key:k.key,parse:k.parse,bytes:k.bytes}));
+  return{counts:r.counts,wouldChange:changed(r.counts),canonicalExisting:!!l.state,canonicalError:l.error||null,inventory:v.inventory,archivedReasons:summarise(r.state.archive),perKey:planByKey(v.items,v.inventory),corruptKeys};}
+/* Archive-only items for unreadable legacy keys (raw text kept verbatim, reason set). Used when the learner starts fresh, so the raw copy is kept without importing anything. */
+function corruptArchiveItems(st,opt){return validate(st,opt||{}).items.filter(it=>it.kind==='archive'&&UNREADABLE_REASONS.includes(it.data.reason));}
 /* Read-only preview of the live draft stores that export folds into the envelope. */
 function draftConflicts(state){return Object.values((state&&state.drafts)||{}).filter(d=>d.conflict).map(d=>({key:d.key,target:d.target,revisions:d.revisions.length,current:d.current}));}
 /* Cross-tab refresh: calls cb whenever another tab changes canonical progress (storage event). Returns an unsubscribe function. */
@@ -311,5 +333,5 @@ function rollback(st){try{st.removeItem(CANON_KEY);st.removeItem(STAGE_KEY);retu
 function appendItems(st,items,opt){return runCommit(st,items,opt||{},false);}
 function makeEvidence(o){return ev(Object.assign({origin:'academy',source:'academy-shell',at:Date.now()},o));}
 function makeNote(target,text,at){at=at||Date.now();return{kind:'note',origin:'academy',id:'N|academy|'+target+'|'+hash(text)+'|'+at,data:{target:String(target),text:String(text),origin:'academy',at}};}
-return{appendItems,makeEvidence,makeNote,CANON_KEY,STAGE_KEY,SNAP_PREFIX,EXAM_DRAFT_KEY,LAB_DRAFT_PREFIX,LEGACY_KEYS:LEGACY.map(s=>s.key),MAPPING,inventory,validate,previewMigration,stageAndPromote,derive,resolveResume,validateCanonical,loadCanonical,exportEnvelope,importEnvelope,rollback,hash,stable,stripMusic,liveDrafts,draftConflicts,onCanonicalChange};
+return{appendItems,makeEvidence,makeNote,CANON_KEY,STAGE_KEY,SNAP_PREFIX,EXAM_DRAFT_KEY,LAB_DRAFT_PREFIX,LEGACY_KEYS:LEGACY.map(s=>s.key),MAPPING,inventory,validate,previewMigration,corruptArchiveItems,receiptFault,stageAndPromote,derive,resolveResume,validateCanonical,loadCanonical,exportEnvelope,importEnvelope,rollback,hash,stable,stripMusic,liveDrafts,draftConflicts,onCanonicalChange};
 });
