@@ -1,0 +1,45 @@
+'use strict';
+/* Canonical lesson renderer for the 72 legacy lessons (curriculum.json). Pure helpers are node-testable; render() needs a DOM.
+   Stages: Learn -> Try -> Check -> Reflect -> Sources. Mastery = quiz 100% for the current bank signature + practice evidence + note>=20 + required lab (if any). */
+(function(root){
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h.toString(16);}
+function bankSig(l){return (l.questions||[]).length+':'+hash((l.questions||[]).map(q=>q.q+'|'+q.correct+'|'+q.options.join('/')).join('~'));}
+function rng(seed){let a=seed>>>0||1;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function shuffle(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// Correct answer is stored FIRST in legacy data; order is randomised per attempt so position never leaks the key.
+function presentQuestion(q,seed){return{q:q.q,options:shuffle(q.options,seed)};}
+function gradeAnswers(l,answers){const res=(l.questions||[]).map((q,i)=>({i,ok:answers[i]===q.correct,chosen:answers[i]??null,explanation:q.explanation}));return{right:res.filter(r=>r.ok).length,total:res.length,results:res};}
+function lessonEvidence(l,ev,labOk){ // ev: {quiz:{sig,passed},practice,note,labs}
+  const quiz=!!(ev.quiz&&ev.quiz.passed&&ev.quiz.sig===bankSig(l)),practice=!!ev.practice,note=(ev.note||'').trim().length>=20,lab=labOk;
+  return{quiz,practice,note,lab,mastered:quiz&&practice&&note&&lab};}
+const api={esc,hash,bankSig,shuffle,presentQuestion,gradeAnswers,lessonEvidence};
+if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
+
+const STAGES=[['learn','Learn'],['try','Try'],['check','Check'],['reflect','Reflect'],['sources','Sources']];
+function render(el,l,ctx){
+  let stage=ctx.stage||'learn';const $=s=>el.querySelector(s);
+  const ev=()=>ctx.evidence(l.id),labs=ctx.requiredLabs(l.id),labOk=()=>labs.every(id=>ctx.labPassed(id));
+  function bar(){return `<nav class="stages" aria-label="Lesson stages">${STAGES.map(([k,t],i)=>`<button data-s="${k}" aria-current="${k===stage}"><span>${i+1}</span>${t}</button>`).join('')}</nav>`;}
+  function draw(){const m=lessonEvidence(l,ev(),labOk());
+    el.innerHTML=`<p class="eyebrow">${esc(l.module)} · ${l.minutes} min</p><h1 id="lesson-h" tabindex="-1">${esc(l.title)}</h1><ul class="obj" aria-label="Objectives">${(ctx.objectives(l.id)||[]).map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)}</li>`).join('')}</ul>${bar()}<section id="stage" aria-live="off"></section><p class="mastery" role="status">${m.mastered?'<b>Lesson mastered ✓</b>':`Needs: ${[!m.quiz&&'100% check',!m.practice&&'practice recorded',!m.note&&'written note',!m.lab&&'required lab'].filter(Boolean).join(', ')}`}</p>`;
+    el.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{stage=b.dataset.s;ctx.onStage&&ctx.onStage(stage);draw();$('#lesson-h').focus();});
+    const s=$('#stage');({learn,try:tryIt,check,reflect,sources})[stage](s);
+  }
+  const next=()=>{const i=STAGES.findIndex(x=>x[0]===stage);return i<STAGES.length-1?`<p><button class="primary" data-go="${STAGES[i+1][0]}">Continue: ${STAGES[i+1][1]} →</button></p>`:'';};
+  const wire=s=>s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{stage=b.dataset.go;ctx.onStage&&ctx.onStage(stage);draw();$('#lesson-h').focus();});
+  function learn(s){s.innerHTML=`<article><h2>What it means</h2><p>${esc(l.body)}</p><h2>In detail</h2><p>${esc(l.detail)}</p>${l.lecture&&l.lecture!==l.body?`<h2>Lecture</h2><p>${esc(l.lecture)}</p>`:''}<h2>Worked example</h2><p>${esc(l.worked)}</p><div class="callout"><b>Common misconception:</b> ${esc(l.misconception)}</div></article>${next()}`;wire(s);}
+  function tryIt(s){const done=!!ev().practice;s.innerHTML=`<article><h2>Practice</h2><p>${esc(l.assignment||l.exercise)}</p>${labs.length?`<p><b>Required lab:</b> ${labs.map(id=>`<a class="primary" target="_blank" rel="noopener" href="../../labs/index.html?id=${esc(id)}">Open ${esc(id)} lab ↗</a> ${ctx.labPassed(id)?'✓ passed':'not yet passed'}`).join(' ')}</p>`:''}<label><input type="checkbox" id="pr" ${done?'checked':''}> I completed this practice (self-reported evidence; not independently verified).</label></article>${next()}`;
+    $('#pr').onchange=e=>{ctx.setPractice(l.id,e.target.checked);draw();};wire(s);}
+  function check(s){const attempt=ev().attempts||0,seed=attempt*7919+parseInt(l.id,10)*31+1,qs=(l.questions||[]).map((q,i)=>presentQuestion(q,seed+i)),m=lessonEvidence(l,ev(),labOk());
+    s.innerHTML=`<article><h2>Knowledge check</h2><p>All ${qs.length} must be correct. ${m.quiz?'<b>Passed ✓</b> for the current question bank.':''}</p><form id="qf">${qs.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.options.map(o=>`<label><input type="radio" name="q${i}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}<div class="fb" aria-live="polite"></div></fieldset>`).join('')}<button class="primary" type="submit">Submit answers</button></form><div id="qr" role="status"></div></article>`;
+    $('#qf').onsubmit=e=>{e.preventDefault();const ans=qs.map((q,i)=>(s.querySelector(`input[name=q${i}]:checked`)||{}).value);const g=gradeAnswers(l,ans);
+      s.querySelectorAll('fieldset').forEach((fs,i)=>{const r=g.results[i],fb=fs.querySelector('.fb');fb.className='fb '+(r.ok?'good':'bad');fb.textContent=r.chosen===null?'Not answered.':(r.ok?'Correct. ':'Not quite. ')+r.explanation;});
+      ctx.recordQuiz(l.id,{right:g.right,total:g.total,sig:bankSig(l),passed:g.right===g.total,results:g.results.map(r=>r.ok)});
+      $('#qr').innerHTML=g.right===g.total?'<b>100% — passed.</b>'+next():`<b>${g.right}/${g.total}.</b> 100% is required; retry reshuffles options. <button type="button" id="rt">Retry</button>`;if($('#rt'))$('#rt').onclick=()=>draw();wire($('#qr'));};}
+  function reflect(s){s.innerHTML=`<article><h2>Reflect</h2><p>Write what you did, what you observed and what you would change (20+ characters; self-reported).</p><textarea id="note" rows="6">${esc(ev().note||'')}</textarea></article>${next()}`;$('#note').oninput=e=>{ctx.setNote(l.id,e.target.value);const st=el.querySelector('.mastery');const m=lessonEvidence(l,ev(),labOk());st.innerHTML=m.mastered?'<b>Lesson mastered ✓</b>':st.innerHTML;};wire(s);}
+  function sources(s){s.innerHTML=`<article><h2>Sources and further study</h2><ul>${(l.resources||[]).map(r=>`<li><a href="${esc(r[1])}" target="_blank" rel="noopener noreferrer">${esc(r[0])} ↗</a>${r[2]?' — '+esc(r[2]):''}</li>`).join('')}</ul><p>${esc(l.reading_task||'')}</p></article>`;}
+  draw();
+}
+root.LessonView=Object.assign(api,{render});
+})(typeof window!=='undefined'?window:globalThis);
