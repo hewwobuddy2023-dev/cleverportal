@@ -1,0 +1,136 @@
+'use strict';
+/* Producer Academy stage exam (UMD). Pure helpers are node-testable; mount() needs a DOM.
+   Rules: pass = >=85% overall AND >=50% correct in EVERY lesson of the stage (a global average must not hide a missing competency).
+   Timer = max(12, items) minutes, wall-clock deadline persisted in the draft so it keeps running while the page is closed.
+   Draft store key: producer-academy-exam-draft-v1 -> {v:1, drafts:{'<stageId>|<bankSig>':draft}, archive:[...]}. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.ExamView=factory();})(typeof self!=='undefined'?self:this,function(){
+const DRAFT_KEY='producer-academy-exam-draft-v1',PASS_PCT=85,LESSON_MIN_PCT=50,ARCHIVE_MAX=20;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h.toString(16);}
+function rng(seed){let a=(seed>>>0)||1;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function shuffle(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---- bank ---- */
+function lessonList(stage,lessons){const m=Array.isArray(lessons)?Object.fromEntries(lessons.map(l=>[l.id,l])):(lessons||{});return(stage.legacyIds||[]).map(id=>m[id]).filter(Boolean);}
+function bankItems(stage,lessons){const out=[];
+  lessonList(stage,lessons).forEach(l=>{const obj=(l.objectives||[]).map(o=>typeof o==='string'?o:o.id);
+    (l.questions||[]).forEach((q,i)=>out.push({key:l.id+'-'+i,lesson:l.id,exam:false,q:q.q,correct:q.correct,options:q.options.slice(),explanation:q.explanation||'',objectives:obj}));
+    (l.examQuestions||[]).forEach((q,i)=>out.push({key:l.id+'-exam-'+i,lesson:l.id,exam:true,q:q.q,correct:q.correct,options:q.options.slice(),explanation:q.explanation||'',objectives:obj}));});
+  return out;}
+function bankSignature(stage,lessons){const b=bankItems(stage,lessons);return b.length+':'+hash(b.map(x=>x.q+'|'+x.correct+'|'+x.options.join('/')).join('~'));}
+function minutesFor(n){return Math.max(12,n);}
+
+/* ---- attempt / grade ---- */
+function buildAttempt(bank,seed){seed=seed>>>0;
+  const items=shuffle(bank,seed).map(x=>({key:x.key,lesson:x.lesson,q:x.q,options:shuffle(x.options,(seed^parseInt(hash(x.key),16))>>>0),correct:x.correct,explanation:x.explanation,objectives:x.objectives||[]}));
+  return{seed,items,minutes:minutesFor(items.length)};}
+function nextSeed(prev,now){let s=((now==null?Date.now():now)^Math.imul((prev>>>0)+1,2654435761))>>>0;if(s===(prev>>>0))s=(s+1)>>>0;return s||1;}
+/* answers: {itemKey: chosenOption}. */
+function grade(attempt,answers){answers=answers||{};const items=attempt.items,total=items.length;
+  const by={},obj={};let score=0;
+  items.forEach(it=>{const ok=answers[it.key]===it.correct;if(ok)score++;
+    const b=by[it.lesson]||(by[it.lesson]={lessonId:it.lesson,right:0,total:0});b.total++;if(ok)b.right++;
+    (it.objectives||[]).forEach(o=>{const c=obj[o]||(obj[o]={objectiveId:o,right:0,total:0});c.total++;if(ok)c.right++;});});
+  Object.values(by).forEach(b=>{b.percent=b.total?Math.round(b.right/b.total*1000)/10:0;b.covered=b.total>0&&b.right*100>=LESSON_MIN_PCT*b.total;});
+  Object.values(obj).forEach(c=>{c.percent=c.total?Math.round(c.right/c.total*1000)/10:0;c.covered=c.total>0&&c.right*100>=LESSON_MIN_PCT*c.total;});
+  const overall=total>0&&score*100>=PASS_PCT*total,coverageOk=Object.values(by).every(b=>b.covered),passed=overall&&coverageOk;
+  const missed=items.filter(it=>answers[it.key]!==it.correct).map(it=>({key:it.key,lesson:it.lesson,q:it.q,chosen:answers[it.key]==null?null:answers[it.key],correct:it.correct,explanation:it.explanation}));
+  const remediation=passed?[]:Object.values(by).filter(b=>b.right<b.total).map(b=>{const m=missed.filter(x=>x.lesson===b.lessonId);const below=!b.covered;
+    return{lessonId:b.lessonId,missed:m.length,total:b.total,belowCoverage:below,
+      text:(below?'Competency gap: only '+b.right+' of '+b.total+' correct (at least half is required in every lesson). ':'Missed '+m.length+' of '+b.total+'. ')+'Re-pass this lesson check, then retake.'};})
+    .sort((a,b)=>(b.belowCoverage-a.belowCoverage)||(b.missed-a.missed)||a.lessonId.localeCompare(b.lessonId));
+  return{score,total,percent:total?Math.round(score/total*1000)/10:0,passed,overallOk:overall,coverageOk,byLesson:by,byObjective:obj,missed,remediation};}
+
+/* ---- drafts ---- */
+const dkey=(stageId,sig)=>stageId+'|'+sig;
+function emptyStore(){return{v:1,drafts:{},archive:[]};}
+function readStore(st){try{const j=JSON.parse(st.getItem(DRAFT_KEY)||'null');if(j&&j.v===1&&j.drafts&&Array.isArray(j.archive))return j;}catch(e){}return emptyStore();}
+function writeStore(st,s){try{st.setItem(DRAFT_KEY,JSON.stringify(s));return true;}catch(e){return false;}}
+/* Archive (never resume) any draft of this stage whose bank signature differs from the current one. Pure on the store object. */
+function resolveDraft(store,stageId,sig,now){const s=JSON.parse(JSON.stringify(store)),arch=[];
+  Object.keys(s.drafts).forEach(k=>{const d=s.drafts[k];if(d.stageId===stageId&&d.sig!==sig){s.archive.push(Object.assign({},d,{archivedAt:now==null?Date.now():now,archiveReason:'bank-changed'}));delete s.drafts[k];arch.push(d);}});
+  s.archive=s.archive.slice(-ARCHIVE_MAX);
+  return{store:s,draft:s.drafts[dkey(stageId,sig)]||null,archived:arch};}
+function newDraft(stage,sig,bankLen,seed,now){return{stageId:stage.id,sig,seed:seed>>>0,startedAt:now,deadline:now+minutesFor(bankLen)*60000,answers:{},flags:{},idx:0};}
+/* ---- timer ---- */
+function timeState(d,now){const rem=Math.max(0,d.deadline-now);return{remainingMs:rem,expired:now>=d.deadline};}
+/* returns 5 or 1 when the remaining time crossed that minute mark between two ticks, else 0 (polite announcements only at 5 and 1 minutes). */
+function announceMark(prevMs,remMs){for(const m of[5,1])if(prevMs>m*60000&&remMs<=m*60000&&remMs>0)return m;return 0;}
+function fmt(ms){const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0');}
+
+const api={DRAFT_KEY,PASS_PCT,LESSON_MIN_PCT,bankItems,bankSignature,minutesFor,buildAttempt,nextSeed,grade,readStore,writeStore,resolveDraft,newDraft,timeState,announceMark,fmt,shuffle,esc};
+if(typeof document==='undefined')return api;
+
+/* ---- UI ---- */
+/* opts: {stage, lessons, evidenceApi:{makeEvidence(o), append(items)}, onDone(result), storage?, now?(), titles?:{id:title}} */
+function mount(el,o){
+  const st=o.storage||localStorage,now=o.now||Date.now,stage=o.stage;
+  const lessons=lessonList(stage,o.lessons),bank=bankItems(stage,o.lessons),sig=bankSignature(stage,o.lessons);
+  const title=id=>(o.titles&&o.titles[id])||((lessons.find(l=>l.id===id)||{}).title)||('Lesson '+id);
+  let draft=null,attempt=null,tick=0,prevRem=Infinity,review=false,confirmSubmit=false,notice='';
+  function load(){const r=resolveDraft(readStore(st),stage.id,sig,now());if(r.archived.length){writeStore(st,r.store);notice='An earlier unfinished attempt used a different version of the question bank, so it was archived and not resumed.';}
+    draft=r.draft;attempt=draft?buildAttempt(bank,draft.seed):null;}
+  function save(){const s=readStore(st);s.drafts[dkey(stage.id,sig)]=draft;if(!writeStore(st,s)){const m=el.querySelector('#ex-save');if(m)m.textContent='Could not save on this device. Do not close the page.';}}
+  function drop(){const s=readStore(st);delete s.drafts[dkey(stage.id,sig)];writeStore(st,s);}
+  const stop=()=>{clearInterval(tick);tick=0;};
+  function setHead(h){const x=el.querySelector('h1');if(x){x.tabIndex=-1;x.focus();}}
+  function briefing(){stop();load();const mins=minutesFor(bank.length),ts=draft?timeState(draft,now()):null;
+    if(draft&&ts.expired){return submit(true);}
+    el.innerHTML=`<p class="eyebrow">Stage exam</p><h1 id="ex-h" tabindex="-1">${esc(stage.title)}</h1>
+<article><h2>Coverage</h2><p>${bank.length} questions drawn from ${lessons.length} lessons:</p><ul>${lessons.map(l=>`<li>${esc(l.title)} <span class="pill">${bank.filter(b=>b.lesson===l.id).length} items</span></li>`).join('')}</ul></article>
+<article><h2>Conditions</h2><ul><li>Time: <b>${mins} minutes</b>. The clock keeps running if you close this page; an expired attempt is submitted automatically with the answers saved so far.</li>
+<li>To pass you need <b>${PASS_PCT}% overall</b> and at least <b>${LESSON_MIN_PCT}% correct in every lesson</b>; a strong average cannot cover a lesson you have not understood.</li>
+<li>No answers or feedback are shown until you submit. After submitting you see an explanation for every missed question and which lessons to review.</li>
+<li>Answers are saved only on this device (browser storage) as you go. Clearing site data or switching browser loses an attempt in progress. Nothing is sent over the network.</li>
+<li>Nothing is submitted by choosing an answer. You can flag questions, jump around and change answers until you confirm.</li></ul></article>
+${notice?`<p class="callout" role="status">${esc(notice)}</p>`:''}
+${draft?`<p role="status">Attempt in progress: ${Object.keys(draft.answers).length} of ${bank.length} answered, ${fmt(ts.remainingMs)} left.</p><button class="primary" id="ex-go">Resume exam</button>`:`<button class="primary" id="ex-go"${bank.length?'':' disabled'}>Start exam</button>`}`;
+    el.querySelector('#ex-go').onclick=()=>{if(!draft){draft=newDraft(stage,sig,bank.length,nextSeed(lastSeed(),now()),now());attempt=buildAttempt(bank,draft.seed);save();}notice='';review=false;confirmSubmit=false;prevRem=Infinity;attemptView();};}
+  function lastSeed(){const s=readStore(st);const a=s.archive.filter(x=>x.stageId===stage.id).pop();return a?a.seed:(el._lastSeed||0);}
+  function attemptView(){const n=attempt.items.length,it=attempt.items[draft.idx],ans=draft.answers,fl=draft.flags;
+    const nav=attempt.items.map((x,i)=>`<button type="button" class="ex-nav ghost" data-i="${i}" aria-current="${i===draft.idx}" aria-label="Question ${i+1}, ${ans[x.key]!=null?'answered':'unanswered'}${fl[x.key]?', flagged for review':''}">${i+1}${fl[x.key]?'⚑':''}${ans[x.key]!=null?'':'·'}</button>`).join(' ');
+    el.innerHTML=`<p class="eyebrow">${esc(stage.title)} · exam</p><h1 id="ex-h" tabindex="-1">Question ${draft.idx+1} of ${n}</h1>
+<p><b id="ex-clock" aria-hidden="false">Time left: ${fmt(timeState(draft,now()).remainingMs)}</b> <span class="pill" id="ex-save">${Object.keys(ans).length}/${n} answered</span></p><div id="ex-live" class="sr" role="status" aria-live="polite" style="position:absolute;left:-9999px"></div>
+<nav aria-label="Question navigator" class="ex-navwrap">${nav}</nav>
+${review?reviewPanel():`<form id="ex-f"><fieldset><legend>${esc(it.q)}</legend>${it.options.map((op,k)=>`<label><input type="radio" name="a" value="${k}"${ans[it.key]===op?' checked':''}> ${esc(op)}</label>`).join('')}</fieldset>
+<label><input type="checkbox" id="ex-flag"${fl[it.key]?' checked':''}> Flag this question for review</label>
+<p><button type="button" class="ghost" id="ex-back"${draft.idx?'':' disabled'}>Back</button> <button type="button" class="ghost" id="ex-next"${draft.idx<n-1?'':' disabled'}>Next</button> <button type="button" class="primary" id="ex-review">Review and submit</button></p></form>`}`;
+    el.querySelectorAll('.ex-nav').forEach(b=>b.onclick=()=>{draft.idx=+b.dataset.i;review=false;save();attemptView();setHead();});
+    if(review){el.querySelector('#ex-back2').onclick=()=>{review=false;confirmSubmit=false;attemptView();setHead();};
+      el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{draft.idx=+b.dataset.j;review=false;confirmSubmit=false;save();attemptView();setHead();});
+      el.querySelector('#ex-sub').onclick=()=>{if(!confirmSubmit){confirmSubmit=true;attemptView();el.querySelector('#ex-yes').focus();}};
+      if(confirmSubmit){el.querySelector('#ex-yes').onclick=()=>submit(false);el.querySelector('#ex-no').onclick=()=>{confirmSubmit=false;attemptView();};}}
+    else{el.querySelectorAll('input[name=a]').forEach(r=>r.onchange=()=>{ans[it.key]=it.options[+r.value];save();const p=el.querySelector('#ex-save');p.textContent=Object.keys(ans).length+'/'+n+' answered';const b=el.querySelector('.ex-nav[data-i="'+draft.idx+'"]');if(b)b.setAttribute('aria-label','Question '+(draft.idx+1)+', answered'+(fl[it.key]?', flagged for review':''));});
+      el.querySelector('#ex-flag').onchange=e=>{if(e.target.checked)fl[it.key]=true;else delete fl[it.key];save();attemptView();el.querySelector('#ex-flag').focus();};
+      const go=d=>{draft.idx+=d;save();attemptView();setHead();};
+      el.querySelector('#ex-back').onclick=()=>go(-1);el.querySelector('#ex-next').onclick=()=>go(1);
+      el.querySelector('#ex-review').onclick=()=>{review=true;confirmSubmit=false;attemptView();setHead();};}
+    startTick();}
+  function reviewPanel(){const un=attempt.items.map((x,i)=>[x,i]).filter(([x])=>draft.answers[x.key]==null),fg=attempt.items.map((x,i)=>[x,i]).filter(([x])=>draft.flags[x.key]);
+    const list=(a)=>a.length?a.map(([x,i])=>`<button type="button" class="ghost" data-j="${i}">Question ${i+1}</button>`).join(' '):'none';
+    return `<section aria-label="Review before submit"><h2>Review before you submit</h2><p>Unanswered: ${list(un)}</p><p>Flagged for review: ${list(fg)}</p>
+${confirmSubmit?`<div class="callout" role="alertdialog" aria-labelledby="ex-cq"><p id="ex-cq"><b>Submit now?</b> ${un.length?un.length+' question(s) are unanswered and will count as incorrect. ':''}You cannot change answers after submitting.</p><button type="button" class="primary" id="ex-yes">Yes, submit my exam</button> <button type="button" class="ghost" id="ex-no">Keep working</button></div>`:`<button type="button" class="ghost" id="ex-back2">Back to questions</button> <button type="button" class="primary" id="ex-sub">Submit exam</button>`}</section>`;}
+  function startTick(){stop();tick=setInterval(()=>{if(!draft)return stop();const t=timeState(draft,now());
+    if(t.expired){return submit(true);}
+    const c=el.querySelector('#ex-clock');if(c)c.textContent='Time left: '+fmt(t.remainingMs);
+    const m=announceMark(prevRem,t.remainingMs);prevRem=t.remainingMs;if(m){const l=el.querySelector('#ex-live');if(l)l.textContent=m+(m===1?' minute':' minutes')+' remaining.';}},1000);}
+  function submit(auto){stop();if(!draft)return;const res=grade(attempt,draft.answers),seed=draft.seed;drop();
+    const s=readStore(st);s.archive.push(Object.assign({},draft,{archivedAt:now(),archiveReason:'submitted'}));s.archive=s.archive.slice(-ARCHIVE_MAX);writeStore(st,s);
+    const cov={};Object.values(res.byLesson).forEach(b=>cov[b.lessonId]=b.percent);
+    const out={pass:res.passed,score:res.score,total:res.total,percent:res.percent,coverage:cov};
+    try{const api=o.evidenceApi;if(api){api.append([api.makeEvidence({lessonId:null,objectiveId:'exam:'+stage.id,attemptId:'exam-'+stage.id+'-'+seed+'-'+now(),method:'exam',signature:sig,sigKey:'exam:'+stage.id,rubricVersion:'exam-v1',itemVersion:sig,outcome:out})]);}}catch(e){notice='Result could not be saved: '+e.message;}
+    el._lastSeed=seed;draft=null;attempt=null;results(res,auto);o.onDone&&o.onDone(Object.assign({stageId:stage.id,auto:!!auto},out,{remediation:res.remediation}));}
+  function results(r,auto){
+    el.innerHTML=`<p class="eyebrow">Exam results</p><h1 id="ex-h" tabindex="-1">${r.passed?'Stage exam passed':'Not passed yet'}</h1>
+<article role="status"><h2>${r.score}/${r.total} · ${r.percent}%</h2><p>${auto?'The time ran out, so your saved answers were submitted. ':''}Needed: ${PASS_PCT}% overall${r.overallOk?' (met)':' (not met)'} and ${LESSON_MIN_PCT}% in every lesson${r.coverageOk?' (met)':' (not met)'}.</p>${notice?`<p class="callout">${esc(notice)}</p>`:''}</article>
+<article><h2>By lesson</h2><table><thead><tr><th scope="col">Lesson</th><th scope="col">Correct</th><th scope="col">Coverage</th><th scope="col"></th></tr></thead><tbody>${lessons.map(l=>{const b=r.byLesson[l.id]||{right:0,total:0,percent:0,covered:false};return `<tr><th scope="row">${esc(l.title)}</th><td>${b.right}/${b.total} (${b.percent}%)</td><td>${b.covered?'Met':'Below 50%'}</td><td><a href="#/lesson/${esc(l.id)}">Review lesson</a></td></tr>`;}).join('')}</tbody></table></article>
+${r.remediation.length?`<article><h2>Re-pass these lessons</h2><ul>${r.remediation.map(x=>`<li><a href="#/lesson/${esc(x.lessonId)}">${esc(title(x.lessonId))}</a>: ${esc(x.text)}</li>`).join('')}</ul></article>`:''}
+<article><h2>${r.missed.length?'Questions to review':'All questions correct'}</h2>${r.missed.map(m=>`<div class="ex-miss"><p><b>${esc(m.q)}</b></p><p>Your answer: ${m.chosen==null?'<i>not answered</i>':esc(m.chosen)}. Correct answer: <b>${esc(m.correct)}</b>.</p><p>${esc(m.explanation)} <a href="#/lesson/${esc(m.lesson)}">Review lesson</a></p></div>`).join('')}</article>
+<p><button class="primary" id="ex-retake">${r.passed?'Take it again':'Retake with a new question order'}</button></p>`;
+    const h=el.querySelector('#ex-h');h.focus();
+    el.querySelector('#ex-retake').onclick=()=>{notice='';briefing();};}
+  briefing();
+  return{destroy:stop,get draft(){return draft;}};
+}
+return Object.assign(api,{mount});
+});
