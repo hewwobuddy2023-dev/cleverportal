@@ -27,6 +27,12 @@ function render(el,l,ctx){
     return `<nav class="lnav" aria-label="Previous and next lesson">${p?`<button type="button" class="ghost" data-nav="${esc(p.id)}">← Previous: ${esc(p.title)}</button>`:'<span></span>'}${!n?'':n.open?`<button type="button" class="primary" data-nav="${esc(n.id)}">Continue: ${esc(n.title)} →</button>`:`<span><button type="button" class="primary" disabled aria-describedby="nxt-hint">Continue: ${esc(n.title)} →</button><br><small id="nxt-hint">Unlocks when this lesson is mastered.</small></span>`}</nav>`;}
   function bar(){return `<nav class="stages" aria-label="Lesson stages">${STG.map(([k,t],i)=>`<button data-s="${k}" aria-current="${k===stage}"><span>${i+1}</span>${t}</button>`).join('')}</nav>`;}
   const parts=()=>ctx.parts?ctx.parts(l.id):lessonEvidence(l,ev(),labOk());
+  /* Practical status text for the Try card. Lab status is derived from ctx.labPassed, so it is re-synced whenever the shell
+     rewrites the .mastery line after saving evidence (shell refreshStatus); the stage itself is not redrawn. */
+  const labText=(id,kind)=>kind==='practical'
+    ?(ctx.labPassed(id)?'<b>Passed ✓</b> — you may retry.':'Goal and constraints only. Score Lab checks the result without changing it; every objective is explained.')
+    :(ctx.labPassed(id)?'✓ passed':'not yet passed');
+  function syncLabStates(){el.querySelectorAll('[data-lab-state]').forEach(n=>{const t=labText(n.dataset.labState,n.dataset.kind);if(n.innerHTML!==t)n.innerHTML=t;});}
   function draw(){runCleanups();const m=parts();
     el.innerHTML=`<p class="eyebrow">${esc(l.module)} · ${l.minutes} min</p><h1 id="lesson-h" tabindex="-1">${esc(l.title)}</h1><ul class="obj" aria-label="Objectives">${(ctx.objectives(l.id)||[]).map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)}</li>`).join('')}</ul>${bar()}<section id="stage" aria-live="off"></section>${ctx.earcheck?'<section class="card ear-panel" aria-label="Optional ear check"><div id="earbox"></div></section>':''}<p class="mastery" role="status">${m.mastered?'<b>Lesson mastered ✓</b>':`Needs: ${[!m.quiz&&'100% check',!m.practice&&'practice recorded',!m.note&&'written note',!m.lab&&'required lab'].filter(Boolean).join(', ')}`}</p>${navBlock()}`;
     el.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ctx.navigate&&ctx.navigate(b.dataset.nav);});
@@ -43,7 +49,7 @@ function render(el,l,ctx){
   function watchIt(s){s.innerHTML=`<article><h2>Watch and check</h2><p>Work through each checkpoint in order. The timeline stops at every checkpoint until you answer it correctly. Answers are saved as video evidence; this step does not change lesson mastery.</p><div id="vbox"></div></article>${next()}`;wire(s);
     const r=ctx.video?ctx.video($('#vbox')):null;if(typeof r==='function')cleanups.push(r);else if(r&&typeof r.destroy==='function')cleanups.push(()=>r.destroy());}
   function tryIt(s){const done=!!parts().practice,prs=[].concat((ctx.practical&&ctx.practical(l.id))||[]),inline=new Set(prs.map(p=>p.id)),legacy=labs.filter(id=>!inline.has(id));
-    s.innerHTML=`<article><h2>Practice</h2><p>${esc(l.assignment||l.exercise)}</p>${legacy.length?`<p><b>Required lab:</b> ${legacy.map(id=>`<a class="primary" target="_blank" rel="noopener" href="../../labs/index.html?id=${esc(id)}">Open ${esc(id)} lab ↗</a> ${ctx.labPassed(id)?'✓ passed':'not yet passed'}`).join(' ')}</p>`:''}<label><input type="checkbox" id="pr" ${done?'checked':''}> I completed this practice (self-reported evidence; not independently verified).</label></article>${prs.map((pr,i)=>`<article><h2>${esc(pr.title)}</h2><p>${ctx.labPassed(pr.id)?'<b>Passed ✓</b> — you may retry.':'Goal and constraints only. Score Lab checks the result without changing it; every objective is explained.'}</p><div id="practical-box-${i}" class="navlab"></div></article>`).join('')}${next()}`;
+    s.innerHTML=`<article><h2>Practice</h2><p>${esc(l.assignment||l.exercise)}</p>${legacy.length?`<p><b>Required lab:</b> ${legacy.map(id=>`<a class="primary" target="_blank" rel="noopener" href="../../labs/index.html?id=${esc(id)}">Open ${esc(id)} lab ↗</a> <span data-lab-state="${esc(id)}" data-kind="legacy">${labText(id,'legacy')}</span>`).join(' ')}</p>`:''}<label><input type="checkbox" id="pr" ${done?'checked':''}> I completed this practice (self-reported evidence; not independently verified).</label></article>${prs.map((pr,i)=>`<article><h2>${esc(pr.title)}</h2><p><span data-lab-state="${esc(pr.id)}" data-kind="practical">${labText(pr.id,'practical')}</span></p><div id="practical-box-${i}" class="navlab"></div></article>`).join('')}${next()}`;
     prs.forEach((pr,i)=>{const r=pr.mount($('#practical-box-'+i));if(typeof r==='function')cleanups.push(r);else if(r&&typeof r.destroy==='function')cleanups.push(()=>r.destroy());});
     $('#pr').onchange=e=>{ctx.setPractice(l.id,e.target.checked);draw();};wire(s);}
   function check(s){const attempt=ev().attempts||0,seed=attempt*7919+parseInt(l.id,10)*31+1,qs=(l.questions||[]).map((q,i)=>presentQuestion(q,seed+i)),m=parts();
@@ -55,7 +61,10 @@ function render(el,l,ctx){
   function reflect(s){s.innerHTML=`<article><h2>Reflect</h2><p>Write what you did, what you observed and what you would change (20+ characters; self-reported).</p><textarea id="note" rows="6">${esc(ev().note||'')}</textarea></article>${next()}`;$('#note').oninput=e=>{ctx.setNote(l.id,e.target.value);const st=el.querySelector('.mastery');const m=parts();st.innerHTML=m.mastered?'<b>Lesson mastered ✓</b>':st.innerHTML;};wire(s);}
   function sources(s){s.innerHTML=`<article><h2>Sources and further study</h2><ul>${(l.resources||[]).map(r=>`<li><a href="${esc(r[1])}" target="_blank" rel="noopener noreferrer">${esc(r[0])} ↗</a>${r[2]?' — '+esc(r[2]):''}</li>`).join('')}</ul><p>${esc(l.reading_task||'')}</p></article>`;}
   draw();
-  return{destroy:runCleanups};
+  /* Live Try-card status: fires when the shell rewrites the .mastery line (after a lab, quiz or note is saved). */
+  const obs=typeof MutationObserver==='function'?new MutationObserver(recs=>{if(recs.some(r=>{const t=r.target.nodeType===1?r.target:r.target.parentElement;return !!(t&&t.closest&&t.closest('.mastery'));}))syncLabStates();}):null;
+  if(obs)obs.observe(el,{childList:true,subtree:true,characterData:true});
+  return{destroy:()=>{if(obs)obs.disconnect();runCleanups();}};
 }
 root.LessonView=Object.assign(api,{render});
 })(typeof window!=='undefined'?window:globalThis);

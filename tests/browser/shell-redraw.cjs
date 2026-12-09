@@ -39,6 +39,8 @@ const CORRUPT = '{"roll":[{"id":"roll","at":';
       await p.click('.stages >> text=Try');
       await p.check('#pr');
       assert.match(await p.textContent('.mastery'), /required lab/, 'before the lab: lab still needed');
+      const practicalStatus = () => p.textContent('[data-lab-state][data-kind="practical"]');
+      assert.match(await practicalStatus(), /Goal and constraints only/, 'before the lab: Try card not passed');
       // Same passing Score Lab sequence as tests/browser/shell.cjs
       await p.selectOption('#sl-route-Bass', '3'); await p.fill('#sl-name-3', 'Bass bus'); await p.locator('#sl-name-3').blur();
       await p.locator('#sl-fader-3').focus(); for (let i = 0; i < 12; i++) await p.keyboard.press('ArrowLeft');
@@ -56,6 +58,9 @@ const CORRUPT = '{"roll":[{"id":"roll","at":';
       const mastery = await p.textContent('.mastery');
       assert.match(mastery, /written note/, 'after the lab: only the note is still needed');
       assert.doesNotMatch(mastery, /required lab/);
+      // Try card updates live (still on the Try stage, no reload): the practical status flips to passed.
+      await p.waitForFunction(() => { const s = document.querySelector('[data-lab-state][data-kind="practical"]'); return s && /Passed ✓/.test(s.textContent); }, null, { timeout: 5000 });
+      assert.match(await practicalStatus(), /Passed ✓/, 'after the lab: Try card shows passed without reload');
       assert.equal(await p.evaluate(() => performance.getEntriesByType('navigation')[0].name), navBefore);
       // Outline row for lesson 06 is not yet mastered (no note), and the stage count is current.
       assert.equal((await p.locator('#outline .item[data-l="06"]').textContent()).trim().startsWith('○'), true, 'outline still open');

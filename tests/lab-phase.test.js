@@ -65,7 +65,7 @@ t('negative: wide bass loses centre credit', () => {
 });
 t('partial credit: pad narrower than target gives partial widen with a spread suggestion', () => {
   const fx = def.createFixture(0), r = def.score(apply(def.createState(fx), [spread('pad', 0.25)])), o = obj(r, 'widen');
-  assert(o.points > 0 && o.points < 35); assert.strictEqual(o.feedbackCode, 'widen-narrow'); assert(/Raise the pad spread to about 0\.75/.test(o.feedback));
+  assert(o.points > 0 && o.points < 35); assert.strictEqual(o.feedbackCode, 'widen-narrow'); assert(/Widen the pad further/.test(o.feedback)); assert(!/0\.75/.test(o.feedback), 'feedback must not print the exact target spread');
   assert(total(r) > 0 && total(r) < 100 && !passed(r));
 });
 t('purity and revision', () => {

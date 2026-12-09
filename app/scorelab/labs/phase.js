@@ -72,9 +72,6 @@
 
   // correlation of one stem after the learner's spread and polarity settings
   function corr(sd, s) { var r = sd.rho0 * (1 - s.spread); return s.invert ? -r : r; }
-  // spread that would put a stem at correlation target (rounded to 0.05, clamped to the control range)
-  function spreadFor(rho0, target) { return clamp(Math.round((1 - target / rho0) * 20) / 20, 0, 1.5); }
-
   function measure(fx, st) {
     var per = {}, dry = 0, proc = 0;
     fx.stems.forEach(function (sd) {
@@ -90,13 +87,13 @@
     var fx = (opts && opts.fixture) || createFixture(st.seed | 0), m = measure(fx, st), W = def.weights, obj = [], crit = [];
     var pad = m.per.pad, bass = m.per.bass, inv = fx.stems.filter(function (sd) { return st.stems[sd.id].invert; }).map(function (sd) { return sd.id; });
     var lo = fx.widenWindow[0], hi = fx.widenWindow[1], mid = (lo + hi) / 2, rho = pad.rho, err = rho > hi ? rho - hi : rho < lo ? lo - rho : 0;
-    var wp, wc, wf, target = spreadFor(pad.rho0, mid), prefix = pad.invert ? 'The pad is polarity-inverted, so its correlation is negative: turn the inversion off first. ' : '';
+    var wp, wc, wf, prefix = pad.invert ? 'The pad is polarity-inverted, so its correlation is negative: turn the inversion off first. ' : '';
     // widen
     if (err === 0) { wp = W.widen; wc = 'widen-ok'; wf = 'Pad correlation is ' + r2(rho) + ', inside the ' + lo + ' to ' + hi + ' target: wider, and still mono-safe.'; }
     else {
       wp = W.widen * clamp(1 - err / 0.3, 0, 1);
-      if (rho > hi) { wc = 'widen-narrow'; wf = prefix + 'Pad correlation is ' + r2(rho) + ' (aim ' + lo + ' to ' + hi + '). The pad is still too centred. Raise the pad spread to about ' + target + '.'; }
-      else { wc = 'widen-over'; wf = prefix + 'Pad correlation is ' + r2(rho) + ' (aim ' + lo + ' to ' + hi + '). That is too decorrelated and cancels in mono. Lower the pad spread to about ' + target + '.'; }
+      if (rho > hi) { wc = 'widen-narrow'; wf = prefix + 'Pad correlation is ' + r2(rho) + ' (aim ' + lo + ' to ' + hi + '). The pad is still too centred. Widen the pad further.'; }
+      else { wc = 'widen-over'; wf = prefix + 'Pad correlation is ' + r2(rho) + ' (aim ' + lo + ' to ' + hi + '). That is too decorrelated and cancels in mono. Use a little less pad spread.'; }
     }
     obj.push({ id: 'widen', points: wp, max: W.widen, observed: 'pad correlation ' + r2(rho), expected: lo + ' to ' + hi, feedbackCode: wc, feedback: wf });
     // mono sum
@@ -104,7 +101,7 @@
     if (drop >= fx.monoLimitDb - 1e-9) { mp = W.mono; mc = 'mono-ok'; mf = 'Folded to mono the mix sits ' + signed(drop) + ' dB against its dry level, inside the 3 dB limit.'; }
     else {
       mp = W.mono * clamp(1 - (fx.monoLimitDb - drop) / 3, 0, 1); mc = 'mono-drop';
-      mf = 'Folded to mono the mix drops ' + signed(drop) + ' dB (limit 3 dB). ' + (inv.length ? 'The inverted polarity on ' + inv.join(', ') + ' is cancelling it. Turn the inversion off. ' : 'The pad is cancelling against itself. ') + 'Lower the pad spread to about ' + target + '.';
+      mf = 'Folded to mono the mix drops ' + signed(drop) + ' dB (limit 3 dB). ' + (inv.length ? 'The inverted polarity on ' + inv.join(', ') + ' is cancelling it. Turn the inversion off. ' : 'The pad is cancelling against itself. ') + 'Use a little less pad spread.';
     }
     obj.push({ id: 'mono', points: mp, max: W.mono, observed: signed(drop) + ' dB mono sum', expected: 'no worse than ' + fx.monoLimitDb + ' dB', feedbackCode: mc, feedback: mf });
     // bass centre
