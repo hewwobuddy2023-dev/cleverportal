@@ -208,4 +208,36 @@ t('M4/M5 consistency: a receipt timestamped in the future is archived (future-ti
  assert.strictEqual(s.evidence.find(e=>e.method==='lab').at,61000);});
 t('M4/M5 consistency: rejected receipt never writes its draft state; legacy bytes unchanged',()=>{const st=rcptStore([RC({checks:[{ok:false,points:0}],state:{notes:[1]},score:0})]);const before=legacySnap(st);
  AS.stageAndPromote(st,OPT({labIds:['roll']}));assert.strictEqual(Object.keys(AS.loadCanonical(st).state.drafts).length,0);assert.strictEqual(legacySnap(st),before);});
+/* Lesson 41 requires two labs (dynamics, balance). Every required lab needs current passing evidence. */
+const L41={lessonIds:['41'],required:{'41':['quiz','lab']},requiredLabs:{'41':['dynamics','balance']},labLessons:{dynamics:'41',balance:'41'}};
+const quizEv={method:'quiz',lessonId:'41',objectiveId:'L41-O1',outcome:{pass:true},recheck:false};
+const labEv=(lab,o)=>Object.assign({method:'lab',lessonId:'41',objectiveId:'lab:'+lab,outcome:{pass:true,score:10,total:10},recheck:false},o||{});
+const st41=(evs)=>({evidence:evs,drafts:{},notes:[],bookmarks:[],archive:[],music:[],lessons:{}});
+t('lesson 41: dynamics lab only -> not mastered (no any-of lab shortcut)',()=>{const r=AS.derive(st41([quizEv,labEv('dynamics')]),Object.assign({},L41));assert.notStrictEqual(r['41'].status,'mastered');assert.strictEqual(r['41'].status,'submitted');});
+t('lesson 41: dynamics and balance labs both passing -> mastered',()=>{const r=AS.derive(st41([quizEv,labEv('dynamics'),labEv('balance')]),Object.assign({},L41));assert.strictEqual(r['41'].status,'mastered');});
+t('lesson 41: balance lab only -> not mastered (order independent)',()=>{const r=AS.derive(st41([quizEv,labEv('balance')]),Object.assign({},L41));assert.notStrictEqual(r['41'].status,'mastered');});
+t('lesson 41: stale signature on one lab -> not mastered; fresh signature on both -> mastered',()=>{
+ const evs=[quizEv,labEv('dynamics',{signature:'D1',sigKey:'lab:dynamics'}),labEv('balance',{signature:'B-OLD',sigKey:'lab:balance'})];
+ const sigs={'lab:dynamics':'D1','lab:balance':'B-NEW'};
+ assert.notStrictEqual(AS.derive(st41(evs),Object.assign({},L41,{signatures:sigs}))['41'].status,'mastered');
+ assert.strictEqual(AS.derive(st41(evs),Object.assign({},L41,{signatures:{'lab:dynamics':'D1','lab:balance':'B-OLD'}}))['41'].status,'mastered');
+ const failing=[quizEv,labEv('dynamics'),labEv('balance',{outcome:{pass:false,score:3,total:10}})];
+ assert.notStrictEqual(AS.derive(st41(failing),Object.assign({},L41))['41'].status,'mastered');});
+t('lesson 41: legacy receipt for the dynamics lab only does not master the lesson on import',()=>{
+ const st=new FakeStorage({'producer-academy-v3-lab-receipts':J({dynamics:[RC({id:'dynamics',at:500})]})});
+ const o=Object.assign({},L41,{now:1000,labIds:['dynamics','balance'],lessonIds:['41'],signatures:{},required:{'41':['lab']}});
+ assert(AS.stageAndPromote(st,o).ok);const s=AS.loadCanonical(st).state;
+ assert.strictEqual(s.evidence.filter(e=>e.method==='lab'&&e.objectiveId==='lab:dynamics').length,1);
+ assert.notStrictEqual(s.lessons['41'].status,'mastered');
+ assert.notStrictEqual(AS.derive(s,o)['41'].status,'mastered');
+ s.evidence.push(labEv('balance'));assert.strictEqual(AS.derive(s,o)['41'].status,'mastered');});
+t('single-lab lesson 06 (sl-nav) behaves as before: one passing lab masters it; a different lab does not',()=>{
+ const o={lessonIds:['06'],required:{'06':['quiz','lab']},requiredLabs:{'06':['sl-nav']}};
+ assert.strictEqual(AS.derive(st41([Object.assign({},quizEv,{lessonId:'06'}),labEv('sl-nav',{lessonId:'06'})]),o)['06'].status,'mastered');
+ assert.notStrictEqual(AS.derive(st41([Object.assign({},quizEv,{lessonId:'06'}),labEv('other',{lessonId:'06'})]),o)['06'].status,'mastered');});
+t('lab requirement inferred from labLessons when requiredLabs is absent; no mapping keeps legacy any-of',()=>{
+ const ev=[quizEv,labEv('dynamics')];
+ assert.notStrictEqual(AS.derive(st41(ev),{lessonIds:['41'],required:{'41':['quiz','lab']},labLessons:{dynamics:'41',balance:'41'}})['41'].status,'mastered');
+ assert.strictEqual(AS.derive(st41(ev),{lessonIds:['41'],required:{'41':['quiz','lab']}})['41'].status,'mastered');});
+t('explicit requiredLabs [] means no labs needed for that lesson',()=>{assert.strictEqual(AS.derive(st41([quizEv]),{lessonIds:['41'],required:{'41':['quiz','lab']},requiredLabs:{'41':[]}})['41'].status,'mastered');});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

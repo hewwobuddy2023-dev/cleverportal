@@ -70,7 +70,7 @@ function practicals(i){const out=[];
 const labsOf=id=>(C.lessons[id].labs||[]).concat(SCORELAB[id]?[SCORELAB[id]]:[]);
 function required(id){return['quiz','practice'].concat(labsOf(id).length?['lab']:[]);}
 function opts(){const labLessons={};Object.values(C.lessons).forEach(l=>(l.labs||[]).forEach(x=>labLessons[x]=l.id));
-  return{lessonIds:Object.keys(lessonsById),objectives:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.objectives.map(o=>o.id)])),labIds:Object.keys(LAB_COUNTS),labLessons,signatures:sigs(),required:Object.fromEntries(Object.keys(lessonsById).map(i=>[i,required(i)]))};}
+  return{lessonIds:Object.keys(lessonsById),objectives:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.objectives.map(o=>o.id)])),labIds:Object.keys(LAB_COUNTS),labLessons,requiredLabs:Object.fromEntries(Object.keys(lessonsById).map(i=>[i,labsOf(i)])),signatures:sigs(),required:Object.fromEntries(Object.keys(lessonsById).map(i=>[i,required(i)]))};}
 function reload(){const r=AS.loadCanonical(st);cs=r.state||null;partsCache={};}
 function migrate(){return AS.stageAndPromote(st,opts());}
 /* Fresh browser with legacy data: the preview is shown when something can be imported, re-checked, or could not be read (a corrupt legacy key is never silent). */

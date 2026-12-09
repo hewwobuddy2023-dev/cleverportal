@@ -92,15 +92,26 @@
   function defaultStore() { try { var g = typeof window !== 'undefined' ? window : globalThis; if (g.localStorage) return g.localStorage; } catch (e) {} return memStore(); }
   function draftKey(id) { return DRAFT_PREFIX + id; }
   function archiveKey(id) { return draftKey(id) + ':archive'; }
+  function serialize(def, sess) { return JSON.stringify({ schema: DRAFT_SCHEMA, labId: def.id, fixtureSig: sess.fixtureSig, revision: sess.state.revision, rubricVersion: def.rubricVersion, savedAt: new Date().toISOString(), session: sess }); }
+  // Compare-and-set on the revision: if the stored draft is at a HIGHER revision than this session (another tab saved first),
+  // the stored draft is left untouched, this session's copy is archived (not applied) and { conflict: true, storedRevision } is returned;
+  // the caller adopts the stored draft (mount does this through load()). An unreadable stored value is not a conflict (load() archives it).
   function save(def, sess, store) {
     def = resolve(def); store = store || defaultStore();
-    try { store.setItem(draftKey(def.id), JSON.stringify({ schema: DRAFT_SCHEMA, labId: def.id, fixtureSig: sess.fixtureSig, revision: sess.state.revision, rubricVersion: def.rubricVersion, savedAt: new Date().toISOString(), session: sess })); return { ok: true }; }
+    try {
+      var cur = null; try { var prev = JSON.parse(store.getItem(draftKey(def.id)) || 'null'); if (prev && typeof prev.revision === 'number') cur = prev.revision; } catch (e) { cur = null; }
+      if (cur !== null && cur > sess.state.revision) {
+        archive(def, store, serialize(def, sess), 'superseded: a newer draft (revision ' + cur + ') was saved in another tab; this older copy (revision ' + sess.state.revision + ') was not applied', true);
+        return { ok: true, conflict: true, storedRevision: cur, revision: sess.state.revision };
+      }
+      store.setItem(draftKey(def.id), serialize(def, sess)); return { ok: true };
+    }
     catch (e) { return { ok: false, error: String(e && e.message || e) }; }
   }
-  function archive(def, store, raw, reason) {
+  function archive(def, store, raw, reason, keepDraft) {
     var list = []; try { list = JSON.parse(store.getItem(archiveKey(def.id)) || '[]'); if (!Array.isArray(list)) list = []; } catch (e) { list = []; }
     list.push({ archivedAt: new Date().toISOString(), reason: reason, raw: raw });
-    try { store.setItem(archiveKey(def.id), JSON.stringify(list.slice(-MAX_ARCHIVE))); store.removeItem(draftKey(def.id)); } catch (e) {}
+    try { store.setItem(archiveKey(def.id), JSON.stringify(list.slice(-MAX_ARCHIVE))); if (!keepDraft) store.removeItem(draftKey(def.id)); } catch (e) {}
   }
   // outcome: 'fresh' | 'resumed' | 'archived' (corrupt or incompatible draft moved to the archive, never applied)
   function load(def, store) {

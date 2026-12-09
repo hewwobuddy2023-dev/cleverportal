@@ -199,17 +199,34 @@ function merge(base,items,opt){opt=opt||{};const s=base?clone(base):empty();
   return{state:s,counts};}
 const changed=c=>c.imported+c.recheck+c.unresolved>0;
 
+/* Option contract for derive() (and for commit/stageAndPromote via their opt):
+ *   lessonIds      ids to derive (default: every lesson in state)
+ *   signatures     {sigKey: currentSignature}; evidence whose signature differs is stale
+ *   required       {lessonId: ['quiz'|'practice'|'lab'|...]} methods that must pass
+ *   requiredLabs   {lessonId: [labId,...]} every listed lab must have current passing
+ *                  evidence (objectiveId 'lab:'+labId) for the lesson to satisfy 'lab'.
+ *                  An empty array means the lesson requires no labs.
+ *                  If a lesson has 'lab' in required but no requiredLabs entry, the
+ *                  labs are inferred from labLessons ({labId: lessonId}); only if that
+ *                  yields none does 'lab' fall back to "any passing lab" (legacy).
+ *   labLessons     {labId: lessonId}, used for inference above and for lab evidence.
+ */
 function derive(state,opt){opt=opt||{};const sigs=opt.signatures,req=opt.required||{},ids=opt.lessonIds||Object.keys(state.lessons||{});
+  const rl=opt.requiredLabs||{},ll=opt.labLessons||{};
   const out={};
   for(const id of ids){const es=state.evidence.filter(e=>e.lessonId===id);const needed=req[id]||['quiz'];
     const cur=e=>!e.recheck&&!stale(e,sigs);
     const passed=m=>es.some(e=>e.method===m&&e.outcome&&e.outcome.pass===true&&cur(e));
+    const labPassed=lab=>es.some(e=>e.method==='lab'&&e.objectiveId==='lab:'+lab&&e.outcome&&e.outcome.pass===true&&cur(e));
+    const labsReq=()=>{if(Array.isArray(rl[id]))return rl[id].every(labPassed);
+      const inferred=Object.keys(ll).filter(l=>ll[l]===id);return inferred.length?inferred.every(labPassed):passed('lab');};
+    const satisfied=m=>m==='lab'?labsReq():passed(m);
     const everPassed=es.some(e=>e.outcome&&e.outcome.pass===true&&e.outcome.historicalOnly!==true);
     let status='notStarted';
     const hasDraft=Object.values(state.drafts).some(d=>d.target===id)||state.notes.some(n=>n.target===id);
     if(hasDraft||es.length)status='inProgress';
     if(es.some(e=>e.method==='quiz'||e.method==='lab'||e.method==='exam'||e.method==='practice'))status='submitted';
-    if(needed.every(passed))status='mastered';
+    if(needed.every(satisfied))status='mastered';
     const needsRecheck=status!=='mastered'&&es.some(e=>!cur(e));
     out[id]={status,recheck:needsRecheck,historicalPass:everPassed,evidence:es.length};}
   return out;}
@@ -245,7 +262,7 @@ function commit(st,newState,opt,wantSnapshot){const before=new Set(snapshots(st)
   if(!r.ok){for(const k of snapshots(st))if(!before.has(k)){try{st.removeItem(k);}catch(e){}}r.snapshotKey=null;}return r;}
 function commitInner(st,newState,opt,wantSnapshot){
   const ts=opt.now||Date.now();let snapKey=null;
-  const sigOpt={signatures:opt.signatures,lessonIds:opt.lessonIds,required:opt.required};
+  const sigOpt={signatures:opt.signatures,lessonIds:opt.lessonIds,required:opt.required,requiredLabs:opt.requiredLabs,labLessons:opt.labLessons};
   try{
     if(wantSnapshot){const sn=takeSnapshot(st,ts,opt.maxBytes||MAX_BYTES);if(sn.any){const have=snapshots(st).some(k=>rd(st,k)===sn.body);
       if(!have){let k=sn.key;while(rd(st,k)!=null)k+='x';st.setItem(k,sn.body);if(rd(st,k)!==sn.body){try{st.removeItem(k);}catch(e){}return{ok:false,reason:'snapshot-readback-failed'};}snapKey=k;}}}

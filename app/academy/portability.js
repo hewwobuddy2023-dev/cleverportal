@@ -19,7 +19,7 @@ const emptyState=()=>({evidence:[],drafts:{},notes:[],bookmarks:[],archive:[],mu
 
 /* ---------- derived progress ---------- */
 function progress(x,s){s=s||emptyState();
-  const der=AS.derive(s,{lessonIds:x.ids,required:x.op.required,signatures:x.op.signatures});
+  const der=AS.derive(s,{lessonIds:x.ids,required:x.op.required,requiredLabs:x.op.requiredLabs,labLessons:x.op.labLessons,signatures:x.op.signatures});
   const noteOk=id=>s.notes.some(n=>n.target===id&&String(n.text||'').trim().length>=(x.op.noteMin==null?20:x.op.noteMin));
   const need=x.op.requireNote!==false&&x.op.required!=null;
   const passed=id=>der[id]&&der[id].status==='mastered'&&(!need||noteOk(id));

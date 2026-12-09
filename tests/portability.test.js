@@ -95,5 +95,13 @@ const musicDb={stores:{tracks:musicRows}};
    const env=AS.exportEnvelope(src,{now:3});const before=dst.d.get(AS.CANON_KEY);const p=PT.previewImport(X(dst),env);assert(p.ok&&p.draftConflicts===1,J(p));assert.strictEqual(dst.d.get(AS.CANON_KEY),before);
    const r=PT.applyImport(X(dst),env);assert(r.ok&&r.draftConflicts===1,J(r));const vals=AS.loadCanonical(dst).state.drafts['practice:03'].revisions.map(x=>x.content.v).sort();assert.deepStrictEqual(vals,['imported','local']);});
  await tt('summary: export envelope carries required and elective percentages separately',async()=>{const a=seeded();const P=PT.progress(X(a),AS.loadCanonical(a).state);const j=JSON.parse(AS.exportEnvelope(a,{now:5,summary:{required:P.required,elective:P.elective}}));assert.strictEqual(j.body.summary.required.total,P.required.total);assert.strictEqual(j.body.summary.elective.total,P.elective.total);assert.notStrictEqual(j.body.summary.required,j.body.summary.elective);});
+t('progress: a two-lab lesson is passed only when both labs pass (requiredLabs reaches derive)',()=>{
+ const OP2=Object.assign({},OP,{required:{'L-nav':['lab']},requiredLabs:{'L-nav':['nav','eq']},labLessons:{nav:'L-nav',eq:'L-nav'},requireNote:false});
+ const ctx=()=>PT.ctxOf({storage:new FakeStorage(),course:COURSE,opts:OP2,now:1000});
+ const lab=(lab)=>AS.makeEvidence({method:'lab',lessonId:'L-nav',objectiveId:'lab:'+lab,attemptId:'a-'+lab,at:500,outcome:{pass:true,score:10,total:10}}).data;
+ const navOnly={evidence:[lab('nav')],drafts:{},notes:[],bookmarks:[],archive:[],music:[],lessons:{}};
+ const both={evidence:[lab('nav'),lab('eq')],drafts:{},notes:[],bookmarks:[],archive:[],music:[],lessons:{}};
+ const extra=(s)=>PT.progress(ctx(),s).stages.find(q=>q.id==='s2');
+ assert.strictEqual(extra(navOnly).passed,0);assert.strictEqual(extra(both).passed,1);});
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();
