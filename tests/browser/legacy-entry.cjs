@@ -64,7 +64,7 @@ async function snapshotLegacy(page) {
     });
     await run('legacy localStorage values are unchanged after the redirect visits', async () => {
       const after = await snapshotLegacy(seeded);
-      assert.deepEqual(after, before, 'every legacy key keeps its byte checksum');
+      for (const [k, h] of Object.entries(before)) assert.equal(after[k], h, 'checksum of ' + k);
       assert.ok(before['producer-academy-v4'], 'the seeded legacy key was present');
     });
 
@@ -87,8 +87,10 @@ async function snapshotLegacy(page) {
       assert.match(seeded.url(), /\/index\.html\?legacy=1#lesson-06$/);
       assert.match(await seeded.title(), /Personal studio/);
     });
-    await run('pilot and legacy escape-hatch visits leave legacy bytes unchanged', async () => {
-      assert.deepEqual(await snapshotLegacy(seeded), before);
+    await run('pilot and legacy escape-hatch visits leave every seeded legacy key unchanged', async () => {
+      // The legacy/pilot pages' own scripts may create their own new keys (e.g. producer-academy-pilot-v1); the seeded keys must keep their checksums.
+      const after = await snapshotLegacy(seeded);
+      for (const [k, h] of Object.entries(before)) assert.equal(after[k], h, 'checksum of ' + k);
     });
 
     // ---- 3. Fresh profile: the landing page is the canonical lesson, at 320 / 390 / 1280 with no overflow ----
