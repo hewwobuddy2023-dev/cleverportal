@@ -46,6 +46,21 @@ const legacy=JSON.stringify({schema:3,release:4,lessons:{'01':{best:3,practice:t
  await p2.click('#nt-bms [data-target="03"] [data-act=edit]');await p2.fill('#nt-bms [data-target="03"] input','edited');await p2.click('[data-act=save]');await p2.waitForFunction(()=>/edited/.test(document.getElementById('nt-bms').textContent));
  await p2.fill('#nt-filter','nomatch');assert.match(await p2.textContent('#nt-bms'),/No bookmarks match/);await p2.fill('#nt-filter','');
  await p2.reload();assert.match(await p2.textContent('#nt-bms'),/edited/);await p2.click('[data-act=delete]');await p2.waitForFunction(()=>/No bookmarks yet/.test(document.getElementById('nt-bms').textContent));console.log('ok - notes/bookmarks add, edit, filter, delete');
+ // cross-tab: another tab in the same profile writes a note; the open progress page refreshes from storage (storage event)
+ const beforeTab=await p2.textContent('.retained');const other=await p2.context().newPage();await other.goto(U);await other.waitForSelector('#outline .item',{state:'attached'});
+ await other.evaluate(()=>{AcademyState.appendItems(localStorage,[AcademyState.makeNote('03','written from another tab, long enough to count as a note')],AcademyShell.opts());});
+ await p2.waitForFunction(b=>document.querySelector('.retained').textContent!==b,beforeTab,{timeout:5000});
+ assert.notEqual(await p2.textContent('.retained'),beforeTab);await other.close();console.log('ok - other tab write refreshes progress page without reload');
+ // music library: metadata status only (no audio is listed or exported); a fresh profile without the database says so
+ await p2.waitForFunction(()=>/Music library:|No music library|is empty|could not|cannot be|did not respond/.test(document.getElementById('pt-music')?.textContent||''),null,{timeout:8000});
+ const musicText=await p2.textContent('#pt-music');assert.doesNotMatch(musicText,/blob|AAAA/);console.log('ok - music status: '+musicText.trim().slice(0,90));
+ // quota during a real import: message shown in context, canonical and legacy bytes unchanged, no partial write
+ const p4=await (await b.newContext({acceptDownloads:true})).newPage();p4.on('pageerror',e=>errs.push(e.message));await p4.goto(U+'#/progress');await p4.waitForSelector('#pt-export');
+ await p4.evaluate(()=>{const orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='producer-academy-canonical-v1'||k==='producer-academy-canonical-v1-staging'){const e=new DOMException('The quota has been exceeded.','QuotaExceededError');throw e;}return orig.call(this,k,v);};});
+ await p4.setInputFiles('#pt-file',dlPath);await p4.waitForSelector('#pt-confirm');await p4.click('#pt-confirm');
+ await p4.waitForFunction(()=>/no room left to store the import/.test(document.getElementById('pt-preview').textContent));
+ assert.equal(await p4.evaluate(k=>localStorage.getItem(k),CANON),null,'quota: canonical written');assert.equal(await p4.evaluate(()=>localStorage.getItem('producer-academy-canonical-v1-staging')),null,'quota: staging left behind');
+ await p4.evaluate(()=>{location.reload();});await p4.waitForSelector('#pt-export');console.log('ok - quota on import: message in context, nothing written');
  // rollback removes only canonical progress; legacy bytes are untouched
  await p2.evaluate(([k,v])=>localStorage.setItem(k,v),[LEG,legacy]);await p2.goto(U+'#/progress');await p2.reload();await p2.waitForSelector('#pt-rollback');await p2.click('#pt-rollback');await p2.click('#pt-rollback');
  await p2.waitForFunction(()=>/Canonical progress removed/.test(document.getElementById('pt-rb-status').textContent));

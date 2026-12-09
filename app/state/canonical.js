@@ -11,7 +11,20 @@ const LEGACY=[
  {key:'producer-academy-w01-practice-v1',kind:'w01',origin:'w01-practice'},
  {key:'producer-academy-reader-bookmarks-v1',kind:'bookmarks',origin:'bookmarks'},
  {key:'producer-academy-reader-tabs-v1',kind:'tabs',origin:'tabs'}];
+/* Live (non-legacy) draft stores, read only, folded into export envelopes. Never written by this module. */
+const EXAM_DRAFT_KEY='producer-academy-exam-draft-v1',LAB_DRAFT_PREFIX='producer-academy-scorelab-v2:';
+const TAB_ID=/^[A-Za-z][\w-]{0,39}$/;
+/* Declared mapping per legacy key (documentation and preview source). Anything not listed here is archived, never dropped. */
+const MAPPING_BY_KIND={
+ reader:'notes -> notes; quiz history -> evidence (method quiz, recheck unless v4 current); practice flag -> evidence (practice); best score -> historical recheck only; labs -> lab evidence + lab drafts; exams -> historical evidence only; projects -> project notes; last/name and other fields -> archive',
+ labs:'receipts -> lab evidence (rubric and signature kept); receipt state -> lab draft',
+ pilot:'quiz history and passedAt -> quiz evidence (bank signature kept); notes -> notes; receipts -> lab evidence; video -> video evidence; attempts and last -> archive',
+ w01:'notes -> notes; practice -> draft (w01-practice); checks -> evidence only when practice is present and all checks pass; other fields -> archive',
+ bookmarks:'lesson-prefixed targets (e.g. 01#sec2) -> bookmarks; unknown lesson -> archive',
+ tabs:'per-lesson tab cursor -> bookmark of type tab (valid tab id only); unknown lesson or malformed id -> archive'};
+const MAPPING=Object.fromEntries(LEGACY.map(s=>[s.key,MAPPING_BY_KIND[s.kind]||MAPPING_BY_KIND.reader]));
 const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const isEmpty=v=>v==null||v===''||(Array.isArray(v)&&!v.length)||(isObj(v)&&!Object.keys(v).length);
 const clone=v=>v===undefined?v:JSON.parse(JSON.stringify(v));
 function stable(v){if(Array.isArray(v))return '['+v.map(stable).join(',')+']';if(isObj(v))return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}';return JSON.stringify(v)===undefined?'null':JSON.stringify(v);}
 function hash(s){s=typeof s==='string'?s:stable(s);let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a^=c;a=Math.imul(a,16777619)>>>0;b=(Math.imul(b,33)^c)>>>0;}return a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0')+'.'+s.length;}
@@ -50,6 +63,7 @@ function fromReader(r,c,ctx){
   const j=r.json,out=ctx.out,ids=ctx.ids,schema=j.schema,rel=j.release;
   if(![1,2,3].includes(schema)||!isObj(j.lessons)){out.push(mkArchive('reader',r.key,'$','unsupported-schema-or-shape',{schema,release:rel}));return;}
   const cur=schema===3&&rel===4;
+  for(const f of Object.keys(j)){if(!['schema','release','updated','lessons','projects','labs','exams'].includes(f)&&!isEmpty(j[f]))out.push(mkArchive('reader',r.key,f,'unmapped-field',j[f]));}
   for(const id of Object.keys(j.lessons)){const a=j.lessons[id],p='lessons.'+id;
     if(!lessonKnown(id,ids)){out.push(mkArchive('reader',r.key,p,'unknown-lesson-id',a));continue;}
     if(!isObj(a)){out.push(mkArchive('reader',r.key,p,'malformed-entry',a));continue;}
@@ -83,6 +97,7 @@ function fromLabs(r,c,ctx,origin){
 function draft(key,target,origin,content,rev,at,sig){const h=hash(content);return{kind:'draft',origin,id:'D|'+key+'|'+h,data:{key,target,origin,rev:Number(rev)||1,at:Number(at)||0,hash:h,content,signature:sig}};}
 function fromPilot(r,c,ctx){
   const j=r.json,out=ctx.out;if(j.v!==1){out.push(mkArchive('pilot',r.key,'$','unsupported-schema',{v:j.v}));return;}
+  for(const f of Object.keys(j)){if(!['v','quiz','notes','receipts','video'].includes(f)&&!isEmpty(j[f]))out.push(mkArchive('pilot',r.key,f,'unmapped-field',j[f]));}
   if(isObj(j.quiz))for(const id of Object.keys(j.quiz)){const q=j.quiz[id];
     if(!lessonKnown(id,ctx.ids)){out.push(mkArchive('pilot',r.key,'quiz.'+id,'unknown-lesson-id',q));continue;}
     if(!isObj(q)){out.push(mkArchive('pilot',r.key,'quiz.'+id,'malformed-entry',q));continue;}
@@ -100,6 +115,8 @@ function fromW01(r,c,ctx){
   for(const id of Object.keys(j)){const p=j[id];
     if(!lessonKnown(id,ctx.ids)){out.push(mkArchive('w01-practice',r.key,id,'unknown-lesson-id',p));continue;}
     if(!isObj(p)){out.push(mkArchive('w01-practice',r.key,id,'malformed-entry',p));continue;}
+    for(const f of Object.keys(p)){if(!['notes','practice','checks'].includes(f)&&!isEmpty(p[f]))out.push(mkArchive('w01-practice',r.key,id+'.'+f,'unmapped-field',p[f]));}
+    if(p.practice==null&&!isEmpty(p.checks))out.push(mkArchive('w01-practice',r.key,id+'.checks','unmapped-field',p.checks));
     if(typeof p.notes==='string'&&p.notes.trim()){if(p.notes.length>MAX_ITEM)out.push(mkArchive('w01-practice',r.key,id+'.notes','oversized-note',p.notes));else c.push({kind:'note',origin:'w01-practice',id:'N|w01|'+id+'|'+hash(p.notes),data:{target:id,text:p.notes,origin:'w01-practice'}});}
     if(p.practice!=null){if(bytes(stable(p.practice))>MAX_ITEM){out.push(mkArchive('w01-practice',r.key,id+'.practice','oversized-draft',{id}));continue;}
       const pr=isObj(p.practice)?p.practice:{value:p.practice};
@@ -112,6 +129,7 @@ function fromMap(r,c,ctx){
   const j=r.json,t=r.kind;
   for(const k of Object.keys(j)){const tid=String(k).split(/[#:/]/)[0];
     if(!lessonKnown(tid,ctx.ids)&&!(ctx.targetIds&&ctx.targetIds.has(tid))){ctx.out.push(mkArchive(r.origin,r.key,k,'unresolved-target',j[k]));continue;}
+    if(t==='tabs'&&(typeof j[k]!=='string'||!TAB_ID.test(j[k]))){ctx.out.push(mkArchive(r.origin,r.key,k,'malformed-entry',j[k]));continue;}
     if(bytes(stable(j[k]))>MAX_ITEM){ctx.out.push(mkArchive(r.origin,r.key,k,'oversized-entry',k));continue;}
     c.push({kind:'bookmark',origin:r.origin,id:'B|'+r.origin+'|'+k+'|'+hash(j[k]),data:{type:t==='tabs'?'tab':'bookmark',target:k,value:j[k],origin:r.origin}});}
 }
@@ -122,10 +140,27 @@ function validate(st,opt){opt=opt||{};const mb=opt.maxBytes||MAX_BYTES;
     if(!r.present)continue;
     if(r.parse==='oversized'){ctx.out.push(mkArchive(r.origin,r.key,'$','oversized-json',{bytes:r.bytes,cap:mb}));continue;}
     if(r.parse==='corrupt-json'||r.parse==='bad-shape'){ctx.out.push(mkArchive(r.origin,r.key,'$',r.parse,r.raw));continue;}
-    if(r.kind==='reader')fromReader(r,items,ctx);else if(r.kind==='labs')fromLabs(r,items,ctx,'lab-receipts');else if(r.kind==='pilot')fromPilot(r,items,ctx);else if(r.kind==='w01')fromW01(r,items,ctx);else fromMap(r,items,ctx);}
+    const n0=items.length;
+    if(r.kind==='reader')fromReader(r,items,ctx);else if(r.kind==='labs')fromLabs(r,items,ctx,'lab-receipts');else if(r.kind==='pilot')fromPilot(r,items,ctx);else if(r.kind==='w01')fromW01(r,items,ctx);else fromMap(r,items,ctx);
+    items.slice(n0).forEach(x=>{x.src=r.key;});}
   (opt.musicMeta||[]).forEach(m=>{items.push({kind:'music',origin:'music',id:'M|'+hash(strip(m)),data:strip(m)});});
   return{items:items.concat(ctx.out),inventory:inv};}
-function strip(m){const o={};if(isObj(m))for(const k of ['id','name','type','bytes','durationSec','addedAt'])if(m[k]!==undefined&&(typeof m[k]!=='object'))o[k==='id'?'trackId':k]=m[k];if(m.trackId!==undefined&&typeof m.trackId!=='object')o.trackId=m.trackId;return o;}
+/* Music metadata only. Audio bytes (blob/data/buffer) are never copied: only the fields listed here survive. IndexedDB records use size/added. */
+const MUSIC_FIELDS={id:'trackId',trackId:'trackId',name:'name',type:'type',bytes:'bytes',size:'bytes',durationSec:'durationSec',addedAt:'addedAt',added:'addedAt'};
+function strip(m){const o={};if(!isObj(m))return o;for(const k of Object.keys(MUSIC_FIELDS)){const v=m[k];if(v===undefined)continue;const t=MUSIC_FIELDS[k];
+  if(t==='name'||t==='type'){if(typeof v==='string')o[t]=v.slice(0,300);}else if(typeof v==='number'&&Number.isFinite(v))o[t]=v;else if(t==='trackId'&&typeof v==='string')o[t]=v.slice(0,100);}return o;}
+const stripMusic=strip;
+/* Per legacy key: what it maps to and how many candidates it produced (preview only, nothing written). */
+function planByKey(items,inv){const m={};inv.forEach(k=>{m[k.key]={kind:k.kind,present:k.present,parse:k.parse,bytes:k.bytes,target:MAPPING[k.key]||'',candidates:{evidence:0,notes:0,bookmarks:0,drafts:0,archived:0},reasons:{}};});
+  items.forEach(it=>{const k=it.src||(it.data&&it.data.key);const e=k&&m[k];if(!e)return;
+    if(it.kind==='archive'){e.candidates.archived++;const rs=it.data.reason;e.reasons[rs]=(e.reasons[rs]||0)+1;return;}
+    const t={evidence:'evidence',note:'notes',bookmark:'bookmarks',draft:'drafts'}[it.kind];if(t)e.candidates[t]++;});
+  return m;}
+/* Live exam/lab drafts (read only), as canonical draft items. Exam store: {v:1,drafts:{'<stage>|<sig>':draft}}. Lab drafts: one key per lab. */
+function liveDrafts(st){const out=[];
+  const ex=rd(st,EXAM_DRAFT_KEY);if(ex!=null){try{const j=JSON.parse(ex);if(isObj(j)&&isObj(j.drafts))for(const k of Object.keys(j.drafts)){const d=j.drafts[k];if(isObj(d))out.push(draft('exam:'+k,String(d.stageId||k.split('|')[0]),'exam',d,1,d.startedAt,d.sig));}}catch(e){}}
+  allKeys(st).filter(k=>k.indexOf(LAB_DRAFT_PREFIX)===0).sort().forEach(k=>{try{const d=JSON.parse(rd(st,k));if(isObj(d)){const id=k.slice(LAB_DRAFT_PREFIX.length);out.push(draft('lab:'+id,id,'scorelab',d,d.revision||1,d.at||d.startedAt||0,d.signature||d.fixtureSig));}}catch(e){}});
+  return out;}
 
 /* ---------- canonical state ---------- */
 function empty(){return{v:1,kind:'academy-canonical',rev:0,updatedAt:0,evidence:[],drafts:{},notes:[],bookmarks:[],archive:[],music:[],lessons:{}};}
@@ -189,7 +224,10 @@ function snapshots(st){return allKeys(st).filter(k=>k.indexOf(SNAP_PREFIX)===0);
 function takeSnapshot(st,ts,mb){const keys={},skipped={};let any=false;
   for(const spec of LEGACY){const raw=rd(st,spec.key);if(raw==null)continue;any=true;if(bytes(raw)>mb)skipped[spec.key]={reason:'oversized',bytes:bytes(raw)};else keys[spec.key]=raw;}
   return{any,key:SNAP_PREFIX+ts,body:JSON.stringify({v:1,takenAt:ts,keys,skipped})};}
-function commit(st,newState,opt,wantSnapshot){
+/* A failed commit must leave no partial write: any snapshot this attempt created is removed again. */
+function commit(st,newState,opt,wantSnapshot){const before=new Set(snapshots(st));const r=commitInner(st,newState,opt,wantSnapshot);
+  if(!r.ok){for(const k of snapshots(st))if(!before.has(k)){try{st.removeItem(k);}catch(e){}}r.snapshotKey=null;}return r;}
+function commitInner(st,newState,opt,wantSnapshot){
   const ts=opt.now||Date.now();let snapKey=null;
   const sigOpt={signatures:opt.signatures,lessonIds:opt.lessonIds,required:opt.required};
   try{
@@ -212,11 +250,17 @@ function commit(st,newState,opt,wantSnapshot){
   }catch(e){try{st.removeItem(STAGE_KEY);}catch(_){}
     const now=rd(st,CANON_KEY);if(now!==prev&&prev!=null){try{st.setItem(CANON_KEY,prev);}catch(_){}}
     return{ok:false,reason:isQuota(e)?'quota':'write-error',error:String(e&&e.message||e),snapshotKey:snapKey};}}
-function isQuota(e){return !!e&&(e.name==='QuotaExceededError'||/quota/i.test(String(e.message||e.name||'')));}
+function isQuota(e){return !!e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014||/quota/i.test(String(e.message||e.name||'')));}
 function loadCanonical(st){const raw=rd(st,CANON_KEY);if(raw==null)return{state:null,raw:null};
   try{const s=JSON.parse(raw);const bad=validateCanonical(s);if(bad)return{state:null,raw,error:bad};return{state:s,raw};}catch(e){return{state:null,raw,error:'corrupt-json'};}}
 function previewMigration(st,opt){opt=opt||{};const v=validate(st,opt);const l=loadCanonical(st);
-  const r=merge(l.state,v.items,opt);return{counts:r.counts,wouldChange:changed(r.counts),canonicalExisting:!!l.state,canonicalError:l.error||null,inventory:v.inventory,archivedReasons:summarise(r.state.archive)};}
+  const r=merge(l.state,v.items,opt);return{counts:r.counts,wouldChange:changed(r.counts),canonicalExisting:!!l.state,canonicalError:l.error||null,inventory:v.inventory,archivedReasons:summarise(r.state.archive),perKey:planByKey(v.items,v.inventory)};}
+/* Read-only preview of the live draft stores that export folds into the envelope. */
+function draftConflicts(state){return Object.values((state&&state.drafts)||{}).filter(d=>d.conflict).map(d=>({key:d.key,target:d.target,revisions:d.revisions.length,current:d.current}));}
+/* Cross-tab refresh: calls cb whenever another tab changes canonical progress (storage event). Returns an unsubscribe function. */
+function onCanonicalChange(win,st,cb){if(!win||typeof win.addEventListener!=='function'||typeof cb!=='function')return()=>{};
+  const fn=e=>{if(!e||(e.key!==null&&e.key!==CANON_KEY))return;if(st&&e.storageArea&&e.storageArea!==st)return;const l=loadCanonical(st);cb({key:e.key,state:l.state,error:l.error||null});};
+  win.addEventListener('storage',fn);return()=>{if(typeof win.removeEventListener==='function')win.removeEventListener('storage',fn);};}
 function summarise(a){const o={};a.forEach(x=>o[x.reason]=(o[x.reason]||0)+1);return o;}
 function runCommit(st,items,opt,wantSnapshot){
   for(let attempt=0;attempt<3;attempt++){
@@ -234,7 +278,12 @@ function stageAndPromote(st,opt){opt=opt||{};
 
 /* ---------- envelope ---------- */
 function exportEnvelope(st,opt){opt=opt||{};const l=loadCanonical(st);const s=l.state||empty();
-  const body={evidence:s.evidence,drafts:s.drafts,notes:s.notes,bookmarks:s.bookmarks,archive:s.archive,music:s.music.map(strip)};
+  const drafts=clone(s.drafts);
+  for(const it of liveDrafts(st)){const d=it.data;const t=drafts[d.key]||(drafts[d.key]={key:d.key,target:d.target,revisions:[]});
+    if(!t.revisions.some(r=>r.hash===d.hash))t.revisions.push({rev:d.rev,at:d.at,hash:d.hash,origin:d.origin,signature:d.signature,content:d.content});}
+  /* summary: caller-supplied required vs elective completion (kept separate, never blended) */
+  const summary=isObj(opt.summary)?clone(opt.summary):null;
+  const body={evidence:s.evidence,drafts,notes:s.notes,bookmarks:s.bookmarks,archive:s.archive,music:s.music.map(strip),summary};
   return JSON.stringify({format:FORMAT,version:ENV_VERSION,exportedAt:opt.now||Date.now(),checksum:hash(body),body});}
 function importEnvelope(st,text,opt){opt=opt||{};
   if(typeof text!=='string')return{ok:false,reason:'not-text'};
@@ -262,5 +311,5 @@ function rollback(st){try{st.removeItem(CANON_KEY);st.removeItem(STAGE_KEY);retu
 function appendItems(st,items,opt){return runCommit(st,items,opt||{},false);}
 function makeEvidence(o){return ev(Object.assign({origin:'academy',source:'academy-shell',at:Date.now()},o));}
 function makeNote(target,text,at){at=at||Date.now();return{kind:'note',origin:'academy',id:'N|academy|'+target+'|'+hash(text)+'|'+at,data:{target:String(target),text:String(text),origin:'academy',at}};}
-return{appendItems,makeEvidence,makeNote,CANON_KEY,STAGE_KEY,SNAP_PREFIX,LEGACY_KEYS:LEGACY.map(s=>s.key),inventory,validate,previewMigration,stageAndPromote,derive,resolveResume,validateCanonical,loadCanonical,exportEnvelope,importEnvelope,rollback,hash,stable};
+return{appendItems,makeEvidence,makeNote,CANON_KEY,STAGE_KEY,SNAP_PREFIX,EXAM_DRAFT_KEY,LAB_DRAFT_PREFIX,LEGACY_KEYS:LEGACY.map(s=>s.key),MAPPING,inventory,validate,previewMigration,stageAndPromote,derive,resolveResume,validateCanonical,loadCanonical,exportEnvelope,importEnvelope,rollback,hash,stable,stripMusic,liveDrafts,draftConflicts,onCanonicalChange};
 });

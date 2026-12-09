@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>earcheck harness</title>
+<style>body{font:16px system-ui,sans-serif;margin:0;padding:8px}#ec{max-width:100%}button,input{min-height:44px;margin:4px 0}</style>
+</head>
+<body><main id="main"><div id="ec"></div></main>
+<script src="../../app/audio/audio.js"></script>
+<script src="../../app/academy/earcheck.js"></script>
+<script>
+  // Query: ?noaudio=1 (no controller), ?seed=N&count=N (generated), ?items=lm (single level-match item preset).
+  var q = new URLSearchParams(location.search);
+  window.__evidence = [];
+  window.__audio = q.get('noaudio') ? null : AcademyAudio.create({
+    AudioContext: window.AudioContext || null,
+    manifest: [
+      { id: 'diag-pulse-110', kind: 'synthetic-diagnostic', label: 'Synthetic diagnostic tone (technical, not music)', license: 'generated-in-repo', loudnessCeilingDb: -18 }
+    ]
+  });
+  if (window.__audio) window.__audio.bindLifecycle(window, document);
+  var items;
+  if (q.get('items') === 'lm') {
+    items = [{ id: 'lm-1', type: 'level-match', version: 'ec-v1', prompt: 'Adjust the comparison trim until it matches.', stimulus: { baseHz: 440, offsetDb: -6 }, choices: null, answer: null }];
+  }
+  window.__ec = EarCheck.mount(document.getElementById('ec'), {
+    items: items,
+    seed: Number(q.get('seed') || 2),
+    count: Number(q.get('count') || 4),
+    audio: window.__audio,
+    lessonId: '06',
+    objectiveId: 'ear-test',
+    storage: window.localStorage,
+    onEvidence: function (e) { window.__evidence.push(e); }
+  });
+</script></body></html>

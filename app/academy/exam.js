@@ -1,8 +1,21 @@
 'use strict';
 /* Producer Academy stage exam (UMD). Pure helpers are node-testable; mount() needs a DOM.
    Rules: pass = >=85% overall AND >=50% correct in EVERY lesson of the stage (a global average must not hide a missing competency).
+   Objective rule (only when mount gets `itemMap`): every objective that has >=1 item in the exam bank must be demonstrated, i.e. at least
+   one item for it answered correctly. Objective of an item comes from app/data/item-map.json (itemId L<lesson>-C<nn> / L<lesson>-X<nn>).
+   Without `itemMap` the grade is the per-lesson rule only (legacy behaviour, rubricVersion 'exam-v1'); with it, rubricVersion 'exam-v2'.
    Timer = max(12, items) minutes, wall-clock deadline persisted in the draft so it keeps running while the page is closed.
-   Draft store key: producer-academy-exam-draft-v1 -> {v:1, drafts:{'<stageId>|<bankSig>':draft}, archive:[...]}. */
+   Draft store key: producer-academy-exam-draft-v1 -> {v:1, drafts:{'<stageId>|<bankSig>':draft}, archive:[...]}.
+
+   WIRING (for the shell owner; this file does not edit shell.js):
+     - Load app/data/item-map.json in the shell and pass it as `itemMap` to ExamView.mount(el,{...,itemMap}). Pass the whole JSON
+       document or a plain {itemId: objectiveId} object; both are accepted (see objectiveIndex). Omit it to keep legacy grading.
+     - Exam evidence (method 'exam', objectiveId 'exam:'+stageId, sigKey 'exam:'+stageId) carries outcome.unmetObjectives
+       [{objectiveId,lessonId}], outcome.demonstrated [objectiveId], outcome.objectiveMode 'item'|'lesson'. Passing evidence is
+       outcome.pass===true; examStatus() reads it, so the existing shell check needs no change.
+     - ExamView.statusFor(stageId, evidence, sig) -> {state:'none'|'failed'|'passed', score (percent|null), at (ms|null), reason?}
+       for the shell's status badge. Pass sig = ExamView.bankSignature(stage, lessons); omit it to ignore staleness.
+     - ReviewQueue (app/academy/review.js) reads the same evidence; see the wiring note at the top of that file. */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.ExamView=factory();})(typeof self!=='undefined'?self:this,function(){
 const DRAFT_KEY='producer-academy-exam-draft-v1',PASS_PCT=85,LESSON_MIN_PCT=50,ARCHIVE_MAX=20;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12,34 +25,56 @@ function shuffle(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;
 
 /* ---- bank ---- */
 function lessonList(stage,lessons){const m=Array.isArray(lessons)?Object.fromEntries(lessons.map(l=>[l.id,l])):(lessons||{});return(stage.legacyIds||[]).map(id=>m[id]).filter(Boolean);}
-function bankItems(stage,lessons){const out=[];
+/* item-map ids: lesson check i (0-based) -> L<lesson>-C<i+1>, exam-only item -> L<lesson>-X<i+1> (build-course.mjs). */
+const itemIdOf=(lessonId,i,exam)=>'L'+lessonId+(exam?'-X':'-C')+String(i+1).padStart(2,'0');
+/* Accepts the item-map.json document ({items:[{itemId,objectiveId}]}), an array of such records, or a plain {itemId: objectiveId} object.
+   Returns {itemId: objectiveId} or null when no map was given. */
+function objectiveIndex(itemMap){if(!itemMap)return null;const out={};
+  if(Array.isArray(itemMap)||Array.isArray(itemMap.items)){(Array.isArray(itemMap)?itemMap:itemMap.items).forEach(r=>{if(r&&r.itemId&&r.objectiveId)out[r.itemId]=String(r.objectiveId);});return out;}
+  Object.keys(itemMap).forEach(k=>{const v=itemMap[k];if(typeof v==='string')out[k]=v;else if(v&&typeof v.objectiveId==='string')out[k]=v.objectiveId;});
+  return out;}
+/* idx (from objectiveIndex) given: each item's objectives = [its mapped objective] and mapped=true/false. Without idx: legacy, the lesson's objectives. */
+function bankItems(stage,lessons,idx){const out=[];
+  const mk=(l,q,i,exam,lessonObjs)=>{const itemId=itemIdOf(l.id,i,exam),base={key:l.id+(exam?'-exam-':'-')+i,lesson:l.id,exam,itemId,q:q.q,correct:q.correct,options:q.options.slice(),explanation:q.explanation||''};
+    if(!idx)return Object.assign(base,{objectives:lessonObjs,mapped:false});const o=idx[itemId];return Object.assign(base,{objectives:o?[o]:[],mapped:!!o});};
   lessonList(stage,lessons).forEach(l=>{const obj=(l.objectives||[]).map(o=>typeof o==='string'?o:o.id);
-    (l.questions||[]).forEach((q,i)=>out.push({key:l.id+'-'+i,lesson:l.id,exam:false,q:q.q,correct:q.correct,options:q.options.slice(),explanation:q.explanation||'',objectives:obj}));
-    (l.examQuestions||[]).forEach((q,i)=>out.push({key:l.id+'-exam-'+i,lesson:l.id,exam:true,q:q.q,correct:q.correct,options:q.options.slice(),explanation:q.explanation||'',objectives:obj}));});
+    (l.questions||[]).forEach((q,i)=>out.push(mk(l,q,i,false,obj)));
+    (l.examQuestions||[]).forEach((q,i)=>out.push(mk(l,q,i,true,obj)));});
   return out;}
 function bankSignature(stage,lessons){const b=bankItems(stage,lessons);return b.length+':'+hash(b.map(x=>x.q+'|'+x.correct+'|'+x.options.join('/')).join('~'));}
 function minutesFor(n){return Math.max(12,n);}
 
 /* ---- attempt / grade ---- */
 function buildAttempt(bank,seed){seed=seed>>>0;
-  const items=shuffle(bank,seed).map(x=>({key:x.key,lesson:x.lesson,q:x.q,options:shuffle(x.options,(seed^parseInt(hash(x.key),16))>>>0),correct:x.correct,explanation:x.explanation,objectives:x.objectives||[]}));
-  return{seed,items,minutes:minutesFor(items.length)};}
+  const items=shuffle(bank,seed).map(x=>({key:x.key,lesson:x.lesson,itemId:x.itemId||null,q:x.q,options:shuffle(x.options,(seed^parseInt(hash(x.key),16))>>>0),correct:x.correct,explanation:x.explanation,objectives:x.objectives||[]}));
+  return{seed,items,minutes:minutesFor(items.length),objectiveMode:bank.some(b=>b.mapped)?'item':'lesson'};}
 function nextSeed(prev,now){let s=((now==null?Date.now():now)^Math.imul((prev>>>0)+1,2654435761))>>>0;if(s===(prev>>>0))s=(s+1)>>>0;return s||1;}
 /* answers: {itemKey: chosenOption}. */
-function grade(attempt,answers){answers=answers||{};const items=attempt.items,total=items.length;
-  const by={},obj={};let score=0;
+/* objectiveMode 'item' (attempt built from an item-mapped bank): every objective with >=1 item in the attempt must have >=1 correct answer.
+   objectiveMode 'lesson' (legacy): no objective requirement; byObjective is still reported. Unmapped items (item mode) count toward
+   overall and lesson coverage, and are reported in unmappedItems. */
+function grade(attempt,answers){answers=answers||{};const items=attempt.items,total=items.length,mode=attempt.objectiveMode||'lesson';
+  const by={},obj={},lessonOf={};let score=0;
   items.forEach(it=>{const ok=answers[it.key]===it.correct;if(ok)score++;
     const b=by[it.lesson]||(by[it.lesson]={lessonId:it.lesson,right:0,total:0});b.total++;if(ok)b.right++;
-    (it.objectives||[]).forEach(o=>{const c=obj[o]||(obj[o]={objectiveId:o,right:0,total:0});c.total++;if(ok)c.right++;});});
+    (it.objectives||[]).forEach(o=>{const c=obj[o]||(obj[o]={objectiveId:o,right:0,total:0});c.total++;if(ok)c.right++;if(!lessonOf[o])lessonOf[o]=it.lesson;});});
   Object.values(by).forEach(b=>{b.percent=b.total?Math.round(b.right/b.total*1000)/10:0;b.covered=b.total>0&&b.right*100>=LESSON_MIN_PCT*b.total;});
-  Object.values(obj).forEach(c=>{c.percent=c.total?Math.round(c.right/c.total*1000)/10:0;c.covered=c.total>0&&c.right*100>=LESSON_MIN_PCT*c.total;});
-  const overall=total>0&&score*100>=PASS_PCT*total,coverageOk=Object.values(by).every(b=>b.covered),passed=overall&&coverageOk;
+  Object.values(obj).forEach(c=>{c.percent=c.total?Math.round(c.right/c.total*1000)/10:0;c.covered=c.total>0&&c.right*100>=LESSON_MIN_PCT*c.total;c.demonstrated=c.right>=1;});
+  const overall=total>0&&score*100>=PASS_PCT*total,coverageOk=Object.values(by).every(b=>b.covered);
+  const required=mode==='item'?Object.keys(obj).filter(o=>obj[o].total>0):[];
+  const unmetObjectives=required.filter(o=>!obj[o].demonstrated).map(o=>({objectiveId:o,lessonId:lessonOf[o]||null}));
+  const demonstrated=required.filter(o=>obj[o].demonstrated);
+  const objectivesOk=unmetObjectives.length===0,passed=overall&&coverageOk&&objectivesOk;
+  const unmappedItems=mode==='item'?items.filter(it=>!(it.objectives||[]).length).length:0;
   const missed=items.filter(it=>answers[it.key]!==it.correct).map(it=>({key:it.key,lesson:it.lesson,q:it.q,chosen:answers[it.key]==null?null:answers[it.key],correct:it.correct,explanation:it.explanation}));
   const remediation=passed?[]:Object.values(by).filter(b=>b.right<b.total).map(b=>{const m=missed.filter(x=>x.lesson===b.lessonId);const below=!b.covered;
-    return{lessonId:b.lessonId,missed:m.length,total:b.total,belowCoverage:below,
-      text:(below?'Competency gap: only '+b.right+' of '+b.total+' correct (at least half is required in every lesson). ':'Missed '+m.length+' of '+b.total+'. ')+'Re-pass this lesson check, then retake.'};})
+    const objs=unmetObjectives.filter(u=>u.lessonId===b.lessonId).map(u=>u.objectiveId);
+    return{lessonId:b.lessonId,missed:m.length,total:b.total,belowCoverage:below,objectives:objs,
+      text:(below?'Competency gap: only '+b.right+' of '+b.total+' correct (at least half is required in every lesson). ':'Missed '+m.length+' of '+b.total+'. ')+
+        (objs.length?'Objective not yet shown: '+objs.join(', ')+' (needs one correct answer). ':'')+'Re-pass this lesson check, then retake.'};})
     .sort((a,b)=>(b.belowCoverage-a.belowCoverage)||(b.missed-a.missed)||a.lessonId.localeCompare(b.lessonId));
-  return{score,total,percent:total?Math.round(score/total*1000)/10:0,passed,overallOk:overall,coverageOk,byLesson:by,byObjective:obj,missed,remediation};}
+  return{score,total,percent:total?Math.round(score/total*1000)/10:0,passed,overallOk:overall,coverageOk,objectiveMode:mode,objectivesOk,
+    unmetObjectives,demonstrated,unmappedItems,byLesson:by,byObjective:obj,missed,remediation};}
 
 /* ---- drafts ---- */
 const dkey=(stageId,sig)=>stageId+'|'+sig;
@@ -66,20 +101,36 @@ const goodEv=(e,stageId,sig)=>e&&e.method==='exam'&&e.objectiveId==='exam:'+stag
 function lastExam(evidence,stageId,sig){const l=(evidence||[]).filter(e=>goodEv(e,stageId,sig));l.sort((a,b)=>(a.at||0)-(b.at||0));return l.length?l[l.length-1]:null;}
 function examStatus(evidence,stageId,sig,sigOf){evidence=evidence||[];const last=lastExam(evidence,stageId,sig),passed=evidence.some(e=>goodEv(e,stageId,sig)&&e.outcome.pass===true);
   let lock=null;
-  if(last&&!passed&&last.outcome.pass!==true){const cov=last.outcome.coverage||{};let need=Object.keys(cov).filter(id=>cov[id]<100);if(!need.length)need=Object.keys(cov);
+  if(last&&!passed&&last.outcome.pass!==true){const cov=last.outcome.coverage||{};let need=Object.keys(cov).filter(id=>cov[id]<100);
+    (last.outcome.unmetObjectives||[]).forEach(u=>{if(u&&u.lessonId&&!need.includes(u.lessonId))need.push(u.lessonId);});
+    if(!need.length)need=Object.keys(cov);
     if(need.length){const repassed=id=>evidence.some(e=>e.method==='quiz'&&e.lessonId===id&&e.outcome&&e.outcome.pass===true&&!e.recheck&&(!sigOf||e.signature===sigOf(id))&&(e.at||0)>(last.at||0));
       const pending=need.filter(id=>!repassed(id)),done=need.filter(repassed);if(pending.length)lock={pending,done,since:last.at||0};}}
   return{last,passed,lock};}
+/* Shell status badge. sig (current bank signature) optional: when given, evidence with another signature is stale and ignored
+   (state 'none', reason 'stale-signature'). A persisted pass stays 'passed' even if a later retake failed (retakes are allowed).
+   score = percent (0-100) of the relevant attempt. */
+function statusFor(stageId,evidence,sig){
+  const all=(evidence||[]).filter(e=>e&&e.method==='exam'&&e.objectiveId==='exam:'+stageId&&e.outcome&&typeof e.outcome==='object'&&!e.recheck);
+  const cur=sig==null?all:all.filter(e=>e.signature===sig);
+  const byAt=(a,b)=>(a.at||0)-(b.at||0);
+  const pct=e=>e.outcome.percent!=null?e.outcome.percent:(e.outcome.total?Math.round(e.outcome.score/e.outcome.total*1000)/10:null);
+  if(!cur.length)return sig!=null&&all.length?{state:'none',score:null,at:null,reason:'stale-signature'}:{state:'none',score:null,at:null};
+  const passing=cur.filter(e=>e.outcome.pass===true).sort(byAt);
+  if(passing.length){const p=passing[passing.length-1];return{state:'passed',score:pct(p),at:p.at||null};}
+  const l=cur.slice().sort(byAt).pop();return{state:'failed',score:pct(l),at:l.at||null};}
 
-const api={lastExam,examStatus,DRAFT_KEY,PASS_PCT,LESSON_MIN_PCT,bankItems,bankSignature,minutesFor,buildAttempt,nextSeed,grade,readStore,writeStore,resolveDraft,newDraft,timeState,announceMark,fmt,shuffle,esc};
+const api={lastExam,examStatus,statusFor,DRAFT_KEY,PASS_PCT,LESSON_MIN_PCT,bankItems,bankSignature,objectiveIndex,itemIdOf,minutesFor,buildAttempt,nextSeed,grade,readStore,writeStore,resolveDraft,newDraft,timeState,announceMark,fmt,shuffle,esc};
 if(typeof document==='undefined')return api;
 
 /* ---- UI ---- */
 /* opts: {stage, lessons, evidenceApi:{makeEvidence(o), append(items)}, onDone(result), storage?, now?(), titles?:{id:title},
-   evidence?():array (canonical evidence, enables last-result card + retake lock), sigOf?(lessonId):string (current quiz bank signature)} */
+   evidence?():array (canonical evidence, enables last-result card + retake lock), sigOf?(lessonId):string (current quiz bank signature),
+   itemMap?: app/data/item-map.json document (or {itemId:objectiveId}); enables the per-objective rule} */
 function mount(el,o){
   const st=o.storage||localStorage,now=o.now||Date.now,stage=o.stage;
-  const lessons=lessonList(stage,o.lessons),bank=bankItems(stage,o.lessons),sig=bankSignature(stage,o.lessons);
+  const lessons=lessonList(stage,o.lessons),bank=bankItems(stage,o.lessons,objectiveIndex(o.itemMap)),sig=bankSignature(stage,o.lessons);
+  const itemMode=bank.some(b=>b.mapped);
   const title=id=>(o.titles&&o.titles[id])||((lessons.find(l=>l.id===id)||{}).title)||('Lesson '+id);
   let draft=null,attempt=null,tick=0,prevRem=Infinity,review=false,confirmSubmit=false,notice='',first=true;
   const status=()=>o.evidence?examStatus(o.evidence(),stage.id,sig,o.sigOf):{last:null,passed:false,lock:null};
@@ -100,6 +151,7 @@ function mount(el,o){
 <article><h2>Coverage</h2><p>${bank.length} questions drawn from ${lessons.length} lessons:</p><ul>${lessons.map(l=>`<li>${esc(l.title)} <span class="pill">${bank.filter(b=>b.lesson===l.id).length} items</span></li>`).join('')}</ul></article>
 <article><h2>Conditions</h2><ul><li>Time: <b>${mins} minutes</b>. The clock keeps running if you close this page; an expired attempt is submitted automatically with the answers saved so far.</li>
 <li>To pass you need <b>${PASS_PCT}% overall</b> and at least <b>${LESSON_MIN_PCT}% correct in every lesson</b>; a strong average cannot cover a lesson you have not understood.</li>
+${itemMode?'<li>Every objective tested in this exam must be shown: at least one correct answer for each objective.</li>':''}
 <li>No answers or feedback are shown until you submit. After submitting you see an explanation for every missed question and which lessons to review.</li>
 <li>Answers are saved only on this device (browser storage) as you go. Clearing site data or switching browser loses an attempt in progress. Nothing is sent over the network.</li>
 <li>Nothing is submitted by choosing an answer. You can flag questions, jump around and change answers until you confirm.</li></ul></article>
@@ -138,13 +190,15 @@ ${confirmSubmit?`<div class="callout" role="alertdialog" aria-labelledby="ex-cq"
   function submit(auto){stop();if(!draft)return;const res=grade(attempt,draft.answers),seed=draft.seed;drop();
     const s=readStore(st);s.archive.push(Object.assign({},draft,{archivedAt:now(),archiveReason:'submitted'}));s.archive=s.archive.slice(-ARCHIVE_MAX);writeStore(st,s);
     const cov={};Object.values(res.byLesson).forEach(b=>cov[b.lessonId]=b.percent);
-    const out={pass:res.passed,score:res.score,total:res.total,percent:res.percent,coverage:cov};
-    try{const api=o.evidenceApi;if(api){api.append([api.makeEvidence({lessonId:null,objectiveId:'exam:'+stage.id,attemptId:'exam-'+stage.id+'-'+seed+'-'+now(),method:'exam',signature:sig,sigKey:'exam:'+stage.id,rubricVersion:'exam-v1',itemVersion:sig,outcome:out})]);}}catch(e){notice='Result could not be saved: '+e.message;}
+    const out={pass:res.passed,score:res.score,total:res.total,percent:res.percent,coverage:cov,objectiveMode:res.objectiveMode,
+      unmetObjectives:res.unmetObjectives,demonstrated:res.demonstrated};
+    try{const api=o.evidenceApi;if(api){api.append([api.makeEvidence({lessonId:null,objectiveId:'exam:'+stage.id,attemptId:'exam-'+stage.id+'-'+seed+'-'+now(),method:'exam',signature:sig,sigKey:'exam:'+stage.id,rubricVersion:res.objectiveMode==='item'?'exam-v2':'exam-v1',itemVersion:sig,outcome:out})]);}}catch(e){notice='Result could not be saved: '+e.message;}
     el._lastSeed=seed;draft=null;attempt=null;results(res,auto);o.onDone&&o.onDone(Object.assign({stageId:stage.id,auto:!!auto},out,{remediation:res.remediation}));}
   function results(r,auto,when){const lk=status().lock;
     el.innerHTML=`<p class="eyebrow">Exam results</p><h1 id="ex-h" tabindex="-1">${r.passed?'Stage exam passed':'Not passed yet'}</h1>
-<article role="status"><h2>${r.score}/${r.total} · ${r.percent}%</h2>${when?`<p class="obj">Submitted ${esc(new Date(when).toLocaleString())}. This summary was restored from this device.</p>`:''}<p>${auto?'The time ran out, so your saved answers were submitted. ':''}Needed: ${PASS_PCT}% overall${r.overallOk?' (met)':' (not met)'} and ${LESSON_MIN_PCT}% in every lesson${r.coverageOk?' (met)':' (not met)'}.</p>${notice?`<p class="callout">${esc(notice)}</p>`:''}</article>
+<article role="status"><h2>${r.score}/${r.total} · ${r.percent}%</h2>${when?`<p class="obj">Submitted ${esc(new Date(when).toLocaleString())}. This summary was restored from this device.</p>`:''}<p>${auto?'The time ran out, so your saved answers were submitted. ':''}Needed: ${PASS_PCT}% overall${r.overallOk?' (met)':' (not met)'} and ${LESSON_MIN_PCT}% in every lesson${r.coverageOk?' (met)':' (not met)'}${r.objectiveMode==='item'?` and at least one correct answer for every objective${r.objectivesOk?' (met)':' (not met)'}`:''}.</p>${notice?`<p class="callout">${esc(notice)}</p>`:''}</article>
 <article><h2>By lesson</h2><table><thead><tr><th scope="col">Lesson</th><th scope="col">Correct</th><th scope="col">Coverage</th><th scope="col"></th></tr></thead><tbody>${lessons.map(l=>{const b=r.byLesson[l.id]||{right:0,total:0,percent:0,covered:false};return `<tr><th scope="row">${esc(l.title)}</th><td>${b.right}/${b.total} (${b.percent}%)</td><td>${b.covered?'Met':'Below 50%'}</td><td><a href="#/lesson/${esc(l.id)}">Review lesson</a></td></tr>`;}).join('')}</tbody></table></article>
+${r.objectiveMode==='item'?`<article><h2>${r.objectivesOk?'All tested objectives shown':'Objectives not yet shown'}</h2>${r.objectivesOk?'':`<ul>${r.unmetObjectives.map(u=>`<li>${esc(u.objectiveId)}${u.lessonId?`: <a href="#/lesson/${esc(u.lessonId)}">${esc(title(u.lessonId))}</a>`:''}</li>`).join('')}</ul>`}</article>`:''}
 ${r.remediation.length?`<article><h2>Re-pass these lessons</h2><ul>${r.remediation.map(x=>`<li><a href="#/lesson/${esc(x.lessonId)}">${esc(title(x.lessonId))}</a>: ${esc(x.text)}</li>`).join('')}</ul></article>`:''}
 <article><h2>${r.missed.length?'Questions to review':'All questions correct'}</h2>${r.missed.map(m=>`<div class="ex-miss"><p><b>${esc(m.q)}</b></p><p>Your answer: ${m.chosen==null?'<i>not answered</i>':esc(m.chosen)}. Correct answer: <b>${esc(m.correct)}</b>.</p><p>${esc(m.explanation)} <a href="#/lesson/${esc(m.lesson)}">Review lesson</a></p></div>`).join('')}</article>
 ${lk&&!r.passed?lockHtml(lk):''}${lk&&!r.passed?'':`<p><button class="primary" id="ex-retake">${r.passed?'Take it again':'Retake with a new question order'}</button></p>`}`;

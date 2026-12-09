@@ -32,6 +32,11 @@ function progress(x,s){s=s||emptyState();
   return{required:sum(true),elective:sum(false),stages,counts:{evidence:s.evidence.length,attempts,drafts:Object.keys(s.drafts).length,notes:s.notes.length,bookmarks:s.bookmarks.length,archive:s.archive.length,methods}};}
 
 /* ---------- import preview (never writes the real storage) ---------- */
+/* Save-path messages (notes, bookmarks). A failed save never leaves a partial write behind. */
+const SAVE_REASONS={quota:'This browser has no room left to save. Nothing was changed.',conflict:'Your progress changed in another tab. Try again.','canonical-corrupt':'Your saved progress could not be read, so nothing was saved.','staging-invalid':'The save could not be verified, so nothing was saved.','promote-readback-failed':'The save could not be confirmed, so nothing was saved.','write-error':'The browser refused the save. Nothing was changed.'};
+const saveMsg=r=>SAVE_REASONS[r]||('Could not save ('+r+').');
+/* Draft conflicts after an import: both versions are kept in the canonical record (never overwritten). */
+function conflictsIn(state){return AS.draftConflicts?AS.draftConflicts(state).length:0;}
 function previewImport(x,text){
   if(typeof text!=='string')return{ok:false,reason:'not-text',message:msg('not-text')};
   if(!text.trim())return{ok:false,reason:'empty',message:msg('empty')};
@@ -39,8 +44,38 @@ function previewImport(x,text){
   const raw=AS.loadCanonical?x.st.getItem(AS.CANON_KEY):null;const mem=MemStorage(raw!=null?{[AS.CANON_KEY]:raw}:{});
   const r=AS.importEnvelope(mem,text,Object.assign({},x.op,{maxBytes:x.op.maxBytes||MAX_BYTES,now:x.now}));
   if(!r.ok)return{ok:false,reason:r.reason,message:msg(r.reason,ver)};
-  return{ok:true,counts:r.counts,wouldChange:!!r.changed};}
-function applyImport(x,text){const r=AS.importEnvelope(x.st,text,Object.assign({},x.op,{maxBytes:x.op.maxBytes||MAX_BYTES,now:x.now}));return r.ok?r:Object.assign({},r,{message:msg(r.reason)});}
+  const after=AS.loadCanonical(mem).state;
+  return{ok:true,counts:r.counts,wouldChange:!!r.changed,draftConflicts:conflictsIn(after)};}
+function applyImport(x,text){const r=AS.importEnvelope(x.st,text,Object.assign({},x.op,{maxBytes:x.op.maxBytes||MAX_BYTES,now:x.now}));
+  if(!r.ok)return Object.assign({},r,{message:msg(r.reason)});
+  r.draftConflicts=conflictsIn(AS.loadCanonical(x.st).state);return r;}
+
+/* ---------- music library: IndexedDB metadata only (never audio bytes) ---------- */
+const MUSIC_DB='producer-academy-music',MUSIC_STORE='tracks';
+function musicUnavailable(reason){const text={'indexeddb-missing':'This browser does not provide IndexedDB, so the music library cannot be listed here.','open-failed':'The music library could not be opened.','read-failed':'The music library could not be read.','timeout':'The music library did not respond in time.'};
+  return{available:false,present:false,reason,tracks:[],totalBytes:0,message:(text[reason]||'The music library is unavailable.')+' Audio files are never included in exports.'};}
+/* Read-only: never creates or upgrades the database. Resolves, never rejects. */
+function readMusicMetadata(idb,opts){opts=opts||{};return new Promise(resolve=>{
+  if(!idb||typeof idb.open!=='function')return resolve(musicUnavailable('indexeddb-missing'));
+  let done=false;const fin=r=>{if(!done){done=true;clearTimeout(timer);resolve(r);}};
+  const timer=setTimeout(()=>fin(musicUnavailable('timeout')),opts.timeoutMs||4000);
+  const exists=typeof idb.databases==='function'?Promise.resolve().then(()=>idb.databases()).then(l=>l.some(d=>d&&d.name===MUSIC_DB),()=>true):Promise.resolve(true);
+  exists.then(has=>{
+    if(!has)return fin({available:true,present:false,reason:null,tracks:[],totalBytes:0,message:'No music library is stored in this browser.'});
+    let req;try{req=idb.open(MUSIC_DB);}catch(e){return fin(musicUnavailable('open-failed'));}
+    req.onupgradeneeded=()=>{try{req.transaction.abort();}catch(e){}};
+    req.onerror=()=>fin(musicUnavailable('open-failed'));
+    req.onsuccess=()=>{const db=req.result;
+      try{if(!db.objectStoreNames.contains(MUSIC_STORE)){db.close();return fin({available:true,present:true,reason:null,tracks:[],totalBytes:0,message:'The music library is empty.'});}
+        const tx=db.transaction(MUSIC_STORE,'readonly');const rows=[];const cur=tx.objectStore(MUSIC_STORE).openCursor();
+        cur.onsuccess=()=>{const c=cur.result;if(c){rows.push(AS.stripMusic(c.value));c.continue();}};
+        tx.oncomplete=()=>{db.close();const tracks=rows;fin({available:true,present:true,reason:null,tracks,totalBytes:tracks.reduce((a,t)=>a+(Number(t.bytes)||0),0),message:tracks.length?'Music library: '+tracks.length+' tracks.':'The music library is empty.'});};
+        tx.onerror=tx.onabort=()=>{try{db.close();}catch(e){}fin(musicUnavailable('read-failed'));};
+      }catch(e){try{db.close();}catch(_){}fin(musicUnavailable('read-failed'));}};
+  });});}
+/* Separate metadata-only export. The envelope itself never carries audio, and this file states that it does not. */
+function exportMusicMetadata(tracks,now){const list=(Array.isArray(tracks)?tracks:[]).map(t=>AS.stripMusic(t));
+  const body={tracks:list};return JSON.stringify({format:'producer-academy-music-metadata',version:1,exportedAt:now||Date.now(),audio:'excluded',checksum:AS.hash(body),body});}
 function readFileText(f){if(f.text)return f.text();return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result));fr.onerror=()=>rej(fr.error);fr.readAsText(f);});}
 function snapshotsOf(x){const keys=[];try{for(let i=0;i<x.st.length;i++){const k=x.st.key(i);if(k&&k.indexOf(AS.SNAP_PREFIX)===0)keys.push(k);}}catch(e){}
   return keys.sort().map(k=>{let t=null,n=0,skipped=0;try{const j=JSON.parse(x.st.getItem(k));t=j.takenAt;n=Object.keys(j.keys||{}).length;skipped=Object.keys(j.skipped||{}).length;}catch(e){}return{key:k,takenAt:t,keys:n,skipped};});}
@@ -68,7 +103,10 @@ function bmLabel(b){const v=b.value;if(isObj(v)&&typeof v.label==='string'&&v.la
 
 /* ---------- Progress page ---------- */
 function dl(name,text,mime){const url=URL.createObjectURL(new Blob([text],{type:mime||'application/json'}));const a=h('a',{href:url,download:name});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function mountProgress(el,o){const x=ctxOf(o);let pending=null;
+function winOf(o){return (o&&o.win)||(typeof window!=='undefined'?window:null);}
+function idbOf(o){if(o&&o.idb)return o.idb;const w=winOf(o);return (w&&w.indexedDB)||(typeof indexedDB!=='undefined'?indexedDB:undefined);}
+function musicText(info){if(!info)return 'Checking the music library (metadata only)...';if(!info.available)return info.message;return info.message+(info.tracks.length?' About '+Math.round(info.totalBytes/1024)+' KB in total. Only names, sizes and dates are listed; audio is never exported.':'');}
+function mountProgress(el,o){const x=ctxOf(o);let pending=null;let musicInfo=null;
   function render(){const {state,error}=load(x);const P=progress(x,state);el.textContent='';
     const root=h('section',{class:'portability','aria-labelledby':'pt-h'});
     root.appendChild(h('h1',{id:'pt-h',text:'Progress and portability'}));
@@ -82,9 +120,15 @@ function mountProgress(el,o){const x=ctxOf(o);let pending=null;
     const c=P.counts;
     root.appendChild(h('h2',{text:'Retained evidence'}));
     root.appendChild(h('p',{class:'retained',text:c.evidence+' evidence records from '+c.attempts+' attempts ('+(Object.keys(c.methods).map(m=>m+' '+c.methods[m]).join(', ')||'none yet')+'); '+c.drafts+' drafts; '+c.notes+' notes; '+c.bookmarks+' bookmarks; '+c.archive+' archived entries.'}));
+    const conflicts=AS.draftConflicts(state).length;
+    if(conflicts)root.appendChild(h('p',{class:'obj',id:'pt-conflicts',role:'status',text:conflicts+' saved draft(s) have conflicting versions. Both versions are kept; nothing was overwritten.'}));
+    root.appendChild(h('h2',{text:'Music library'}));
+    const mb=h('div',{id:'pt-music',class:'card','aria-live':'polite'});mb.appendChild(h('p',{class:'obj',text:musicText(musicInfo)}));
+    if(musicInfo&&musicInfo.tracks&&musicInfo.tracks.length)mb.appendChild(h('button',{class:'ghost',id:'pt-music-export',type:'button',text:'Export music list (metadata only)',onclick:()=>{const d=new Date(x.now||Date.now()).toISOString().slice(0,10);dl('producer-academy-music-metadata-'+d+'.json',exportMusicMetadata(musicInfo.tracks,x.now));status.textContent='Exported metadata for '+musicInfo.tracks.length+' tracks. No audio was included.';}}));
+    root.appendChild(mb);
     root.appendChild(h('h2',{text:'Export and import'}));
     const status=h('p',{id:'pt-status',role:'status','aria-live':'polite'});
-    const exp=h('button',{class:'primary',id:'pt-export',type:'button',disabled:!!error,text:'Export progress',onclick:()=>{try{const t=AS.exportEnvelope(x.st,{now:x.now});const d=new Date(x.now||Date.now()).toISOString().slice(0,10);dl('producer-academy-progress-'+d+'.json',t);status.textContent='Exported '+c.evidence+' evidence records, '+c.notes+' notes. Audio files are never included.';}catch(e){status.textContent='Export failed: '+e.message;}}});
+    const exp=h('button',{class:'primary',id:'pt-export',type:'button',disabled:!!error,text:'Export progress',onclick:()=>{try{const t=AS.exportEnvelope(x.st,{now:x.now,summary:{required:P.required,elective:P.elective}});const d=new Date(x.now||Date.now()).toISOString().slice(0,10);dl('producer-academy-progress-'+d+'.json',t);status.textContent='Exported '+c.evidence+' evidence records, '+c.notes+' notes, '+Object.keys(JSON.parse(t).body.drafts).length+' drafts. Required '+P.required.pct+'%, electives '+P.elective.pct+'% (kept separate). Audio files are never included.';}catch(e){status.textContent='Export failed: '+e.message;}}});
     const fin=h('input',{type:'file',id:'pt-file',accept:'application/json,.json','aria-label':'Choose a progress export to import'});
     const prev=h('div',{id:'pt-preview',class:'card',hidden:true,'aria-live':'polite'});
     fin.onchange=()=>{const f=fin.files&&fin.files[0];pending=null;prev.hidden=false;prev.textContent='';
@@ -92,9 +136,9 @@ function mountProgress(el,o){const x=ctxOf(o);let pending=null;
       if(f.size>(x.op.maxBytes||MAX_BYTES)){prev.appendChild(h('div',{class:'fb bad',role:'alert',text:msg('oversized')}));return;}
       readFileText(f).then(t=>{const p=previewImport(x,t);prev.textContent='';
         if(!p.ok){prev.appendChild(h('div',{class:'fb bad',role:'alert',text:p.message}));return;}
-        const k=p.counts;prev.appendChild(h('p',{class:'pv-counts',text:'Preview (nothing saved yet): '+k.imported+' imported, '+k.duplicate+' duplicate, '+k.recheck+' to re-check, '+k.unresolved+' unresolved.'}));
+        const k=p.counts;prev.appendChild(h('p',{class:'pv-counts',text:'Preview (nothing saved yet): '+k.imported+' imported, '+k.duplicate+' duplicate, '+k.recheck+' to re-check, '+k.unresolved+' unresolved.'+(p.draftConflicts?' '+p.draftConflicts+' draft(s) with conflicting versions: both kept.':'')}));
         prev.appendChild(h('p',{class:'obj',text:p.wouldChange?'Duplicates are skipped. Re-check items keep their history but must be re-done before they count. Unresolved items are archived with an explanation.':'Everything in this file is already in your progress; importing would change nothing.'}));
-        if(p.wouldChange){pending=t;prev.appendChild(h('button',{class:'primary',id:'pt-confirm',type:'button',text:'Confirm import',onclick:()=>{const r=applyImport(x,pending);pending=null;if(!r.ok){prev.textContent='';prev.appendChild(h('div',{class:'fb bad',role:'alert',text:r.message}));return;}render();const s2=document.getElementById('pt-status');if(s2)s2.textContent='Imported '+r.counts.imported+', skipped '+r.counts.duplicate+' duplicates, '+r.counts.recheck+' to re-check, '+r.counts.unresolved+' archived.';}}));}
+        if(p.wouldChange){pending=t;prev.appendChild(h('button',{class:'primary',id:'pt-confirm',type:'button',text:'Confirm import',onclick:()=>{const r=applyImport(x,pending);pending=null;if(!r.ok){prev.textContent='';prev.appendChild(h('div',{class:'fb bad',role:'alert',text:r.message}));return;}render();const s2=document.getElementById('pt-status');if(s2)s2.textContent='Imported '+r.counts.imported+', skipped '+r.counts.duplicate+' duplicates, '+r.counts.recheck+' to re-check, '+r.counts.unresolved+' archived'+(r.draftConflicts?', '+r.draftConflicts+' draft conflict(s) kept in full':'')+'.';}}));}
         prev.appendChild(h('button',{class:'ghost',id:'pt-cancel',type:'button',text:'Cancel',onclick:()=>{pending=null;fin.value='';prev.hidden=true;prev.textContent='';}}));
       },e=>{prev.appendChild(h('div',{class:'fb bad',role:'alert',text:'Could not read the file: '+(e&&e.message||e)}));});};
     root.appendChild(h('div',null,[exp,' ',h('label',{for:'pt-file',text:'Import progress file'}),fin]));
@@ -109,7 +153,12 @@ function mountProgress(el,o){const x=ctxOf(o);let pending=null;
     const sn=snapshotsOf(x);root.appendChild(h('h2',{text:'Snapshots'}));
     root.appendChild(sn.length?h('ul',{id:'pt-snaps'},sn.map(s=>h('li',{text:(s.takenAt?new Date(s.takenAt).toISOString():s.key)+' · '+s.keys+' legacy keys'+(s.skipped?' · '+s.skipped+' too large to copy':'')}))):h('p',{id:'pt-snaps',class:'obj',text:'No snapshots yet. One is taken automatically before an earlier-version import.'}));
     el.appendChild(root);}
-  render();return{refresh:render,destroy:()=>{el.textContent='';}};}
+  let gone=false;
+  /* another tab wrote progress: re-render from storage (the write path already re-reads before it writes) */
+  const unsub=AS.onCanonicalChange(winOf(o),x.st,()=>{if(!gone)render();});
+  render();
+  readMusicMetadata(idbOf(o)).then(i=>{musicInfo=i;if(!gone)render();});
+  return{refresh:render,destroy:()=>{gone=true;unsub();el.textContent='';}};}
 
 /* ---------- Notes & bookmarks page ---------- */
 function mountNotes(el,o){const x=ctxOf(o);let filter='';const known=new Set(x.ids.map(String));
@@ -121,7 +170,7 @@ function mountNotes(el,o){const x=ctxOf(o);let filter='';const known=new Set(x.i
     search.oninput=()=>{filter=search.value;const pos=search.selectionStart;render();const n=document.getElementById('nt-filter');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};
     root.appendChild(search);
     const live=h('p',{id:'nt-status',role:'status','aria-live':'polite'});
-    const say=(r,ok)=>{const m=r.ok===false?'Could not save ('+(r.reason||'error')+').':ok;render();document.getElementById('nt-status').textContent=m;};
+    const say=(r,ok)=>{const m=r.ok===false?saveMsg(r.reason):ok;render();const n=document.getElementById('nt-status');if(n)n.textContent=m;};
     const link=(id,txt)=>h('a',{href:'#/lesson/'+id,text:txt||((titleOf(x,id)||'Lesson '+id))});
     /* notes */
     root.appendChild(h('h2',{text:'Notes'}));
@@ -149,7 +198,8 @@ function mountNotes(el,o){const x=ctxOf(o);let filter='';const known=new Set(x.i
     root.appendChild(h('p',{class:'obj',text:'These items point at lessons or targets that are not in the current course. They are kept safely and never deleted automatically, but they cannot be linked.'}));
     root.appendChild(items.length?h('ul',{class:'res',id:'nt-unresolved'},items.map(i=>h('li',null,[h('span',{class:'pill',text:i.what}),' ',h('b',{text:i.where}),h('div',{class:'obj',text:i.why}),i.text?h('div',{style:'white-space:pre-wrap',text:i.text.length>300?i.text.slice(0,300)+'…':i.text}):null]))):h('p',{id:'nt-unresolved',class:'obj',text:'None.'}));
     root.appendChild(live);el.appendChild(root);}
-  render();return{refresh:render,destroy:()=>{el.textContent='';}};}
+  const unsub=AS.onCanonicalChange(winOf(o),x.st,()=>{if(!gone)render();});let gone=false;
+  render();return{refresh:render,destroy:()=>{gone=true;unsub();el.textContent='';}};}
 
-return{mountProgress,mountNotes,progress,previewImport,applyImport,snapshotsOf,makeBookmark,addBookmark,updateBookmark,deleteBookmark,MemStorage,ctxOf};
+return{mountProgress,mountNotes,progress,previewImport,applyImport,snapshotsOf,makeBookmark,addBookmark,updateBookmark,deleteBookmark,MemStorage,ctxOf,readMusicMetadata,exportMusicMetadata,saveMsg,REASONS};
 });

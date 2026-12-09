@@ -49,4 +49,52 @@ t('bookmark add/edit/delete: canonical item shape, valid state, idempotent id',(
 t('bookmark on a profile with no canonical creates it',()=>{const st=new FakeStorage();assert(PT.addBookmark(X(st),'01','x').ok);assert.strictEqual(AS.loadCanonical(st).state.bookmarks.length,1);
  const st2=new FakeStorage();assert(PT.deleteBookmark(X(st2),'zz').ok);assert.strictEqual(AS.validateCanonical(AS.loadCanonical(st2).state),null);});
 t('corrupt canonical: bookmark write refuses, bytes untouched',()=>{const st=new FakeStorage({[AS.CANON_KEY]:'{oops'});const r=PT.addBookmark(X(st),'01','x');assert.strictEqual(r.ok,false);assert.strictEqual(st.d.get(AS.CANON_KEY),'{oops');});
-console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
+/* ---- A1.7 music IndexedDB metadata (fake IDB; never creates the database) ---- */
+function fakeIDB(spec){spec=spec||{};const calls={open:0,upgrade:0,aborted:0};
+  const idb={calls,open(name){calls.open++;const req={};const db=(spec.dbs||{})[name];
+    setTimeout(()=>{
+      if(spec.failOpen){req.error=new Error('blocked');return req.onerror&&req.onerror();}
+      if(spec.never)return;
+      if(!db){calls.upgrade++;req.transaction={abort(){calls.aborted++;}};req.onupgradeneeded&&req.onupgradeneeded();req.error=new Error('AbortError');return req.onerror&&req.onerror();}
+      req.result={objectStoreNames:{contains:s=>!!db.stores[s]},close(){db.closed=true;},transaction(store){const rows=db.stores[store]||[];const tx={};
+        if(spec.failRead){setTimeout(()=>tx.onerror&&tx.onerror(),0);return tx;}
+        tx.objectStore=()=>({openCursor(){const cr={};let i=0;const step=()=>setTimeout(()=>{cr.result=i<rows.length?{value:rows[i],continue(){i++;step();}}:null;cr.onsuccess&&cr.onsuccess();if(!cr.result)setTimeout(()=>tx.oncomplete&&tx.oncomplete(),0);},0);step();return cr;}});
+        return tx;}};
+      req.onsuccess&&req.onsuccess();},0);
+    return req;}};
+  if(!spec.noDatabases)idb.databases=()=>Promise.resolve(Object.keys(spec.dbs||{}).map(name=>({name})));
+  return idb;}
+const musicRows=[{id:1,name:'loop one',type:'audio/wav',size:4096,added:1000,blob:{size:4096,type:'audio/wav'}},{id:2,name:'loop two',type:'audio/mpeg',size:1024,added:2000,blob:'AAAA'}];
+const musicDb={stores:{tracks:musicRows}};
+const later=(f)=>new Promise(r=>setTimeout(()=>r(f()),5));
+(async()=>{
+ const results=[];const tt=async(name,fn)=>{try{await fn();pass++;console.log('  ok  '+name);}catch(e){fail++;console.log('FAIL  '+name+'\n      '+(e.stack||e.message).split('\n').slice(0,3).join('\n      '));}};
+ await tt('music metadata: no IndexedDB -> graceful unavailable result, no throw',async()=>{const m=await PT.readMusicMetadata(undefined);assert.strictEqual(m.available,false);assert.strictEqual(m.reason,'indexeddb-missing');assert(/IndexedDB/.test(m.message));assert.deepStrictEqual(m.tracks,[]);});
+ await tt('music metadata: lists names, sizes and dates only; no blob or audio bytes; reads without writes',async()=>{const idb=fakeIDB({dbs:{'producer-academy-music':musicDb}});const m=await PT.readMusicMetadata(idb);
+   assert.strictEqual(m.available,true);assert.strictEqual(m.present,true);assert.strictEqual(m.tracks.length,2);assert.strictEqual(m.totalBytes,5120);
+   assert.deepStrictEqual(m.tracks[0],{trackId:1,name:'loop one',type:'audio/wav',bytes:4096,addedAt:1000});assert(!/blob|AAAA/.test(JSON.stringify(m)));
+   assert.strictEqual(idb.calls.upgrade,0);assert.strictEqual(musicDb.closed,true);assert.strictEqual(musicRows.length,2,'source rows changed');});
+ await tt('music metadata: database absent -> nothing created, open never called',async()=>{const idb=fakeIDB({dbs:{}});const m=await PT.readMusicMetadata(idb);assert.strictEqual(m.present,false);assert.strictEqual(m.available,true);assert.strictEqual(idb.calls.open,0);});
+ await tt('music metadata: absent database without databases() is aborted during upgrade, nothing created',async()=>{const spec={dbs:{},noDatabases:true};const idb=fakeIDB(spec);const m=await PT.readMusicMetadata(idb);assert.strictEqual(m.available,false);assert.strictEqual(m.reason,'open-failed');assert.strictEqual(idb.calls.aborted,1);assert.deepStrictEqual(spec.dbs,{});});
+ await tt('music metadata: store missing -> empty library; open/read failures and timeout reported',async()=>{
+   const e=await PT.readMusicMetadata(fakeIDB({dbs:{'producer-academy-music':{stores:{}}}}));assert.strictEqual(e.available,true);assert.strictEqual(e.tracks.length,0);
+   const o=await PT.readMusicMetadata(fakeIDB({dbs:{'producer-academy-music':musicDb},failOpen:true}));assert.strictEqual(o.reason,'open-failed');
+   const r=await PT.readMusicMetadata(fakeIDB({dbs:{'producer-academy-music':musicDb},failRead:true}));assert.strictEqual(r.reason,'read-failed');
+   const t=await PT.readMusicMetadata(fakeIDB({dbs:{'producer-academy-music':musicDb},never:true}),{timeoutMs:20});assert.strictEqual(t.reason,'timeout');});
+ await tt('music export: separate metadata-only file that declares audio excluded',async()=>{const env=PT.exportMusicMetadata(musicRows,77);const j=JSON.parse(env);assert.strictEqual(j.format,'producer-academy-music-metadata');assert.strictEqual(j.audio,'excluded');assert.strictEqual(j.body.tracks.length,2);assert(!/blob|AAAA/.test(env));assert.strictEqual(j.checksum,AS.hash(j.body));});
+ // ---- A1.4/A1.5 import: quota with no partial write; conflicts reported in preview and on apply
+ await tt('quota on import: message in context, no key added, removed or changed',async()=>{const src=seeded(),env=AS.exportEnvelope(src,{now:5});const q=new FakeStorage({'producer-academy-v4':J(reader4)});
+   const orig=q.setItem.bind(q);q.setItem=(k,v)=>{if(k===AS.CANON_KEY||k===AS.STAGE_KEY){const e=new Error('The quota has been exceeded.');e.name='QuotaExceededError';throw e;}orig(k,v);};
+   const before=J([...q.d.entries()]);const r=PT.applyImport(X(q),env);assert.strictEqual(r.ok,false);assert.strictEqual(r.reason,'quota');assert(/no room left to store the import/.test(r.message),r.message);
+   assert.strictEqual(J([...q.d.entries()]),before,'partial write after quota');assert.strictEqual(q.d.has(AS.STAGE_KEY),false);});
+ await tt('save quota (bookmark) gives in-context save message and writes nothing',async()=>{const q=new FakeStorage(Object.assign({},{'producer-academy-v4':J(reader4)}));assert(AS.stageAndPromote(q,OP).ok);
+   const orig=q.setItem.bind(q);q.setItem=(k,v)=>{if(k===AS.STAGE_KEY){const e=new Error('quota');e.name='QuotaExceededError';throw e;}orig(k,v);};
+   const before=J([...q.d.entries()]);const r=PT.addBookmark(X(q),'02','x');assert.strictEqual(r.reason,'quota');assert(/no room left to save/.test(PT.saveMsg('quota')));assert.strictEqual(J([...q.d.entries()]),before);});
+ await tt('draft conflicts: preview reports them without writing; apply reports them and keeps both versions',async()=>{
+   const dst=new FakeStorage({'producer-academy-w01-practice-v1':J({'03':{practice:{at:10,revision:3,v:'local'}}})});assert(AS.stageAndPromote(dst,OP).ok);
+   const src=new FakeStorage({'producer-academy-w01-practice-v1':J({'03':{practice:{at:11,revision:3,v:'imported'}}})});assert(AS.stageAndPromote(src,OP).ok);
+   const env=AS.exportEnvelope(src,{now:3});const before=dst.d.get(AS.CANON_KEY);const p=PT.previewImport(X(dst),env);assert(p.ok&&p.draftConflicts===1,J(p));assert.strictEqual(dst.d.get(AS.CANON_KEY),before);
+   const r=PT.applyImport(X(dst),env);assert(r.ok&&r.draftConflicts===1,J(r));const vals=AS.loadCanonical(dst).state.drafts['practice:03'].revisions.map(x=>x.content.v).sort();assert.deepStrictEqual(vals,['imported','local']);});
+ await tt('summary: export envelope carries required and elective percentages separately',async()=>{const a=seeded();const P=PT.progress(X(a),AS.loadCanonical(a).state);const j=JSON.parse(AS.exportEnvelope(a,{now:5,summary:{required:P.required,elective:P.elective}}));assert.strictEqual(j.body.summary.required.total,P.required.total);assert.strictEqual(j.body.summary.elective.total,P.elective.total);assert.notStrictEqual(j.body.summary.required,j.body.summary.elective);});
+ console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
+})();

@@ -44,4 +44,68 @@ t('stale draft is archived, not resumed; matching draft resumes',()=>{const d1=E
   const r=E.resolveDraft(store,'S1','new',500);assert.strictEqual(r.draft,null);assert.strictEqual(r.archived.length,1);assert.strictEqual(r.store.archive[0].archiveReason,'bank-changed');assert(!r.store.drafts['S1|old']);assert(r.store.drafts['S2|x']);
   const r2=E.resolveDraft(store,'S1','old',500);assert.strictEqual(r2.draft.seed,1);assert.strictEqual(r2.archived.length,0);});
 t('store read/write tolerates corrupt storage',()=>{const m={v:null,getItem(){return this.v;},setItem(k,v){this.v=v;}};m.v='{bad';assert.deepStrictEqual(E.readStore(m),{v:1,drafts:{},archive:[]});const s=E.readStore(m);s.drafts.a=1;E.writeStore(m,s);assert.strictEqual(E.readStore(m).drafts.a,1);});
+/* ---- per-objective coverage (item-map) ---- */
+const IM=require('../app/data/item-map.json');
+const pad=i=>String(i).padStart(2,'0');
+// lesson a: 10 items; a-O1 = items 1,2 ; a-O2 = items 3..10.  lesson b: 90 items, all b-O1.  Bank total 100.
+const objScenario=()=>{const L=[mk('a',10),mk('b',90)];const stage={id:'OBJ',title:'Obj',legacyIds:['a','b']};const lessons=L;
+  const im={};for(let i=1;i<=10;i++)im['La-C'+pad(i)]=i<=2?'a-O1':'a-O2';for(let i=1;i<=90;i++)im['Lb-C'+pad(i)]='b-O1';
+  const att=E.buildAttempt(E.bankItems(stage,lessons,E.objectiveIndex(im)),11);return{stage,lessons,im,att};};
+const wrongOf=(att,keys)=>answersFor(att,new Set(keys));
+t('objectiveIndex: item-map document, record array and plain map give the same index',()=>{const a=E.objectiveIndex(IM);assert.strictEqual(a['L01-C01'],'L01-O1');assert.strictEqual(Object.keys(a).length,275);
+  assert.deepStrictEqual(E.objectiveIndex([{itemId:'X-C01',objectiveId:'X-O1'}]),{'X-C01':'X-O1'});assert.deepStrictEqual(E.objectiveIndex({'X-C01':'X-O1',schemaVersion:1}),{'X-C01':'X-O1'});assert.strictEqual(E.objectiveIndex(null),null);});
+t('itemIdOf matches build-course.mjs ids (questions -> C, examQuestions -> X, 1-based)',()=>{assert.strictEqual(E.itemIdOf('01',0,false),'L01-C01');assert.strictEqual(E.itemIdOf('10',9,true),'L10-X10');});
+t('every core-stage bank item maps to exactly its item-map objective (no unmapped items)',()=>{const idx=E.objectiveIndex(IM);
+  C.stages.filter(s=>s.required).forEach(s=>{const b=E.bankItems(s,byId,idx);assert.strictEqual(b.filter(x=>!x.mapped).length,0,s.id+' unmapped');
+    b.forEach(x=>assert.deepStrictEqual(x.objectives,[IM.items.find(r=>r.itemId===x.itemId).objectiveId],s.id+' '+x.itemId));});});
+t('without itemMap the bank and attempt keep legacy lesson objectives and objectiveMode "lesson"',()=>{const {stage,lessons}=syn([mk('a',3)]);const b=E.bankItems(stage,lessons);assert.strictEqual(b[0].mapped,false);
+  assert.strictEqual(E.buildAttempt(b,1).objectiveMode,'lesson');});
+t('objective rule: 1 correct answer demonstrates an objective (boundary), 0 correct does not, overall 99% still fails',()=>{const {stage,lessons,att}=objScenario();assert.strictEqual(att.objectiveMode,'item');
+  const g1=E.grade(att,wrongOf(att,['a-1']));assert.strictEqual(g1.passed,true,'a-O1 has C01 correct');assert.deepStrictEqual(g1.unmetObjectives,[]);assert(g1.demonstrated.includes('a-O1'));
+  const g2=E.grade(att,wrongOf(att,['a-0','a-1']));assert.strictEqual(g2.overallOk,true);assert.strictEqual(g2.coverageOk,true);assert.strictEqual(g2.objectivesOk,false);assert.strictEqual(g2.passed,false);
+  assert.deepStrictEqual(g2.unmetObjectives,[{objectiveId:'a-O1',lessonId:'a'}]);assert.strictEqual(g2.score,98);assert.strictEqual(g2.percent,98);});
+t('overall boundary still applies in item mode: 85/100 passes, 84/100 fails, objectives met in both',()=>{const {att}=objScenario();
+  const keys=att.items.map(i=>i.key);const bKeys=keys.filter(k=>k.startsWith('b-'));
+  const g85=E.grade(att,wrongOf(att,bKeys.slice(0,15)));const g84=E.grade(att,wrongOf(att,bKeys.slice(0,16)));
+  assert.strictEqual(g85.score,85);assert.strictEqual(g85.passed,true);assert.strictEqual(g85.objectivesOk,true);
+  assert.strictEqual(g84.score,84);assert.strictEqual(g84.passed,false);assert.strictEqual(g84.overallOk,false);assert.strictEqual(g84.objectivesOk,true);});
+t('per-lesson 50% rule is preserved in item mode (exactly 50% passes, below fails)',()=>{const {stage,lessons,im}=objScenario();
+  const att=E.buildAttempt(E.bankItems(stage,lessons,E.objectiveIndex(im)),11);
+  // lesson a: 5 of 10 right (a-O1 right via a-0, a-O2 right via 2..4) -> covered; a-O1 demonstrated
+  const g=E.grade(att,wrongOf(att,['a-1','a-3','a-4','a-5','a-6']));assert.strictEqual(g.byLesson.a.covered,true);assert.strictEqual(g.coverageOk,true);
+  const g2=E.grade(att,wrongOf(att,['a-1','a-3','a-4','a-5','a-6','a-7']));assert.strictEqual(g2.byLesson.a.covered,false);assert.strictEqual(g2.passed,false);});
+t('objective with an item only in the exam-only bank is required; objective absent from bank is not',()=>{
+  const L=[{id:'c',title:'C',questions:[{q:'c q0',correct:'right',options:['right','w']}],examQuestions:[{q:'c x0',correct:'right',options:['right','w']}]}];
+  const stage={id:'EX',title:'EX',legacyIds:['c']};const im={'Lc-C01':'c-O1','Lc-X01':'c-O2','z-C01':'z-O9'};
+  const att=E.buildAttempt(E.bankItems(stage,L,E.objectiveIndex(im)),5);
+  const g=E.grade(att,{'c-0':'right'});assert.deepStrictEqual(g.unmetObjectives,[{objectiveId:'c-O2',lessonId:'c'}]);assert.strictEqual(g.passed,false);
+  assert(!g.demonstrated.includes('z-O9'));assert(!Object.keys(g.byObjective).includes('z-O9'));
+  const g2=E.grade(att,{'c-0':'right','c-exam-0':'right'});assert.strictEqual(g2.passed,true);});
+t('unmapped item: counts toward overall but never gates an objective; objective met by another item stays met',()=>{const {stage,lessons,im}=objScenario();delete im['Lb-C90'];
+  const att=E.buildAttempt(E.bankItems(stage,lessons,E.objectiveIndex(im)),11);
+  const g=E.grade(att,wrongOf(att,['a-0','a-1']));assert.strictEqual(g.unmappedItems,1);assert.strictEqual(g.objectivesOk,false);
+  const g2=E.grade(att,{...answersFor(att,new Set()),'a-0':'nope'});assert.strictEqual(g2.unmappedItems,1);assert.strictEqual(g2.objectivesOk,true,'a-O1 still demonstrated by a-1');assert.strictEqual(g2.score,99);});
+t('exam with every item right passes and reports all objectives demonstrated (item mode)',()=>{const {att}=objScenario();const g=E.grade(att,answersFor(att,new Set()));
+  assert.strictEqual(g.passed,true);assert.deepStrictEqual(g.unmetObjectives,[]);assert.deepStrictEqual(g.demonstrated.sort(),['a-O1','a-O2','b-O1']);});
+t('remediation in item mode names the unmet objective and its lesson',()=>{const {att}=objScenario();const g=E.grade(att,wrongOf(att,['a-0','a-1']));
+  const r=g.remediation.find(x=>x.lessonId==='a');assert(r,'lesson a listed');assert.deepStrictEqual(r.objectives,['a-O1']);assert(/Objective not yet shown: a-O1/.test(r.text));
+  assert.strictEqual(g.remediation.some(x=>x.lessonId==='b'),false);});
+t('legacy (no itemMap) grade is unaffected: no objective requirement, unmetObjectives empty',()=>{const {stage,lessons}=syn([mk('a',10),mk('b',10)]);const att=E.buildAttempt(E.bankItems(stage,lessons),4);
+  const g=E.grade(att,answersFor(att,new Set(att.items.filter(i=>i.lesson==='a').slice(0,2).map(i=>i.key))));assert.strictEqual(g.objectiveMode,'lesson');assert.strictEqual(g.objectivesOk,true);assert.deepStrictEqual(g.unmetObjectives,[]);assert.strictEqual(g.passed,true);});
+
+/* ---- statusFor ---- */
+const exEv=(o)=>Object.assign({method:'exam',objectiveId:'exam:S1',signature:'sig1',outcome:{pass:false,score:0,total:10,percent:0}},o);
+t('statusFor: none without exam evidence; other stages ignored',()=>{assert.deepStrictEqual(E.statusFor('S1',[],'sig1'),{state:'none',score:null,at:null});
+  assert.deepStrictEqual(E.statusFor('S1',[exEv({objectiveId:'exam:S2',at:5})],'sig1'),{state:'none',score:null,at:null});});
+t('statusFor: failed reports latest failed attempt percent and time',()=>{const ev=[exEv({at:5,outcome:{pass:false,score:7,total:10,percent:70}}),exEv({at:9,outcome:{pass:false,score:6,total:10,percent:60}})];
+  assert.deepStrictEqual(E.statusFor('S1',ev,'sig1'),{state:'failed',score:60,at:9});});
+t('statusFor: pass is persisted after a later failed retake; boundary pass 85%',()=>{const ev=[exEv({at:10,outcome:{pass:true,score:9,total:10,percent:90}}),exEv({at:20,outcome:{pass:false,score:8,total:10,percent:80}})];
+  assert.deepStrictEqual(E.statusFor('S1',ev,'sig1'),{state:'passed',score:90,at:10});
+  assert.strictEqual(E.statusFor('S1',[exEv({at:3,outcome:{pass:true,score:85,total:100,percent:85}})],'sig1').state,'passed');});
+t('statusFor: stale signature is none with reason stale-signature; recheck evidence ignored; no sig means latest counts',()=>{
+  const old=[exEv({at:4,signature:'old',outcome:{pass:true,score:10,total:10,percent:100}})];
+  assert.deepStrictEqual(E.statusFor('S1',old,'new'),{state:'none',score:null,at:null,reason:'stale-signature'});
+  assert.strictEqual(E.statusFor('S1',[exEv({at:4,recheck:true,outcome:{pass:true,percent:100}})],'sig1').state,'none');
+  assert.strictEqual(E.statusFor('S1',old).state,'passed');});
+
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);
