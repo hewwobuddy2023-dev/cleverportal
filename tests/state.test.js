@@ -171,4 +171,41 @@ t('storage-event helper: fires for canonical key or clear only; unsubscribes',()
  handlers.forEach(f=>f({key:AS.CANON_KEY,storageArea:st}));assert.strictEqual(seen.length,1);assert(seen[0].state&&seen[0].state.rev===1);
  handlers.forEach(f=>f({key:null,storageArea:st}));assert.strictEqual(seen.length,2);un();assert.strictEqual(handlers.length,0);
  assert.strictEqual(typeof AS.onCanonicalChange(null,st,()=>{})(),'undefined');});
+/* ---- L3: corrupt legacy lab receipts are named, archived with reason, bytes untouched; M4/M5 consistency of legacy receipts ---- */
+const CORRUPT_RCPT='{"roll":[{"id":"roll","at":';
+t('L3: corrupt lab-receipts JSON is reported by the preview (corruptKeys) and not imported',()=>{const st=new FakeStorage({'producer-academy-v3-lab-receipts':CORRUPT_RCPT,'producer-academy-pilot-v1':J(pilot)});
+ const p=AS.previewMigration(st,OPT());assert.deepStrictEqual(p.corruptKeys,[{key:'producer-academy-v3-lab-receipts',parse:'corrupt-json',bytes:CORRUPT_RCPT.length}]);
+ assert(p.counts.imported>0,'pilot still previews');assert.strictEqual(st.d.get('producer-academy-v3-lab-receipts'),CORRUPT_RCPT);});
+t('L3: import archives the corrupt receipts text verbatim with reason corrupt-json; legacy bytes identical',()=>{const st=new FakeStorage({'producer-academy-v3-lab-receipts':CORRUPT_RCPT,'producer-academy-pilot-v1':J(pilot)});const before=legacySnap(st);
+ const r=AS.stageAndPromote(st,OPT());assert(r.ok&&r.changed,J(r));const s=AS.loadCanonical(st).state;
+ const a=s.archive.filter(x=>x.key==='producer-academy-v3-lab-receipts');assert.strictEqual(a.length,1,J(a));assert.strictEqual(a[0].reason,'corrupt-json');assert.strictEqual(a[0].payload,CORRUPT_RCPT);assert.strictEqual(a[0].path,'$');
+ assert.strictEqual(legacySnap(st),before,'legacy bytes changed');assert.strictEqual(r.counts.unresolved,1);});
+t('L3: start-fresh path archives only the unreadable keys (no evidence imported), once; repeat adds nothing',()=>{const st=new FakeStorage({'producer-academy-v3-lab-receipts':CORRUPT_RCPT,'producer-academy-pilot-v1':J(pilot)});const before=legacySnap(st);
+ const items=AS.corruptArchiveItems(st,OPT());assert.strictEqual(items.length,1);assert.strictEqual(items[0].kind,'archive');
+ const r=AS.appendItems(st,items,OPT());assert(r.ok&&r.changed);const s=AS.loadCanonical(st).state;assert.strictEqual(s.evidence.length,0,'nothing imported');assert.strictEqual(s.archive.length,1);
+ assert.strictEqual(legacySnap(st),before);const r2=AS.appendItems(st,AS.corruptArchiveItems(st,OPT()),OPT());assert(r2.ok&&!r2.changed,'repeat must be idempotent');assert.strictEqual(AS.loadCanonical(st).state.archive.length,1);});
+t('L3: bad-shape and oversized legacy keys are also reported as unreadable',()=>{const st=new FakeStorage({'producer-academy-v3-lab-receipts':'[1,2]','producer-academy-v4':J({schema:3,release:4,pad:'x'.repeat(3000),lessons:{}})});
+ const p=AS.previewMigration(st,OPT({maxBytes:1000}));assert.deepStrictEqual(p.corruptKeys.map(k=>k.parse).sort(),['bad-shape','oversized']);
+ const items=AS.corruptArchiveItems(st,OPT({maxBytes:1000}));assert.deepStrictEqual(items.map(i=>i.data.reason).sort(),['bad-shape','oversized-json']);});
+const RC=(o)=>Object.assign({schema:3,id:'roll',at:500,passed:true,score:80,total:100,checks:[{name:'a',ok:true,points:40,max:40},{name:'b',ok:true,points:40,max:40}]},o);
+const rcptStore=(list)=>new FakeStorage({'producer-academy-v3-lab-receipts':J({roll:list})});
+t('M4/M5 consistency: a fully consistent legacy receipt is imported as a pass',()=>{const st=rcptStore([RC({passed:true,score:80,total:100,checks:[{ok:true,points:40},{ok:true,points:40}]})]);
+ const r=AS.stageAndPromote(st,OPT({labIds:['roll'],labLessons:{roll:'L-roll'}}));assert(r.ok&&r.counts.imported>=1,J(r));const e=AS.loadCanonical(st).state.evidence.find(x=>x.method==='lab');assert(e&&e.outcome.pass===true);});
+t('M4/M5 consistency: passed:true with a check not ok is archived (checks-not-all-ok), never imported as evidence',()=>{const st=rcptStore([RC({checks:[{ok:true,points:40},{ok:false,points:20}],score:60})]);
+ const r=AS.stageAndPromote(st,OPT({labIds:['roll']}));assert(r.ok);const s=AS.loadCanonical(st).state;assert.strictEqual(s.evidence.filter(e=>e.method==='lab').length,0);
+ assert(s.archive.some(a=>a.reason==='checks-not-all-ok'&&a.path==='roll[0]'),J(s.archive.map(a=>a.reason)));});
+t('M4/M5 consistency: passed:true with no checks is archived',()=>{const st=rcptStore([RC({checks:[]})]);AS.stageAndPromote(st,OPT({labIds:['roll']}));
+ assert(AS.loadCanonical(st).state.archive.some(a=>a.reason==='checks-not-all-ok'));});
+t('M4/M5 consistency: score above total, negative, non-finite, or check points not adding to score are archived as score-total-mismatch',()=>{
+ const cases={above:RC({score:120,total:100}),neg:RC({score:-1,total:100}),nan:RC({score:'x',total:100}),zeroTotal:RC({score:0,total:0}),sumDiff:RC({score:70,total:100})};
+ for(const [name,rc] of Object.entries(cases)){const st=rcptStore([rc]);const r=AS.stageAndPromote(st,OPT({labIds:['roll']}));assert(r.ok,name);
+   const s=AS.loadCanonical(st).state;assert.strictEqual(s.evidence.filter(e=>e.method==='lab').length,0,name+' imported');assert(s.archive.some(a=>a.reason==='score-total-mismatch'),name+' not archived '+J(s.archive.map(a=>a.reason)));}});
+t('M4/M5 consistency: score without total (legacy shape) is not a mismatch and keeps the old defaults',()=>{const st=rcptStore([{schema:1,id:'roll',at:500,passed:false,score:3,checks:[{ok:true}]}]);
+ AS.stageAndPromote(st,OPT({labIds:['roll']}));const e=AS.loadCanonical(st).state.evidence.find(x=>x.method==='lab');assert(e&&e.outcome.total===1&&e.outcome.score===3);});
+t('M4/M5 consistency: a receipt timestamped in the future is archived (future-timestamp); near-future within skew is kept',()=>{
+ const far=RC({at:1000+10*60000}),near=RC({at:1000+60000,passed:false});const st=rcptStore([far,near]);AS.stageAndPromote(st,OPT({labIds:['roll']}));
+ const s=AS.loadCanonical(st).state;assert(s.archive.some(a=>a.reason==='future-timestamp'),J(s.archive.map(a=>a.reason)));assert.strictEqual(s.evidence.filter(e=>e.method==='lab').length,1,'near-future kept');
+ assert.strictEqual(s.evidence.find(e=>e.method==='lab').at,1060000);});
+t('M4/M5 consistency: rejected receipt never writes its draft state; legacy bytes unchanged',()=>{const st=rcptStore([RC({checks:[{ok:false,points:0}],state:{notes:[1]},score:0})]);const before=legacySnap(st);
+ AS.stageAndPromote(st,OPT({labIds:['roll']}));assert.strictEqual(Object.keys(AS.loadCanonical(st).state.drafts).length,0);assert.strictEqual(legacySnap(st),before);});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
