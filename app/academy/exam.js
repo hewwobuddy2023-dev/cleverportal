@@ -14,7 +14,13 @@
        [{objectiveId,lessonId}], outcome.demonstrated [objectiveId], outcome.objectiveMode 'item'|'lesson'. Passing evidence is
        outcome.pass===true; examStatus() reads it, so the existing shell check needs no change.
      - ExamView.statusFor(stageId, evidence, sig) -> {state:'none'|'failed'|'passed', score (percent|null), at (ms|null), reason?}
-       for the shell's status badge. Pass sig = ExamView.bankSignature(stage, lessons); omit it to ignore staleness.
+       for the shell's status badge. Pass sig = ExamView.bankSignature(stage, lessons, itemMeta); omit it to ignore staleness.
+     - T-07 (approval/version): load app/data/item-meta.json in the shell and pass it as `itemMeta` to ExamView.mount AND to
+       bankSignature (the same document, the same allowUnreviewed). ONE-LINE CHANGE for shell.js, not made here: wherever the shell
+       builds the exam sig, change `ExamView.bankSignature(stage, lessons)` to `ExamView.bankSignature(stage, lessons, itemMeta)`
+       and add `itemMeta` to the mount options next to `itemMap`. Without itemMeta the signature is the legacy one (unchanged).
+       Only items with approval 'approved', or 'unreviewed' while allowUnreviewed is not false, count; others are excluded.
+       Any approval or version change alters the signature, so it archives a stale draft and makes a stale pass 'stale-signature'.
      - ReviewQueue (app/academy/review.js) reads the same evidence; see the wiring note at the top of that file. */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.ExamView=factory();})(typeof self!=='undefined'?self:this,function(){
 const DRAFT_KEY='producer-academy-exam-draft-v1',PASS_PCT=85,LESSON_MIN_PCT=50,ARCHIVE_MAX=20;
@@ -34,15 +40,34 @@ function objectiveIndex(itemMap){if(!itemMap)return null;const out={};
   Object.keys(itemMap).forEach(k=>{const v=itemMap[k];if(typeof v==='string')out[k]=v;else if(v&&typeof v.objectiveId==='string')out[k]=v.objectiveId;});
   return out;}
 /* idx (from objectiveIndex) given: each item's objectives = [its mapped objective] and mapped=true/false. Without idx: legacy, the lesson's objectives. */
-function bankItems(stage,lessons,idx){const out=[];
-  const mk=(l,q,i,exam,lessonObjs)=>{const itemId=itemIdOf(l.id,i,exam),base={key:l.id+(exam?'-exam-':'-')+i,lesson:l.id,exam,itemId,q:q.q,correct:q.correct,options:q.options.slice(),explanation:q.explanation||''};
+/* T-07 item metadata (app/data/item-meta.json). Accepts the document ({items:[{itemId,version,approval}]}), an array of such records,
+   or a plain {itemId: {version, approval}} object. Returns {itemId: {version, approval}} or null when no metadata was given. */
+function metaIndex(itemMeta){if(!itemMeta)return null;const out={},put=(id,v)=>{out[id]={version:v.version==null?null:v.version,approval:v.approval==null?null:String(v.approval)};};
+  if(Array.isArray(itemMeta)||Array.isArray(itemMeta.items)){(Array.isArray(itemMeta)?itemMeta:itemMeta.items).forEach(r=>{if(r&&r.itemId)put(r.itemId,r);});return out;}
+  Object.keys(itemMeta).forEach(k=>{const v=itemMeta[k];if(v&&typeof v==='object')put(k,v);});
+  return out;}
+/* An item counts only when approved, or unreviewed while allowUnreviewed is not false (default true, so today's exams are not blocked). */
+const eligibleApproval=(a,allowUnreviewed)=>a==='approved'||(allowUnreviewed!==false&&a==='unreviewed');
+/* idx: objective index (objectiveIndex). meta: metaIndex result. Every item is returned; `eligible` says whether it counts in an exam built with allowUnreviewed. */
+function bankItems(stage,lessons,idx,meta,allowUnreviewed){const out=[];
+  const mk=(l,q,i,exam,lessonObjs)=>{const itemId=itemIdOf(l.id,i,exam),mt=meta?(meta[itemId]||{version:null,approval:null}):null;
+    const base={key:l.id+(exam?'-exam-':'-')+i,lesson:l.id,exam,itemId,q:q.q,correct:q.correct,options:q.options.slice(),explanation:q.explanation||'',
+      version:mt?mt.version:null,approval:mt?mt.approval:null,eligible:!mt||eligibleApproval(mt.approval,allowUnreviewed)};
     if(!idx)return Object.assign(base,{objectives:lessonObjs,mapped:false});const o=idx[itemId];return Object.assign(base,{objectives:o?[o]:[],mapped:!!o});};
   lessonList(stage,lessons).forEach(l=>{const obj=(l.objectives||[]).map(o=>typeof o==='string'?o:o.id);
     (l.questions||[]).forEach((q,i)=>out.push(mk(l,q,i,false,obj)));
     (l.examQuestions||[]).forEach((q,i)=>out.push(mk(l,q,i,true,obj)));});
   return out;}
-function bankSignature(stage,lessons){const b=bankItems(stage,lessons);return b.length+':'+hash(b.map(x=>x.q+'|'+x.correct+'|'+x.options.join('/')).join('~'));}
+/* Signature of the whole bank (every item, eligible or not). With itemMeta the version and approval of each item are part of it, so an
+   approval or version change yields a new signature; without itemMeta the legacy signature is returned unchanged. */
+function bankSignature(stage,lessons,itemMeta,opts){const m=metaIndex(itemMeta),b=bankItems(stage,lessons,null,m,opts&&opts.allowUnreviewed);
+  const base=b.length+':'+hash(b.map(x=>x.q+'|'+x.correct+'|'+x.options.join('/')+(m?'|'+x.itemId+'|v'+x.version+'|'+x.approval:'')).join('~'));
+  return m?base+(opts&&opts.allowUnreviewed===false?'|au0':'|au1'):base;}
 function minutesFor(n){return Math.max(12,n);}
+/* T-08 small-bank policy. A bank of fewer than SMALL_BANK items is 'small'. Its pass requires every question when the 85% rule needs all of
+   them ((n-1) correct fails). A small bank that does not require every question (7 items: 6/7 passes) gets no 'every question' statement. */
+const SMALL_BANK=8,SMALL_BANK_PHRASE='Small bank: pass requires every question';
+function smallBankPolicy(n){return{n,small:n<SMALL_BANK,requiresEvery:n>0&&(n-1)*100<PASS_PCT*n,minutes:minutesFor(n)};}
 
 /* ---- attempt / grade ---- */
 function buildAttempt(bank,seed){seed=seed>>>0;
@@ -153,18 +178,21 @@ function statusFor(stageId,evidence,sig){
   if(passing.length){const p=passing[passing.length-1];return{state:'passed',score:pct(p),at:p.at||null};}
   const l=cur.slice().sort(byAt).pop();return{state:'failed',score:pct(l),at:l.at||null};}
 
-const api={lastExam,examStatus,weakestLessons,statusFor,DRAFT_KEY,PASS_PCT,LESSON_MIN_PCT,bankItems,bankSignature,objectiveIndex,itemIdOf,minutesFor,buildAttempt,formSizeFor,drawForm,nextSeed,grade,readStore,writeStore,resolveDraft,newDraft,timeState,announceMark,fmt,shuffle,esc};
+const api={lastExam,examStatus,weakestLessons,statusFor,DRAFT_KEY,PASS_PCT,LESSON_MIN_PCT,bankItems,bankSignature,objectiveIndex,metaIndex,eligibleApproval,itemIdOf,minutesFor,smallBankPolicy,SMALL_BANK,SMALL_BANK_PHRASE,buildAttempt,formSizeFor,drawForm,nextSeed,grade,readStore,writeStore,resolveDraft,newDraft,timeState,announceMark,fmt,shuffle,esc};
 if(typeof document==='undefined')return api;
 
 /* ---- UI ---- */
 /* opts: {stage, lessons, evidenceApi:{makeEvidence(o), append(items)}, onDone(result), storage?, now?(), titles?:{id:title},
    evidence?():array (canonical evidence, enables last-result card + retake lock), sigOf?(lessonId):string (current quiz bank signature),
    itemMap?: app/data/item-map.json document (or {itemId:objectiveId}); enables the per-objective rule;
+   itemMeta?: app/data/item-meta.json document (T-07); its version and approval enter the bank signature, and only eligible items count;
+   allowUnreviewed?: default true; false excludes 'unreviewed' items (only 'approved' count);
    formSize?: items per attempt (T-23). Absent: every attempt is the whole bank (new order per retake). Smaller: each attempt is a form
    drawn by drawForm, and a retake avoids the items of the last submitted form where the bank allows.} */
 function mount(el,o){
-  const st=o.storage||localStorage,now=o.now||Date.now,stage=o.stage;
-  const lessons=lessonList(stage,o.lessons),bank=bankItems(stage,o.lessons,objectiveIndex(o.itemMap)),sig=bankSignature(stage,o.lessons);
+  const st=o.storage||localStorage,now=o.now||Date.now,stage=o.stage,allowU=o.allowUnreviewed!==false;
+  const lessons=lessonList(stage,o.lessons),bank=bankItems(stage,o.lessons,objectiveIndex(o.itemMap),metaIndex(o.itemMeta),allowU).filter(x=>x.eligible),
+    sig=bankSignature(stage,o.lessons,o.itemMeta,{allowUnreviewed:allowU}),smallPol=smallBankPolicy(bank.length);
   const formN=o.formSize||0,planN=formSizeFor(bank,formN);
   const itemMode=bank.some(b=>b.mapped);
   const title=id=>(o.titles&&o.titles[id])||((lessons.find(l=>l.id===id)||{}).title)||('Lesson '+id);
@@ -190,6 +218,7 @@ function mount(el,o){
 <article><h2>Conditions</h2><ul><li>Time: <b>${mins} minutes</b>. The clock keeps running if you close this page; an expired attempt is submitted automatically with the answers saved so far.</li>
 <li>To pass you need <b>${PASS_PCT}% overall</b> and at least <b>${LESSON_MIN_PCT}% correct in every lesson</b>; a strong average cannot cover a lesson you have not understood.</li>
 ${itemMode?'<li>Every objective tested in this exam must be shown: at least one correct answer for each objective.</li>':''}
+${smallPol.small&&smallPol.requiresEvery?`<li><b>${esc(SMALL_BANK_PHRASE)}.</b></li>`:''}
 <li>No answers or feedback are shown until you submit. After submitting you see an explanation for every missed question and which lessons to review.</li>
 <li>Answers are saved only on this device (browser storage) as you go. Clearing site data or switching browser loses an attempt in progress. Nothing is sent over the network.</li>
 <li>Nothing is submitted by choosing an answer. You can flag questions, jump around and change answers until you confirm.</li></ul></article>

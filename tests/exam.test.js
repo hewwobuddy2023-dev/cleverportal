@@ -167,4 +167,64 @@ t('drawForm: attempt built from a form is graded with the same objective rule (i
   const att=E.buildAttempt(f,9);assert.strictEqual(att.objectiveMode,'item');const ans={};att.items.forEach(i=>ans[i.key]=i.correct);
   assert.strictEqual(E.grade(att,ans).passed,true);});
 
+/* ---- T-07: item version and approval in the bank signature; only eligible items count ---- */
+const META=require('../app/data/item-meta.json');
+const stageById=id=>C.stages.find(s=>s.id===id);
+const metaWith=(over)=>({schemaVersion:1,items:META.items.map(r=>over&&over[r.itemId]?Object.assign({},r,over[r.itemId]):r)});
+const S1=stageById('S1-SETUP'),firstId=E.bankItems(S1,byId)[0].itemId;
+t('T-07 metaIndex: document, record array and plain map give the same index; null when absent',()=>{const a=E.metaIndex(META);
+  assert.strictEqual(Object.keys(a).length,275);assert.deepStrictEqual(a['L01-C01'],{version:1,approval:'unreviewed'});
+  assert.deepStrictEqual(E.metaIndex(META.items),a);assert.deepStrictEqual(E.metaIndex({'X-C01':{version:2,approval:'approved'}}),{'X-C01':{version:2,approval:'approved'}});
+  assert.strictEqual(E.metaIndex(undefined),null);});
+t('T-07 bankSignature without itemMeta is the legacy form (no version/approval parts), unchanged by the new argument being absent',()=>{
+  const sig=E.bankSignature(S1,byId);assert.match(sig,/^\d+:[0-9a-f]+$/);assert.strictEqual(E.bankSignature(S1,byId,undefined),sig);});
+t('T-07 bankSignature with itemMeta differs from legacy and is deterministic',()=>{const legacy=E.bankSignature(S1,byId);
+  const s1=E.bankSignature(S1,byId,META);assert.notStrictEqual(s1,legacy);assert.strictEqual(E.bankSignature(S1,byId,META),s1);assert.match(s1,/\|au1$/);
+  assert.strictEqual(E.bankSignature(S1,byId,META,{allowUnreviewed:false}).endsWith('|au0'),true);});
+t('T-07 an approval change alters the bank signature',()=>{const base=E.bankSignature(S1,byId,META);
+  const appr=E.bankSignature(S1,byId,metaWith({[firstId]:{approval:'approved'}}));assert.notStrictEqual(appr,base);
+  const rej=E.bankSignature(S1,byId,metaWith({[firstId]:{approval:'rejected'}}));assert.notStrictEqual(rej,base);assert.notStrictEqual(rej,appr);});
+t('T-07 a version change alters the bank signature even when the question text does not',()=>{const base=E.bankSignature(S1,byId,META);
+  assert.notStrictEqual(E.bankSignature(S1,byId,metaWith({[firstId]:{version:2}})),base);});
+t('T-07 approval change invalidates a stale draft (archived, not resumed)',()=>{const sigA=E.bankSignature(S1,byId,META),sigB=E.bankSignature(S1,byId,metaWith({[firstId]:{approval:'approved'}}));
+  const d=E.newDraft({id:'S1-SETUP'},sigA,10,1,0),store={v:1,drafts:{['S1-SETUP|'+sigA]:d},archive:[]};
+  assert.strictEqual(E.resolveDraft(store,'S1-SETUP',sigA,1).draft.seed,1,'same signature resumes');
+  const r=E.resolveDraft(store,'S1-SETUP',sigB,500);assert.strictEqual(r.draft,null);assert.strictEqual(r.archived.length,1);assert.strictEqual(r.store.archive[0].archiveReason,'bank-changed');});
+t('T-07 approval change makes a stale pass ignored (stale-signature), so the stage is not passed',()=>{const sigA=E.bankSignature(S1,byId,META),sigB=E.bankSignature(S1,byId,metaWith({[firstId]:{approval:'approved'}}));
+  const pass={method:'exam',objectiveId:'exam:S1-SETUP',signature:sigA,at:10,outcome:{pass:true,score:10,total:10,percent:100,coverage:{},unmetObjectives:[]}};
+  assert.deepStrictEqual(E.statusFor('S1-SETUP',[pass],sigB),{state:'none',score:null,at:null,reason:'stale-signature'});
+  assert.strictEqual(E.statusFor('S1-SETUP',[pass],sigA).state,'passed');
+  assert.strictEqual(E.examStatus([pass],'S1-SETUP',sigB,null).passed,false);});
+t('T-07 eligibility: all 275 items are unreviewed, so every required-stage item counts by default (no block today)',()=>{const meta=E.metaIndex(META);
+  C.stages.filter(s=>s.required).forEach(s=>{const all=E.bankItems(s,byId,null,meta),elig=all.filter(x=>x.eligible);
+    assert.strictEqual(elig.length,E.bankItems(s,byId).length,s.id+' default eligible == full bank');});
+  assert.strictEqual(E.bankItems(S1,byId,null,E.metaIndex(META),false).filter(x=>x.eligible).length,0,'allowUnreviewed:false with all unreviewed: none count');});
+t('T-07 eligibility: approved counts, unreviewed counts only with allowUnreviewed, rejected never counts',()=>{const m=E.metaIndex(metaWith({[firstId]:{approval:'approved'},[E.bankItems(S1,byId)[1].itemId]:{approval:'rejected'}}));
+  const b=E.bankItems(S1,byId,null,m,true);assert.strictEqual(b[0].eligible,true);assert.strictEqual(b[1].eligible,false);assert.strictEqual(b[2].eligible,true);
+  const c=E.bankItems(S1,byId,null,m,false);assert.strictEqual(c[0].eligible,true,'approved counts without allowUnreviewed');assert.strictEqual(c[2].eligible,false,'unreviewed excluded');
+  assert.strictEqual(c.filter(x=>x.eligible).length,1);});
+t('T-07 eligibility: an item with no metadata record does not count when metadata is given; no metadata means all count',()=>{const m=E.metaIndex({items:[]});
+  assert.ok(E.bankItems(S1,byId,null,m,true).every(x=>x.eligible===false));assert.ok(E.bankItems(S1,byId).every(x=>x.eligible===true));});
+t('T-07 approval gating does not leak: bank items keep their approval and version fields',()=>{const b=E.bankItems(S1,byId,null,E.metaIndex(META),true);
+  assert.ok(b.every(x=>x.approval==='unreviewed'&&x.version===1));assert.strictEqual(E.bankItems(S1,byId)[0].approval,null);});
+
+/* ---- T-08: small-bank policy. The stages below 8 items are listed explicitly so that a change to any of them fails here. ---- */
+const bankSizes=Object.fromEntries(C.stages.map(s=>[s.id,E.bankItems(s,byId).length]));
+t('T-08 stages with fewer than 8 items are exactly S1-GRID 3, S4-COLLAB 4, E-SWITCH 4, E-ENGINEERING 7 (no other stage changes size silently)',()=>{
+  const small=Object.keys(bankSizes).filter(id=>bankSizes[id]<8).sort();assert.deepStrictEqual(small,['E-ENGINEERING','E-SWITCH','S1-GRID','S4-COLLAB']);
+  assert.strictEqual(bankSizes['S1-GRID'],3);assert.strictEqual(bankSizes['S4-COLLAB'],4);assert.strictEqual(bankSizes['E-SWITCH'],4);assert.strictEqual(bankSizes['E-ENGINEERING'],7);});
+t('T-08 small stages that require every question (85% needs all: 3 and 4 items) get the briefing statement: S1-GRID, S4-COLLAB, E-SWITCH',()=>{
+  const req=Object.keys(bankSizes).filter(id=>E.smallBankPolicy(bankSizes[id]).small&&E.smallBankPolicy(bankSizes[id]).requiresEvery).sort();
+  assert.deepStrictEqual(req,['E-SWITCH','S1-GRID','S4-COLLAB']);assert.strictEqual(E.SMALL_BANK_PHRASE,'Small bank: pass requires every question');});
+t('T-08 E-ENGINEERING (7 items) is small but NOT every-question: 6 of 7 is 85.7% and passes, so no statement',()=>{const p=E.smallBankPolicy(7);
+  assert.strictEqual(p.small,true);assert.strictEqual(p.requiresEvery,false);
+  const sc=E.grade(E.buildAttempt(E.bankItems(stageById('E-ENGINEERING'),byId),1),{});assert.strictEqual(sc.total,7);});
+t('T-08 the every-question rule is consistent with grade(): n-1 correct fails and n correct passes for each small stage',()=>{
+  ['S1-GRID','S4-COLLAB','E-SWITCH'].forEach(id=>{const b=E.bankItems(stageById(id),byId),n=b.length,att=E.buildAttempt(b,3);
+    const all={};att.items.forEach(i=>all[i.key]=i.correct);assert.strictEqual(E.grade(att,all).passed,true,id+' all right');
+    const miss={...all};miss[att.items[0].key]=att.items[0].options.find(o=>o!==att.items[0].correct);assert.strictEqual(E.grade(att,miss).passed,false,id+' one wrong');
+    assert.strictEqual(E.smallBankPolicy(n).requiresEvery,true,id);});});
+t('T-08 minimum minutes rule stays: max(12, items) for small banks and larger ones',()=>{[3,4,7,8,10].forEach(n=>assert.strictEqual(E.smallBankPolicy(n).minutes,Math.max(12,n)));
+  assert.strictEqual(E.smallBankPolicy(3).minutes,12);assert.strictEqual(E.smallBankPolicy(4).minutes,12);assert.strictEqual(E.minutesFor(30),30);});
+
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);

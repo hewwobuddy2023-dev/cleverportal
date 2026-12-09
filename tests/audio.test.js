@@ -177,5 +177,95 @@ t('create() throws TypeError on an invalid manifest', () => {
   throws(() => A.create({ AudioContext: FakeAudioContext, manifest: [{ id: 'x', kind: 'bad' }] }), /invalid audio manifest/);
 });
 
+// T-21: two labelled variants (A sine, B triangle) and a stereo position, with a fake StereoPanner.
+const VARIANT_MANIFEST = [
+  { id: 'diag-tone-110', kind: 'synthetic-diagnostic', label: 'Synthetic diagnostic tone at 110 Hz, technical level test; not music', license: 'generated-in-repo', loudnessCeilingDb: -18,
+    variants: [
+      { id: 'A', wave: 'sine', label: 'Variant A: synthetic diagnostic sine tone' },
+      { id: 'B', wave: 'triangle', label: 'Variant B: synthetic diagnostic triangle tone' }
+    ] }
+];
+function PanCtx() { FakeAudioContext.call(this); }
+PanCtx.prototype = Object.create(FakeAudioContext.prototype);
+PanCtx.prototype.createStereoPanner = function () { return { pan: { value: 0 }, connect() {}, disconnect() {} }; };
+function freshPan() { FakeAudioContext.instances = []; return A.create({ AudioContext: function () { return new PanCtx(); }, manifest: VARIANT_MANIFEST }); }
+
+console.log('# variants and position (T-21)');
+t('a manifest entry with variants A (sine) and B (triangle) validates and normalises', () => {
+  const r = A.validateManifest(VARIANT_MANIFEST);
+  ok(r.ok, r.errors.join(';'));
+  eq(r.entries[0].variants.map(v => [v.id, v.wave]), [['A', 'sine'], ['B', 'triangle']]);
+});
+t('variants must be exactly two, labelled A then B, with valid waves', () => {
+  const base = VARIANT_MANIFEST[0];
+  const with_ = (variants) => A.validateManifest([Object.assign({}, base, { variants })]);
+  ok(!with_([base.variants[0]]).ok, 'one variant');
+  ok(!with_([base.variants[1], base.variants[0]]).ok, 'B before A');
+  ok(!with_([base.variants[0], Object.assign({}, base.variants[1], { wave: 'square' })]).ok, 'unsupported wave');
+  ok(!with_([base.variants[0], Object.assign({}, base.variants[1], { label: 'Synthetic diagnostic triangle tone' })]).ok, 'label does not say Variant B');
+  ok(!with_([base.variants[0], Object.assign({}, base.variants[1], { label: 'Variant B: authentic triangle' })]).ok, 'authenticity claim');
+  ok(!with_([base.variants[0], Object.assign({}, base.variants[1], { label: 'Variant B: real triangle recording' })]).ok, 'real claim');
+  ok(!A.validateManifest([Object.assign({}, base, { kind: 'user-owned', variants: base.variants })]).ok, 'user-owned cannot have variants');
+});
+t('variant labels say synthetic or diagnostic (the pilot-style regression test applies to variants too)', () => {
+  ok(A.validateManifest(VARIANT_MANIFEST).ok);
+  ok(!A.validateManifest([Object.assign({}, VARIANT_MANIFEST[0], { variants: [{ id: 'A', wave: 'sine', label: 'Variant A: dembow loop' }, VARIANT_MANIFEST[0].variants[1]] })]).ok);
+});
+t('play with no variant defaults to A; B selects the triangle oscillator; unknown variant refused', () => {
+  const c = freshPan(); c.gesture(gestureEvt);
+  const a = c.play('diag-tone-110'); ok(a.ok, a.reason); eq(a.player.variant, 'A');
+  eq(FakeAudioContext.instances[0].oscillators[0].type, 'sine');
+  a.player.stop();
+  const b = c.play('diag-tone-110', { variant: 'B' }); ok(b.ok, b.reason); eq(b.player.variant, 'B');
+  eq(FakeAudioContext.instances[0].oscillators[1].type, 'triangle');
+  eq(c.play('diag-tone-110', { variant: 'C' }).reason, 'unknown-variant');
+  b.player.stop(); eq(c.liveNodes(), 0);
+});
+t('an entry without variants refuses a variant request', () => {
+  const c = fresh(); c.gesture(gestureEvt);
+  eq(c.play('diag-pulse-110', { variant: 'B' }).reason, 'no-variants');
+  ok(c.play('diag-pulse-110').ok);
+});
+t('setVariant swaps the oscillator while playing: one node stays live, the old oscillator stops', () => {
+  const c = freshPan(); c.gesture(gestureEvt);
+  const p = c.play('diag-tone-110', { freq: 110 }).player;
+  const ctx = FakeAudioContext.instances[0];
+  eq(c.liveNodes(), 1);
+  eq(p.setVariant('B'), { ok: true, variant: 'B', changed: true });
+  eq(c.liveNodes(), 1); eq(p.variant, 'B');
+  eq(ctx.oscillators[0].stopped, 1, 'A oscillator stopped'); eq(ctx.oscillators[1].started, 1); eq(ctx.oscillators[1].type, 'triangle');
+  eq(ctx.oscillators[1].frequency.value, 110, 'frequency carried over');
+  eq(p.setVariant('B').changed, false, 'same variant is a no-op');
+  eq(p.setVariant('Z').reason, 'unknown-variant');
+  p.stop(); eq(c.liveNodes(), 0); eq(p.setVariant('A').reason, 'stopped');
+  ctx.oscillators.forEach(o => eq(o.stopped, 1, 'every oscillator stopped once'));
+});
+t('position: play with position uses a StereoPanner clamped to [-1, 1]; setPosition is live', () => {
+  const c = freshPan(); c.gesture(gestureEvt);
+  const r = c.play('diag-tone-110', { position: 0.5 }); ok(r.ok, r.reason); eq(r.player.position, 0.5);
+  const panners = []; const ctx = FakeAudioContext.instances[0];
+  ok(ctx.createStereoPanner, 'fake has panner');
+  eq(r.player.setPosition(-1), { ok: true, position: -1 });
+  eq(r.player.setPosition(7), { ok: true, position: 1 }, 'clamped high');
+  eq(r.player.setPosition('x').reason, 'bad-position');
+  eq(c.play('diag-tone-110', { position: 'left' }).reason, 'bad-position');
+  eq(c.play('diag-tone-110', { position: -9 }).player.position, -1, 'play clamps position');
+  void panners;
+});
+t('position is refused without a StereoPanner (fake context) and no panner is created otherwise', () => {
+  const c = fresh(); c.gesture(gestureEvt);
+  eq(c.play('diag-pulse-110', { position: 0 }).reason, 'position-unsupported');
+  const p = c.play('diag-pulse-110').player;
+  eq(p.setPosition(0.3).reason, 'position-unsupported');
+  eq(p.position, 0);
+});
+t('variant and position are kept across stopAll and dispose without leaking nodes', () => {
+  const c = freshPan(); c.gesture(gestureEvt);
+  const p = c.play('diag-tone-110', { variant: 'B', position: -0.25 }).player;
+  eq(p.variant, 'B'); eq(p.position, -0.25);
+  c.stopAll('test'); eq(c.liveNodes(), 0); eq(c.status().players, 0);
+  c.dispose(); eq(c.liveNodes(), 0);
+});
+
 console.log('\n' + pass + ' pass, ' + fail + ' fail');
 if (fail) process.exit(1);
