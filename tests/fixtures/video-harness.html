@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>video checkpoints harness</title>
+</head>
+<body>
+<main id="main" style="padding:8px">
+  <div id="vc"></div>
+</main>
+<script src="../../app/academy/video.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var lesson = q.get('lesson') === '06' ? '06' : '04';
+  var tick = Number(q.get('tick') || 1000);
+  window.__evidence = [];
+  window.__ready = false;
+  fetch('../../content/video/lesson-' + lesson + '.json')
+    .then(function (r) { return r.json(); })
+    .then(function (doc) {
+      var segs = doc.segments;
+      if (q.get('invalid')) {
+        // Deliberately break the first segment: a third-party videoId must be rejected.
+        segs = segs.map(function (s, i) { return i === 0 ? Object.assign({}, s, { videoId: 'abc123' }) : s; });
+      }
+      window.__vc = VideoCheckpoints.mount(document.getElementById('vc'), {
+        lessonId: lesson,
+        segments: segs,
+        tickMs: tick,
+        onEvidence: function (ev) { window.__evidence.push(ev); }
+      });
+      window.__ready = true;
+    })
+    .catch(function (e) {
+      document.getElementById('vc').textContent = 'load failed: ' + e;
+      window.__ready = true;
+    });
+})();
+</script>
+</body>
+</html>

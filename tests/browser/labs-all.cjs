@@ -38,6 +38,7 @@ async function seed(p,specs){const r=await p.evaluate(specs=>{const items=specs.
 
 // Browser-side helpers (run inside the page).
 const CONTROL_SEL='#sl-controls input:not([type=hidden]), #sl-controls select, #sl-controls textarea';
+const EDIT_SEL=CONTROL_SEL+', #sl-controls button';   // buttons are editable too (e.g. "Add event" in an empty lab)
 const NAMED_SEL='#practical-box-0 input:not([type=hidden]), #practical-box-0 select, #practical-box-0 textarea, #practical-box-0 button';
 async function readDraft(p,id){return p.evaluate(([k])=>{const r=localStorage.getItem(k);return r?JSON.parse(r):null;},[DRAFT_PREFIX+id]);}
 async function draftState(p,id){const d=await readDraft(p,id);assert.ok(d&&d.session&&d.session.state,'draft exists for '+id);return d.session.state;}
@@ -52,28 +53,33 @@ async function openLab(p,lessonId){
 }
 
 // Edit one control by keyboard. Candidates are tried in DOM order; the first whose edit advances the draft revision wins.
-async function editOneControl(p,id){
-  const cands=await p.evaluate(sel=>{const els=[...document.querySelectorAll(sel)].filter(e=>!e.disabled&&e.getClientRects().length);
+// The kit re-renders the panel on every dispatch and some UI-only controls re-render it too, so the candidate list is re-probed before each attempt.
+async function probeControls(p){return p.evaluate(sel=>{const els=[...document.querySelectorAll(sel)].filter(e=>!e.disabled&&e.getClientRects().length);
     els.forEach((e,i)=>e.setAttribute('data-labs-probe',String(i)));
-    return els.map(e=>({type:e.tagName==='SELECT'?'select':e.tagName==='TEXTAREA'?'textarea':(e.type||'text')}));},CONTROL_SEL);
-  assert.ok(cands.length>0,'lab has at least one enabled editable control');
+    return els.map(e=>({type:e.tagName==='SELECT'?'select':e.tagName==='TEXTAREA'?'textarea':e.tagName==='BUTTON'?'button':(e.type||'text')}));},EDIT_SEL);}
+async function editOneControl(p,id){
+  const first=await probeControls(p);
+  assert.ok(first.length>0,'lab has at least one enabled editable control');
   const startRev=(await readDraft(p,id))?.session?.state?.revision??(await initialRevision(p,id));
   const tried=[];
-  for(let i=0;i<cands.length;i++){
-    const c=cands[i],loc=p.locator('[data-labs-probe="'+i+'"]');const seq=[];
+  for(let i=0;i<first.length;i++){
+    const now=await probeControls(p);if(i>=now.length)break;
+    const c=now[i],loc=p.locator('[data-labs-probe="'+i+'"]');const seq=[];
     await loc.focus();
     if(c.type==='range'){seq.push('ArrowRight');}
     else if(c.type==='checkbox'||c.type==='radio'){seq.push('Space');}
     else if(c.type==='select'){seq.push('ArrowDown');}
     else if(c.type==='number'){seq.push('ArrowUp');}
+    else if(c.type==='button'){seq.push('Enter');}
     else {seq.push('End','1');}
     for(const k of seq){await p.keyboard.press(k);}
     await p.keyboard.press('Tab');
     let ok=await p.waitForFunction(([key,r])=>{const d=localStorage.getItem(key);if(!d)return false;const v=JSON.parse(d).session.state.revision;return v>r;},[DRAFT_PREFIX+id,startRev],{timeout:1500}).then(()=>true,()=>false);
-    if(!ok&&c.type==='range'){await loc.focus();await p.keyboard.press('ArrowLeft');await p.keyboard.press('Tab');
+    if(!ok&&c.type==='range'){await probeControls(p);await loc.focus();await p.keyboard.press('ArrowLeft');await p.keyboard.press('Tab');
       ok=await p.waitForFunction(([key,r])=>{const d=localStorage.getItem(key);if(!d)return false;return JSON.parse(d).session.state.revision>r;},[DRAFT_PREFIX+id,startRev],{timeout:1500}).then(()=>true,()=>false);}
     if(!ok&&c.type==='select'){ // keyboard did not change the value: choose a different option instead
-      const alt=await p.evaluate(i=>{const s=document.querySelector('[data-labs-probe="'+i+'"]');const o=[...s.options].find(o=>o.value!==s.value&&!o.disabled);return o?o.value:null;},i);
+      await probeControls(p);
+      const alt=await loc.evaluate(s=>{const o=[...s.options].find(o=>o.value!==s.value&&!o.disabled);return o?o.value:null;});
       if(alt!==null){await loc.selectOption(alt);await p.keyboard.press('Tab');
         ok=await p.waitForFunction(([key,r])=>{const d=localStorage.getItem(key);if(!d)return false;return JSON.parse(d).session.state.revision>r;},[DRAFT_PREFIX+id,startRev],{timeout:1500}).then(()=>true,()=>false);}}
     tried.push(c.type+'#'+i);

@@ -416,13 +416,13 @@
       meta.textContent = 'Segment ' + (segIndex + 1) + ' of ' + segs.length + ': ' + seg.title;
       objective.textContent = 'Objective: ' + seg.objective;
       position.textContent = 'Timeline ' + fmt(st.t) + ' of ' + fmt(seg.end) + ' s';
+      gateForm.hidden = !gate;
       if (gate) {
         if (gateShown !== gate.itemId) { buildGate(seg, gate); legend.focus(); }
         say(status.textContent || 'Checkpoint: answer it to continue.');
       } else {
         gateShown = null;
       }
-      gateForm.hidden = !gate;
       btnPlay.textContent = timer ? 'Pause' : 'Play';
       btnPlay.setAttribute('aria-pressed', timer ? 'true' : 'false');
       btnPlay.disabled = !!gate || done;
@@ -439,7 +439,6 @@
       persistNote.textContent = persistError || '';
     }
 
-    if (!rd.ok) persistError = rd.error;
     render();
 
     return {

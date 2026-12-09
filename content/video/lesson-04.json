@@ -1,0 +1,86 @@
+{
+  "schema": "producer-academy-video-segments-v1",
+  "lessonId": "04",
+  "note": "SYNTHETIC technical-diagnostic text lesson for Producer Academy (lesson 04, MIDI versus audio). No third-party or private media; no media file exists, so videoId is empty and the transcript is the lesson. provider is 'youtube' only because video.schema.json allows no other value. Behaviour is described generically; FL Studio menu and control names must be checked against the vendor manual before release. verified stays null until a human reviews.",
+  "segments": [
+    {
+      "id": "L04-S1",
+      "lessonId": "04",
+      "title": "Two-second gate, two renders (text lesson)",
+      "provider": "youtube",
+      "videoId": "",
+      "publisher": "Producer Academy (synthetic technical diagnostic)",
+      "objective": "Create one pattern with a two-second gate, render it with a one-shot sampler and with 3x Osc, and inspect the audio lengths (L04-O1, L04-O2)",
+      "start": 0,
+      "end": 50,
+      "verified": null,
+      "synthetic": true,
+      "media": null,
+      "fallback": { "kind": "text-lesson", "activityId": "L04-S1:text" },
+      "transcript": [
+        { "t": 0, "text": "Synthetic diagnostic. Make one pattern with one note whose gate is exactly two seconds. The gate length is the only thing you change between the two renders." },
+        { "t": 10, "text": "Put the same note on a one-shot sampler and on 3x Osc. Render each one to audio and write down the length of each file." },
+        { "t": 20, "text": "A one-shot sampler plays the sample to its end. Note-off does not cut it short, so the sample length sets the audio length." },
+        { "t": 30, "text": "3x Osc is a synth. When the gate closes it enters its release stage, and the sound keeps going for the release time." },
+        { "t": 45, "text": "Compare both lengths with the two-second gate and write down which setting explains each one." }
+      ],
+      "checkpoints": [
+        { "at": 20, "itemId": "L04-S1-C1" },
+        { "at": 45, "itemId": "L04-S1-C2" }
+      ],
+      "items": {
+        "L04-S1-C1": {
+          "prompt": "A note has a two-second gate on a one-shot sampler. What sets the audible length of the render?",
+          "options": ["The sample length, because a one-shot ignores note-off", "Exactly two seconds, always", "The mixer fader position"],
+          "correct": 0,
+          "explanation": "A one-shot sampler plays through the sample, so the sample length sets the render length rather than the gate."
+        },
+        "L04-S1-C2": {
+          "prompt": "Your 3x Osc render is longer than the two-second gate. What is the most likely cause?",
+          "options": ["The release stage keeps the sound going after note-off", "The pattern was rendered twice", "MIDI notes cannot be shorter than one bar"],
+          "correct": 0,
+          "explanation": "After the gate closes, a synth's release stage keeps the sound going for the release time."
+        }
+      }
+    },
+    {
+      "id": "L04-S2",
+      "lessonId": "04",
+      "title": "Release and loop settings (text lesson)",
+      "provider": "youtube",
+      "videoId": "",
+      "publisher": "Producer Academy (synthetic technical diagnostic)",
+      "objective": "Explain how release and loop settings change the rendered length (L04-O3)",
+      "start": 0,
+      "end": 50,
+      "verified": null,
+      "synthetic": true,
+      "media": null,
+      "fallback": { "kind": "text-lesson", "activityId": "L04-S2:text" },
+      "transcript": [
+        { "t": 0, "text": "Synthetic diagnostic. Release is the time a sound takes to fade after note-off." },
+        { "t": 15, "text": "Shorten the release on the synth, render again, and compare the tail with the first render." },
+        { "t": 25, "text": "A loop setting repeats a sample region. When the loop is on, the sound can keep going for as long as the loop repeats." },
+        { "t": 40, "text": "Change one setting at a time, and write down the new length before you change the next setting." }
+      ],
+      "checkpoints": [
+        { "at": 25, "itemId": "L04-S2-C1" },
+        { "at": 40, "itemId": "L04-S2-C2" }
+      ],
+      "items": {
+        "L04-S2-C1": {
+          "prompt": "A one-shot sample has its loop turned on. What happens to the audible length?",
+          "options": ["It can run on as long as the loop repeats", "It shortens to the gate length", "Nothing changes"],
+          "correct": 0,
+          "explanation": "A loop repeats the region, so the sound continues until it is stopped or the loop ends."
+        },
+        "L04-S2-C2": {
+          "prompt": "Which change most directly shortens the tail of a synth render?",
+          "options": ["Reduce the release time", "Raise the mixer fader", "Add more MIDI notes"],
+          "correct": 0,
+          "explanation": "The release time sets how long the tail takes to fade after note-off."
+        }
+      }
+    }
+  ]
+}

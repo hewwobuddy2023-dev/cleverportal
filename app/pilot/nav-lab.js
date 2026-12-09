@@ -94,11 +94,20 @@
       });
       (kids || []).forEach(function (x) { n.appendChild(x); }); return n;
     }
-    function stopAudio() { if (voices) { voices.forEach(function (o) { try { o.stop(); } catch (e) {} }); voices = null; } if (audio) audio.__play = false; }
+    // Single stop point (A4.2): stops oscillators, releases the monitor bus, suspends the context, unregisters from PilotAudio.
+    var unregisterAudio = null;
+    function stopAudio() {
+      if (voices) { voices.forEach(function (o) { try { o.stop(); } catch (e) {} }); voices = null; }
+      if (audio && audio.__mon) { try { audio.__mon.disconnect(); } catch (e) {} audio.__mon = null; }
+      if (audio) { audio.__play = false; if (audio.suspend && audio.state !== 'closed') { var p = audio.suspend(); if (p && p.catch) p.catch(function () {}); } }
+      if (unregisterAudio) { var u = unregisterAudio; unregisterAudio = null; u(); }
+    }
     function startAudio() {
       var AC = root.AudioContext || root.webkitAudioContext; if (!AC) return;
       stopAudio(); audio = audio || new AC(); if (audio.resume) audio.resume();
       var mon = audio.createGain(); mon.gain.value = D2G(MONITOR_DB); mon.connect(audio.destination);   // monitor limited to -18 dB
+      audio.__mon = mon;
+      var lifecycle = root.PilotAudio; if (lifecycle) unregisterAudio = lifecycle.register({ id: 'pilot-nav-lab', stop: stopAudio });
       var types = { Bass: ['sawtooth', 55], Keys: ['sine', 261.6], Pad: ['sine', 329.6] }; voices = []; audio.__gains = {};
       Object.keys(types).forEach(function (n) {
         var o = audio.createOscillator(), g = audio.createGain(); o.type = types[n][0]; o.frequency.value = types[n][1];
@@ -124,6 +133,7 @@
       });
       var pb = h('button', { type: 'button', onclick: function () { if (audio && audio.__play) { stopAudio(); } else startAudio(); render(); }, text: audio && audio.__play ? 'Stop audio' : 'Play audio (monitor -18 dB)' });
       tr.appendChild(pb); kids.push(tr);
+      kids.push(h('p', { class: 'nav-audio-note', text: 'Audio here is synthetic diagnostic test tones (fixed sawtooth and sine oscillators) for checking routing and meters. It is not a musical example.' }));
       // channel rack
       if (s.windows.channelRack.open) {
         var rack = h('section', { 'aria-label': 'Channel rack' }, [h('h3', { text: 'Channel rack' })]);

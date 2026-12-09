@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "description": "Audio sources synthesized by the pilot. All are generated in-repo from oscillators or sine partials; no third-party audio, no recordings, no genre examples. Each entry is validated by AcademyAudio.validateManifest (app/audio/audio.js).",
+  "entries": [
+    {
+      "id": "pilot-nav-bass-diag",
+      "kind": "synthetic-diagnostic",
+      "role": "fixture",
+      "label": "Synthetic diagnostic sawtooth test tone at 55 Hz for the navigation lab routing check; not a bass part or musical example",
+      "license": "generated-in-repo; original oscillator synthesis, no third-party audio",
+      "provenance": "app/pilot/nav-lab.js startAudio(): Bass voice (sawtooth, 55 Hz)",
+      "loudnessCeilingDb": -18
+    },
+    {
+      "id": "pilot-nav-keys-diag",
+      "kind": "synthetic-diagnostic",
+      "role": "fixture",
+      "label": "Synthetic diagnostic sine test tone at 261.6 Hz for the navigation lab routing check; not a keys part or musical example",
+      "license": "generated-in-repo; original oscillator synthesis, no third-party audio",
+      "provenance": "app/pilot/nav-lab.js startAudio(): Keys voice (sine, 261.6 Hz)",
+      "loudnessCeilingDb": -18
+    },
+    {
+      "id": "pilot-nav-pad-diag",
+      "kind": "synthetic-diagnostic",
+      "role": "fixture",
+      "label": "Synthetic diagnostic sine test tone at 329.6 Hz for the navigation lab routing check; not a pad part or musical example",
+      "license": "generated-in-repo; original oscillator synthesis, no third-party audio",
+      "provenance": "app/pilot/nav-lab.js startAudio(): Pad voice (sine, 329.6 Hz)",
+      "loudnessCeilingDb": -18
+    },
+    {
+      "id": "pilot-chord-tones-diag",
+      "kind": "synthetic-diagnostic",
+      "role": "fixture",
+      "label": "Synthetic diagnostic sine tones for the chord-voicing practice; equal-temperament test pitches, not an instrument, recording or genre example",
+      "license": "generated-in-repo; original oscillator synthesis, no third-party audio",
+      "provenance": "content/pilot/classroom.mjs tone(): sine partials at MIDI pitch, 0.035 peak gain per tone",
+      "loudnessCeilingDb": -12
+    },
+    {
+      "id": "pilot-eq-fixture-diag",
+      "kind": "synthetic-diagnostic",
+      "role": "fixture",
+      "label": "Synthetic diagnostic EQ fixture: six fixed sine partials (220 to 7040 Hz) with a known 440 Hz excess; technical test signal, not music",
+      "license": "generated-in-repo; original sine synthesis, no third-party audio",
+      "provenance": "content/pilot/engine.mjs FIXTURE and renderEQ(): partial amplitudes sum to 0.355 peak",
+      "loudnessCeilingDb": -9
+    }
+  ]
+}

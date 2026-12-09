@@ -1,0 +1,85 @@
+{
+  "schema": "producer-academy-video-segments-v1",
+  "lessonId": "06",
+  "note": "SYNTHETIC technical-diagnostic text lesson for Producer Academy (lesson 06, FL Studio workflow). No third-party or private media; no media file exists, so videoId is empty and the transcript is the lesson. provider is 'youtube' only because video.schema.json allows no other value. Menu and control names are generic; check them against the FL Studio manual before release. verified stays null until a human reviews.",
+  "segments": [
+    {
+      "id": "L06-S1",
+      "lessonId": "06",
+      "title": "Unique pattern and Bass routing (text lesson)",
+      "provider": "youtube",
+      "videoId": "",
+      "publisher": "Producer Academy (synthetic technical diagnostic)",
+      "objective": "Give the target clip its own unique pattern and isolate Bass on its own mixer insert inside the stated level window (L06-O1, L06-O2)",
+      "start": 0,
+      "end": 50,
+      "verified": null,
+      "synthetic": true,
+      "media": null,
+      "fallback": { "kind": "text-lesson", "activityId": "L06-S1:text" },
+      "transcript": [
+        { "t": 0, "text": "Synthetic diagnostic. Two playlist clips can point at the same pattern, so an edit in one clip also changes the other." },
+        { "t": 12, "text": "Give the target clip its own unique pattern first. The other section then keeps its notes." },
+        { "t": 25, "text": "Route Bass to its own mixer insert, not to the insert used by Keys or Pad." },
+        { "t": 40, "text": "Set the Bass level inside the stated window and read the insert's level meter, not just the fader position." }
+      ],
+      "checkpoints": [
+        { "at": 12, "itemId": "L06-S1-C1" },
+        { "at": 40, "itemId": "L06-S1-C2" }
+      ],
+      "items": {
+        "L06-S1-C1": {
+          "prompt": "Two clips share one pattern and you edit one of them. What happens to the other clip?",
+          "options": ["It changes too", "It stays exactly the same", "It is deleted"],
+          "correct": 0,
+          "explanation": "They share one pattern, so the edit is shared. A unique pattern on the target clip stops that."
+        },
+        "L06-S1-C2": {
+          "prompt": "The Bass level must sit inside the stated window. Which check confirms it?",
+          "options": ["The insert's level meter reading inside the window", "The fader position alone", "The pattern's name"],
+          "correct": 0,
+          "explanation": "The level meter on Bass's own insert shows the level that the window applies to."
+        }
+      }
+    },
+    {
+      "id": "L06-S2",
+      "lessonId": "06",
+      "title": "Keys preserved and Song-mode check (text lesson)",
+      "provider": "youtube",
+      "videoId": "",
+      "publisher": "Producer Academy (synthetic technical diagnostic)",
+      "objective": "Fix Bass while keeping the Keys and Pad level and routing, then verify the result in Song mode (L06-O3, L06-O4)",
+      "start": 0,
+      "end": 50,
+      "verified": null,
+      "synthetic": true,
+      "media": null,
+      "fallback": { "kind": "text-lesson", "activityId": "L06-S2:text" },
+      "transcript": [
+        { "t": 0, "text": "Synthetic diagnostic. Fixing Bass must not move the Keys or Pad level or routing." },
+        { "t": 15, "text": "Write down the Keys and Pad levels and routing before you change anything, then compare them after." },
+        { "t": 30, "text": "Pattern mode can hide a problem that only appears when patterns are arranged in the playlist." },
+        { "t": 40, "text": "Play in Song mode from the start of the section and listen through the bass transition." }
+      ],
+      "checkpoints": [
+        { "at": 30, "itemId": "L06-S2-C1" },
+        { "at": 45, "itemId": "L06-S2-C2" }
+      ],
+      "items": {
+        "L06-S2-C1": {
+          "prompt": "The pattern sounds right in Pattern mode. What must you still do?",
+          "options": ["Verify the result in Song mode", "Nothing, Pattern mode is final", "Delete the Keys routing"],
+          "correct": 0,
+          "explanation": "Pattern mode can pass a problem that only shows up in the arranged song, so check in Song mode too."
+        },
+        "L06-S2-C2": {
+          "prompt": "After the Bass fix, the Keys level has moved. What is the correct response?",
+          "options": ["Restore the Keys level and routing, then check again", "Keep it, since only the Bass matters", "Ignore it if the change is small"],
+          "correct": 0,
+          "explanation": "The Keys level and routing are part of the requirement, so restore them and verify again."
+        }
+      }
+    }
+  ]
+}

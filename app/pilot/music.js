@@ -64,6 +64,10 @@
     this.rand = rng(this.seed);
     this.url = null; this.ducked = false; this.fails = 0; this.root = container;
     this.audio = new Audio(); this.audio.preload = 'metadata'; this.audio.volume = 0.5; this.audio.className = 'ml-audio';
+    // A4.2: register with the shared lifecycle owner (app/pilot/audio-bridge.js) so navigation/pagehide/visibility stop playback.
+    // Playback of user-owned files stays on HTMLAudio: AcademyAudio never plays user-owned entries.
+    var lifecycle = win && win.PilotAudio;
+    this.unregister = lifecycle ? lifecycle.register({ id: 'pilot-music', stop: function () { self.ducked = false; self.audio.pause(); } }) : function () {};
     this.dbp = openDB().catch(function (e) { self.note('Storage unavailable: ' + e.message + ' (library will not persist).'); return null; });
     this.build(); this.bind();
     this.dbp.then(function (db) {

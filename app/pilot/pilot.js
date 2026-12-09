@@ -13,8 +13,10 @@ function gradeQuestion(q,chosen){const ch=Array.isArray(chosen)?chosen:[chosen];
 // Gating bank = the 'exam' pool for a lesson. A pass is bound to a signature of that bank (id@version) so a revised bank invalidates stale passes.
 function gateItems(lessonId,qs){return qs.filter(q=>q.lesson===lessonId&&q.pool==='exam');}
 function bankSig(items){const str=items.map(q=>q.id+'@'+q.version).sort().join('|');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return items.length+':'+h.toString(16);}
-function receiptOk(r,id,count){if(!r||!r.passed||!Array.isArray(r.checks)||!r.checks.length||!r.checks.every(c=>c&&c.ok===true))return false;if(count&&r.checks.length!==count)return false;return r.id===id&&(r.schema===1||r.schema===2);}
-function labPassed(lesson,state,labStore){const m=LAB_FOR[lesson.activity];if(!m)return true;if(m.kind==='inline')return(state.receipts[m.id]||[]).some(r=>receiptOk(r,m.id,0));const rec=(labStore&&labStore[lesson.id])||{};return !!(rec.practice&&rec.practice.passed===true);}
+// Accepts pilot receipts (schema 1/2) and ScoreLabKit/labkit receipts (schema 3: id, passed boolean, checks[]). Read-only; never throws on malformed stored values.
+const RECEIPT_SCHEMAS=[1,2,3];
+function receiptOk(r,id,count){if(!r||typeof r!=='object'||r.passed!==true||!Array.isArray(r.checks)||!r.checks.length||!r.checks.every(c=>c&&typeof c==='object'&&c.ok===true))return false;if(count&&r.checks.length!==count)return false;return r.id===id&&RECEIPT_SCHEMAS.includes(r.schema);}
+function labPassed(lesson,state,labStore){const m=LAB_FOR[lesson.activity];if(!m)return true;if(m.kind==='inline'){const list=state&&state.receipts&&state.receipts[m.id];return Array.isArray(list)&&list.some(r=>receiptOk(r,m.id,0));}const rec=(labStore&&labStore[lesson.id])||{};return !!(rec.practice&&rec.practice.passed===true);}
 function quizPassed(lessonId,state,qs){const items=gateItems(lessonId,qs);const r=state.quiz[lessonId];return items.length>0&&!!r&&r.passedAt>0&&r.sig===bankSig(items);}
 function mastered(lesson,state,qs,labStore){const note=(state.notes[lesson.id]||'').trim();return quizPassed(lesson.id,state,qs)&&labPassed(lesson,state,labStore)&&note.length>=20;}
 function unlocked(idx,lessons,state,qs,labStore){return lessons.slice(0,idx).every(l=>mastered(l,state,qs,labStore));}
