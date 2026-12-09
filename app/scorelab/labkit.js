@@ -143,7 +143,7 @@
   /* ---------- UI ---------- */
   var CSS = '.scorelab{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}.scorelab *{box-sizing:border-box;max-width:100%}.scorelab button{min-height:44px;margin:2px;padding:6px 10px;font:inherit}' +
     '.scorelab table{width:100%;table-layout:fixed;border-collapse:collapse}.scorelab th,.scorelab td{border:1px solid #999;padding:4px;vertical-align:top;overflow-wrap:anywhere;word-break:break-word;font-size:.9em}' +
-    '.scorelab input,.scorelab select,.scorelab textarea{max-width:100%}.scorelab .sl-stale{font-weight:bold;color:#7a2e00}.scorelab #sl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px}';
+    '.scorelab input,.scorelab select,.scorelab textarea{max-width:100%}.scorelab .sl-stale{font-weight:bold;color:#7a2e00}.scorelab #sl-bar,.scorelab .sl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px}';
   function mount(el, defOrId, options) {
     var def = resolve(defOrId); options = options || {}; var doc = el.ownerDocument || document, store = options.storage || defaultStore(), loaded = load(def, store), sess = loaded.session, notice = '';
     if (loaded.outcome === 'archived') notice = 'A saved draft did not match this lab version, so it was archived (not applied) and a fresh task was started.';
