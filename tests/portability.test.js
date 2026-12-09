@@ -66,9 +66,8 @@ function fakeIDB(spec){spec=spec||{};const calls={open:0,upgrade:0,aborted:0};
   return idb;}
 const musicRows=[{id:1,name:'loop one',type:'audio/wav',size:4096,added:1000,blob:{size:4096,type:'audio/wav'}},{id:2,name:'loop two',type:'audio/mpeg',size:1024,added:2000,blob:'AAAA'}];
 const musicDb={stores:{tracks:musicRows}};
-const later=(f)=>new Promise(r=>setTimeout(()=>r(f()),5));
 (async()=>{
- const results=[];const tt=async(name,fn)=>{try{await fn();pass++;console.log('  ok  '+name);}catch(e){fail++;console.log('FAIL  '+name+'\n      '+(e.stack||e.message).split('\n').slice(0,3).join('\n      '));}};
+ const tt=async(name,fn)=>{try{await fn();pass++;console.log('  ok  '+name);}catch(e){fail++;console.log('FAIL  '+name+'\n      '+(e.stack||e.message).split('\n').slice(0,3).join('\n      '));}};
  await tt('music metadata: no IndexedDB -> graceful unavailable result, no throw',async()=>{const m=await PT.readMusicMetadata(undefined);assert.strictEqual(m.available,false);assert.strictEqual(m.reason,'indexeddb-missing');assert(/IndexedDB/.test(m.message));assert.deepStrictEqual(m.tracks,[]);});
  await tt('music metadata: lists names, sizes and dates only; no blob or audio bytes; reads without writes',async()=>{const idb=fakeIDB({dbs:{'producer-academy-music':musicDb}});const m=await PT.readMusicMetadata(idb);
    assert.strictEqual(m.available,true);assert.strictEqual(m.present,true);assert.strictEqual(m.tracks.length,2);assert.strictEqual(m.totalBytes,5120);

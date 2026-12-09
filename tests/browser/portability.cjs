@@ -47,6 +47,7 @@ const legacy=JSON.stringify({schema:3,release:4,lessons:{'01':{best:3,practice:t
  await p2.fill('#nt-filter','nomatch');assert.match(await p2.textContent('#nt-bms'),/No bookmarks match/);await p2.fill('#nt-filter','');
  await p2.reload();assert.match(await p2.textContent('#nt-bms'),/edited/);await p2.click('[data-act=delete]');await p2.waitForFunction(()=>/No bookmarks yet/.test(document.getElementById('nt-bms').textContent));console.log('ok - notes/bookmarks add, edit, filter, delete');
  // cross-tab: another tab in the same profile writes a note; the open progress page refreshes from storage (storage event)
+ await p2.goto(U+'#/progress');await p2.waitForSelector('.retained');
  const beforeTab=await p2.textContent('.retained');const other=await p2.context().newPage();await other.goto(U);await other.waitForSelector('#outline .item',{state:'attached'});
  await other.evaluate(()=>{AcademyState.appendItems(localStorage,[AcademyState.makeNote('03','written from another tab, long enough to count as a note')],AcademyShell.opts());});
  await p2.waitForFunction(b=>document.querySelector('.retained').textContent!==b,beforeTab,{timeout:5000});
