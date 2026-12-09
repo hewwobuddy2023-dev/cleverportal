@@ -1,5 +1,5 @@
 'use strict';
-// Score Lab in the canonical shell for ALL ten lab lessons (roll, voice, melody, synth, arrangement, mix, eq, dynamics, sidechain, phase).
+// Score Lab in the canonical shell for EVERY lab id in course.json (roll, voice, melody, synth, arrangement, mix, eq, dynamics, balance, sidechain, phase).
 // Extends tests/browser/labs-shell.cjs. For each lesson at each viewport (320x568, 1280x800), in a fresh browser context:
 //   1. prerequisites are seeded through AcademyState (same evidence shapes as labs-shell.cjs), lesson opened, Try stage mounts the kit lab;
 //   2. every visible input, select, textarea and button inside the lab has an accessible name;
@@ -16,7 +16,8 @@ const cur=require('../../curriculum.json'),C=require('../../app/data/course.json
 const LV=require('../../app/academy/lesson-view.js'),EX=require('../../app/academy/exam.js');
 const BASE=process.env.BASE||'http://localhost:8124';const U=BASE+'/app/academy/index.html';
 const DRAFT_PREFIX='producer-academy-scorelab-v2:';
-const LABS=[['10','roll'],['17','voice'],['19','melody'],['31','synth'],['36','arrangement'],['39','mix'],['40','eq'],['41','dynamics'],['42','sidechain'],['43','phase']];
+// Every lab id that course.json lists (11 ids on 10 lessons): lesson 41 carries two labs (dynamics and balance).
+const LABS=[['10','roll'],['17','voice'],['19','melody'],['31','synth'],['36','arrangement'],['39','mix'],['40','eq'],['41','dynamics'],['41','balance'],['42','sidechain'],['43','phase']];
 const VIEWPORTS=[{width:320,height:568},{width:1280,height:800}];
 const by=Object.fromEntries(cur.map(l=>[l.id,l]));
 const stageOf=id=>C.stages.find(s=>s.id===C.lessons[id].stageId);
@@ -37,26 +38,28 @@ async function seed(p,specs){const r=await p.evaluate(specs=>{const items=specs.
   assert.ok(r&&r.ok!==false,'seed committed: '+JSON.stringify(r));}
 
 // Browser-side helpers (run inside the page).
-const CONTROL_SEL='#sl-controls input:not([type=hidden]), #sl-controls select, #sl-controls textarea';
-const EDIT_SEL=CONTROL_SEL+', #sl-controls button';   // buttons are editable too (e.g. "Add event" in an empty lab)
-const NAMED_SEL='#practical-box-0 input:not([type=hidden]), #practical-box-0 select, #practical-box-0 textarea, #practical-box-0 button';
+// A lesson can mount more than one lab (lesson 41: dynamics and balance). Each lab is scoped to its own practical box, and BOX is set per run.
+let BOX='#practical-box-0';
+const ctlSel=()=>`${BOX} #sl-controls input:not([type=hidden]), ${BOX} #sl-controls select, ${BOX} #sl-controls textarea`;
+const editSel=()=>ctlSel()+`, ${BOX} #sl-controls button`;   // buttons are editable too (e.g. "Add event" in an empty lab)
+const namedSel=()=>`${BOX} input:not([type=hidden]), ${BOX} select, ${BOX} textarea, ${BOX} button`;
 async function readDraft(p,id){return p.evaluate(([k])=>{const r=localStorage.getItem(k);return r?JSON.parse(r):null;},[DRAFT_PREFIX+id]);}
 async function draftState(p,id){const d=await readDraft(p,id);assert.ok(d&&d.session&&d.session.state,'draft exists for '+id);return d.session.state;}
 async function initialRevision(p,id){return p.evaluate(([id])=>ScoreLabKit.load(ScoreLabKit.get(id),localStorage).session.state.revision,[id]);}
-async function controlsSig(p){return p.evaluate(sel=>[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length).map(e=>(e.type==='checkbox'||e.type==='radio')?String(e.checked):e.tagName+':'+e.value),CONTROL_SEL);}
+async function controlsSig(p){return p.evaluate(sel=>[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length).map(e=>(e.type==='checkbox'||e.type==='radio')?String(e.checked):e.tagName+':'+e.value),ctlSel());}
 async function overflow(p){return p.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));}
 
 async function openLab(p,lessonId){
   await p.goto(U+'#/lesson/'+lessonId);await p.reload();await p.waitForSelector('.stages');
   assert.equal(await p.locator('.callout b:text-is("Locked.")').count(),0,'lesson '+lessonId+' is open (not locked)');
-  await p.click('.stages >> text=Try');await p.waitForSelector('#practical-box-0 #sl-title');
+  await p.click('.stages >> text=Try');await p.waitForSelector(BOX+' #sl-title');
 }
 
 // Edit one control by keyboard. Candidates are tried in DOM order; the first whose edit advances the draft revision wins.
 // The kit re-renders the panel on every dispatch and some UI-only controls re-render it too, so the candidate list is re-probed before each attempt.
 async function probeControls(p){return p.evaluate(sel=>{const els=[...document.querySelectorAll(sel)].filter(e=>!e.disabled&&e.getClientRects().length);
     els.forEach((e,i)=>e.setAttribute('data-labs-probe',String(i)));
-    return els.map(e=>({type:e.tagName==='SELECT'?'select':e.tagName==='TEXTAREA'?'textarea':e.tagName==='BUTTON'?'button':(e.type||'text')}));},EDIT_SEL);}
+    return els.map(e=>({type:e.tagName==='SELECT'?'select':e.tagName==='TEXTAREA'?'textarea':e.tagName==='BUTTON'?'button':(e.type||'text')}));},editSel());}
 async function editOneControl(p,id){
   const first=await probeControls(p);
   assert.ok(first.length>0,'lab has at least one enabled editable control');
@@ -64,7 +67,7 @@ async function editOneControl(p,id){
   const tried=[];
   for(let i=0;i<first.length;i++){
     const now=await probeControls(p);if(i>=now.length)break;
-    const c=now[i],loc=p.locator('[data-labs-probe="'+i+'"]');const seq=[];
+    const c=now[i],loc=p.locator(BOX+' [data-labs-probe="'+i+'"]');const seq=[];
     await loc.focus();
     if(c.type==='range'){seq.push('ArrowRight');}
     else if(c.type==='checkbox'||c.type==='radio'){seq.push('Space');}
@@ -98,11 +101,13 @@ async function editOneControl(p,id){
      assert.ok(d,'lab '+labId+' registered by the loader');
      assert.equal(d.lessonId,lessonId,'lab '+labId+' is bound to lesson '+lessonId);
      assert.ok((C.lessons[lessonId].labs||[]).includes(labId),'course.json lesson '+lessonId+' lists lab '+labId);}
+   {const listed=Object.values(C.lessons).flatMap(l=>l.labs||[]).sort();assert.deepEqual(LABS.map(x=>x[1]).sort(),listed,'LABS covers every course.json lab id');}
    log('ok - registry: all '+LABS.length+' labs registered and bound to their course.json lessons');
    await ctx.close();}
 
   for(const vw of VIEWPORTS){for(const [lessonId,labId] of LABS){
     const tag='lesson '+lessonId+' ('+labId+') @'+vw.width+'x'+vw.height;
+    BOX='#practical-box-'+C.lessons[lessonId].labs.indexOf(labId);   // practicals() mounts course.json labs in order
     const ctx=await b.newContext({viewport:vw});const p=await ctx.newPage();const errs=[];
     p.on('pageerror',e=>errs.push('pageerror: '+e.message));
     p.on('console',m=>{if(m.type()!=='error')return;const u=m.location().url||'';if(u.endsWith('/favicon.ico'))return;errs.push('console: '+m.text()+(u?' @ '+u:''));});
@@ -113,8 +118,8 @@ async function editOneControl(p,id){
       await check('prerequisites seeded',()=>seed(p,prereqSpecs(lessonId)));
       await check('lab mounted in Try stage (kit, not legacy link)',async()=>{
         await openLab(p,lessonId);
-        assert.match(await p.textContent('#practical-box-0 #sl-title'),/Score Lab/);
-        assert.equal(await p.locator('#practical-box-0 #sl-controls').count(),1,'controls mounted');
+        assert.match(await p.textContent(BOX+' #sl-title'),/Score Lab/);
+        assert.equal(await p.locator(BOX+' #sl-controls').count(),1,'controls mounted');
         assert.equal(await p.locator('a[href*="labs/index.html?id='+labId+'"]').count(),0,'legacy lab link absent');});
       await check('every input, select, textarea and button has an accessible name',async()=>{
         const names=await p.evaluate(sel=>{const byId=i=>document.getElementById(i);
@@ -123,7 +128,7 @@ async function editOneControl(p,id){
             if(el.labels&&el.labels.length){const t=[...el.labels].map(l=>l.textContent).join(' ').trim();if(t)return t;}
             if(el.tagName==='BUTTON'||(el.tagName==='INPUT'&&['button','submit','reset'].includes(el.type))){const t=(el.textContent||el.value||'').trim();if(t)return t;}
             return (el.getAttribute('title')||'').trim();};
-          return [...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length).map(e=>({tag:e.tagName.toLowerCase()+(e.type?'['+e.type+']':''),id:e.id,name:name(e)}));},NAMED_SEL);
+          return [...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length).map(e=>({tag:e.tagName.toLowerCase()+(e.type?'['+e.type+']':''),id:e.id,name:name(e)}));},namedSel());
         assert.ok(names.length>0,'lab has named controls');
         const unnamed=names.filter(n=>!n.name);
         assert.deepEqual(unnamed.map(u=>u.tag+' id='+u.id),[],'unnamed elements');});
@@ -133,10 +138,10 @@ async function editOneControl(p,id){
       let stateBeforeScore=null,ctlBeforeReload=null;
       await check('Score Lab shows per-objective feedback table rows',async()=>{
         stateBeforeScore=await draftState(p,labId);
-        await p.click('#practical-box-0 #sl-score');
-        await p.waitForSelector('#practical-box-0 #sl-table tbody tr');
-        const rows=await p.locator('#practical-box-0 #sl-table tbody tr').count();assert.ok(rows>=2,'feedback rows: '+rows);
-        assert.match(await p.textContent('#practical-box-0 #sl-results'),/Result: /,'result heading shown');
+        await p.click(BOX+' #sl-score');
+        await p.waitForSelector(BOX+' #sl-table tbody tr');
+        const rows=await p.locator(BOX+' #sl-table tbody tr').count();assert.ok(rows>=2,'feedback rows: '+rows);
+        assert.match(await p.textContent(BOX+' #sl-results'),/Result: /,'result heading shown');
         log('   feedback table rows: '+rows);});
       await check('Score does not alter lab state',async()=>{
         const after=await draftState(p,labId);
@@ -145,8 +150,8 @@ async function editOneControl(p,id){
       await check('reload resumes the saved draft',async()=>{
         const preState=await draftState(p,labId);ctlBeforeReload=await controlsSig(p);
         await p.reload();await openLab(p,lessonId);
-        await p.waitForFunction(()=>/Resumed your last draft/.test((document.querySelector('#sl-notice')||{}).textContent||''),null,{timeout:5000});
-        const notice=await p.textContent('#sl-notice');
+        await p.waitForFunction(b=>/Resumed your last draft/.test((document.querySelector(b+' #sl-notice')||{}).textContent||''),BOX,{timeout:5000});
+        const notice=await p.textContent(BOX+' #sl-notice');
         assert.match(notice,new RegExp('revision '+preState.revision+'\\b'),'notice names saved revision '+preState.revision+': '+notice);
         assert.deepEqual(await draftState(p,labId),preState,'stored state unchanged by resume');
         const ctlAfterReload=await controlsSig(p);

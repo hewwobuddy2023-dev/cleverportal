@@ -51,7 +51,9 @@ function labEvidence(lessonId,labId,res){res=res||{};return AS.makeEvidence({les
 /* Redraw the mastery status line and the outline after evidence is saved, without reloading. Only the .mastery line is rewritten
    (the open lesson stage and any mounted Score Lab keep their state). Text mirrors lesson-view.js (Needs: ... / Lesson mastered). */
 function refreshStatus(id){outline();if(route.lesson!==id)return;const m=$('main')&&$('main').querySelector('.mastery');if(!m)return;const p=partsFor(id);
-  m.innerHTML=p.mastered?'<b>Lesson mastered ✓</b>':'Needs: '+[!p.quiz&&'100% check',!p.practice&&'practice recorded',!p.note&&'written note',!p.lab&&'required lab'].filter(Boolean).join(', ');}
+  m.innerHTML=p.mastered?'<b>Lesson mastered ✓</b>':'Needs: '+[!p.quiz&&'100% check',!p.practice&&'practice recorded',!p.note&&'written note',!p.lab&&'required lab'].filter(Boolean).join(', ');
+  /* Continue/Previous follow mastery: refresh the nav block of the open lesson too (lesson-view.js refreshNav). */
+  if(view&&typeof view.refreshNav==='function')view.refreshNav();}
 /* Before-you-start text for a Score Lab (T-12). Only facts the code enforces: evidence is saved on Submit; drafts persist in this browser. */
 function labStarted(lid){const drafted=()=>{try{return !!(window.ScoreLabKit&&ScoreLabKit.draftKey&&st.getItem(ScoreLabKit.draftKey(lid)));}catch{return false;}};
   return (cs&&cs.evidence||[]).some(e=>e.method==='lab'&&e.objectiveId==='lab:'+lid)||drafted();}
@@ -75,7 +77,8 @@ function migrate(){return AS.stageAndPromote(st,opts());}
 function ensure(){reload();if(!cs){const pv=AS.previewMigration(st,opts());if(pv&&pv.counts&&(pv.counts.imported||pv.counts.recheck||(pv.corruptKeys&&pv.corruptKeys.length))){return pv;}AS.appendItems(st,[],opts());}return null;}
 function partsFor(id){if(partsCache[id])return partsCache[id];if(!cs)return partsCache[id]={quiz:false,practice:false,note:false,lab:!(C.lessons[id].labs||[]).length,mastered:false};
   const m=meth=>AS.derive(cs,{lessonIds:[id],required:{[id]:[meth]},signatures:sigs()})[id].status==='mastered';
-  const labsReq=labsOf(id).length>0;const p={quiz:m('quiz'),practice:m('practice'),lab:labsReq?m('lab'):true,note:(cs.notes||[]).some(n=>n.target===id&&String(n.text||'').trim().length>=20)};
+  /* Lab requirement: EVERY lab listed for the lesson must have a passing receipt (lesson 41 has dynamics AND balance). derive('lab') alone is any-of. */
+  const labsReq=labsOf(id).length>0;const p={quiz:m('quiz'),practice:m('practice'),lab:labsReq?labsOf(id).every(labPassed):true,note:(cs.notes||[]).some(n=>n.target===id&&String(n.text||'').trim().length>=20)};
   p.mastered=p.quiz&&p.practice&&p.lab&&p.note;return partsCache[id]=p;}
 function evFor(id){const e=(cs&&cs.evidence||[]).filter(x=>x.lessonId===id);const notes=(cs&&cs.notes||[]).filter(n=>n.target===id);const last=notes[notes.length-1];
   return{attempts:e.filter(x=>x.method==='quiz'&&x.origin==='academy').length,note:last?last.text:'',stage:uiStage[id]};}

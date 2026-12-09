@@ -33,9 +33,12 @@ function render(el,l,ctx){
     ?(ctx.labPassed(id)?'<b>Passed ✓</b> — you may retry.':'Goal and constraints only. Score Lab checks the result without changing it; every objective is explained.')
     :(ctx.labPassed(id)?'✓ passed':'not yet passed');
   function syncLabStates(){el.querySelectorAll('[data-lab-state]').forEach(n=>{const t=labText(n.dataset.labState,n.dataset.kind);if(n.innerHTML!==t)n.innerHTML=t;});}
+  function bindNav(){el.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ctx.navigate&&ctx.navigate(b.dataset.nav);});}
+  /* Continue unlocks when this lesson becomes mastered, which happens on the open page (a lab submit). Re-render only the nav block; the stage is untouched. */
+  function refreshNav(){const n=el.querySelector('nav.lnav');if(n){n.outerHTML=navBlock();bindNav();}}
   function draw(){runCleanups();const m=parts();
     el.innerHTML=`<p class="eyebrow">${esc(l.module)} · ${l.minutes} min</p><h1 id="lesson-h" tabindex="-1">${esc(l.title)}</h1><ul class="obj" aria-label="Objectives">${(ctx.objectives(l.id)||[]).map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)}</li>`).join('')}</ul>${bar()}<section id="stage" aria-live="off"></section>${ctx.earcheck?'<section class="card ear-panel" aria-label="Optional ear check"><div id="earbox"></div></section>':''}<p class="mastery" role="status">${m.mastered?'<b>Lesson mastered ✓</b>':`Needs: ${[!m.quiz&&'100% check',!m.practice&&'practice recorded',!m.note&&'written note',!m.lab&&'required lab'].filter(Boolean).join(', ')}`}</p>${navBlock()}`;
-    el.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ctx.navigate&&ctx.navigate(b.dataset.nav);});
+    bindNav();
     el.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{stage=b.dataset.s;ctx.onStage&&ctx.onStage(stage);draw();$('#lesson-h').focus();});
     const s=$('#stage');({learn,watch:watchIt,try:tryIt,check,reflect,sources})[stage](s);
     /* Optional ear-check panel (ctx.earcheck): mounted on every stage; it is not part of mastery. */
@@ -74,7 +77,7 @@ function render(el,l,ctx){
   /* Live Try-card status: fires when the shell rewrites the .mastery line (after a lab, quiz or note is saved). */
   const obs=typeof MutationObserver==='function'?new MutationObserver(recs=>{if(recs.some(r=>{const t=r.target.nodeType===1?r.target:r.target.parentElement;return !!(t&&t.closest&&t.closest('.mastery'));}))syncLabStates();}):null;
   if(obs)obs.observe(el,{childList:true,subtree:true,characterData:true});
-  return{destroy:()=>{if(obs)obs.disconnect();runCleanups();}};
+  return{destroy:()=>{if(obs)obs.disconnect();runCleanups();},refreshNav};
 }
 root.LessonView=Object.assign(api,{render});
 })(typeof window!=='undefined'?window:globalThis);
