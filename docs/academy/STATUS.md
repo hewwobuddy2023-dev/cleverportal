@@ -23,3 +23,9 @@ Subjective audio approval, licensed assets, current CertMaster evidence, physica
 
 ## Next
 Run A8 reviewer (fresh+migrated flows, 320/390/1280, keyboard, storage); then roll Score Lab to remaining labs per docs/academy-research/labs-and-assessment.md.
+
+## Update (coordinator checkpoint)
+- ScoreLabKit (`app/scorelab/labkit.js`) and ten lab definitions (`app/scorelab/labs/*.js`: roll, voice, melody, synth, arrangement, mix, eq, dynamics, sidechain, phase) exist with Node tests; shell mounts them generically (`tests/browser/labs-shell.cjs` covers lessons 10 and 40 only; other labs are not yet browser-tested through the shell).
+- Exam/portability browser tests now run through the canonical shell; demo pages removed; exam retake locked until remediation re-pass.
+- Open: video checkpoints, audio lifecycle (`app/audio`), portfolio, objective-to-item mapping (AUDIT.md backlog P0 2/3), lesson 19 objective wording vs structure-only lab, voice lab open-voicing reachability, synth out-of-band sustain still passes at partial credit, `app/pilot` pointer, stale claim in AUDIT.md that labkit.js is missing.
+- Usage: no telemetry available; no percentage claimed. Main is untouched and nothing is deployed.

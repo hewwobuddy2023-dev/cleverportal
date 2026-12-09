@@ -25,10 +25,11 @@
 
   function createFixture(seed) {
     seed = seed | 0;
-    var k = ((seed % 3) + 3) % 3, step = Math.floor(Math.abs(seed) / 3), v = VARIANTS[k], sh = 0.5 * step + 0.25 * k;
+    var k = ((seed % 3) + 3) % 3, step = Math.floor(Math.abs(seed) / 3), v = VARIANTS[k], sh = 0.5 * step + 0.2 * k;
+    function lv(x) { return Math.round(x * 100) / 100; }
     var fx = {
-      seed: seed, source: v.source, transientDb: v.tp + sh, bodyDb: v.bd + sh,
-      transientWindow: [v.win[0] + sh, v.win[1] + sh], peakMax: -1, clipAt: 0, bodyTolDb: 1, limiterRatio: BRICK_RATIO,
+      seed: seed, source: v.source, transientDb: lv(v.tp + sh), bodyDb: lv(v.bd + sh),
+      transientWindow: [lv(v.win[0] + sh), lv(v.win[1] + sh)], peakMax: -1, clipAt: 0, bodyTolDb: 1, limiterRatio: BRICK_RATIO,
       attackFullMs: 10, attackSlowMs: 100, slowFloor: 0.4, pumpBelowMs: 30, holdAboveMs: 400,
       tolerances: {
         transientDb: 'processed transient peak must land inside transientWindow',
@@ -94,6 +95,7 @@
         tc = 'transient-hot';
         tf = 'The transient peak is still ' + r1(out) + ' dBFS, above the ' + lo + ' to ' + hi + ' window. Take about ' + r1(out - hi) + ' dB more off it with a lower threshold, a higher ratio or a faster attack.' +
           (m.attackFactor < 1 ? ' Attack is ' + st.attack + ' ms, so part of the transient gets through before the compressor reacts; ten milliseconds or less catches it.' : '') + ' Re-check the body afterwards.';
+        if (out - hi < 0.1) tf = tf.replace('Take about ' + r1(out - hi) + ' dB more off it', 'Take a fraction of a dB more off it');
       } else {
         tc = 'transient-low';
         tf = 'The transient peak is ' + r1(out) + ' dBFS, below the ' + lo + ' to ' + hi + ' window. There is too much reduction on the peak: raise the threshold or lower the ratio, then re-check the body.';
