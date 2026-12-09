@@ -29,3 +29,21 @@ Run A8 reviewer (fresh+migrated flows, 320/390/1280, keyboard, storage); then ro
 - Exam/portability browser tests now run through the canonical shell; demo pages removed; exam retake locked until remediation re-pass.
 - Open: video checkpoints, audio lifecycle (`app/audio`), portfolio, objective-to-item mapping (AUDIT.md backlog P0 2/3), lesson 19 objective wording vs structure-only lab, voice lab open-voicing reachability, synth out-of-band sustain still passes at partial credit, `app/pilot` pointer, stale claim in AUDIT.md that labkit.js is missing.
 - Usage: no telemetry available; no percentage claimed. Main is untouched and nothing is deployed.
+
+## Update (A8 review round 2 fixes: L2, L3, exam lock rule, M4/M5 limits)
+- L2: after a Score Lab receipt, a quiz result, or a written note is saved, the lesson's mastery line and the outline redraw without a reload (`refreshStatus` in `app/academy/shell.js`). Browser test: `tests/browser/shell-redraw.cjs`.
+- L3: a corrupt legacy key (bad JSON, wrong shape, or over the size cap) is named in the migration preview with its size; its bytes are never changed. Import archives the raw text with reason `corrupt-json` (or `bad-shape` / `oversized-json`). "Start fresh" archives it too and imports nothing else. Tests: `tests/state.test.js` (L3 block) and `tests/browser/shell-redraw.cjs`.
+- Exam retake lock (`app/academy/exam.js`, `examStatus`): a lesson locks only when its coverage is below 50% or it has an unmet objective. A failure with every lesson at 50% or more and every objective shown locks nothing. The learner may retake after reviewing the weakest lessons; the results text states this rule and lists those lessons (advisory, not enforced). Tests: `tests/exam.test.js`.
+
+## Known integrity limits (M4, M5)
+This is a static site. Everything runs in the learner's browser, and the learner can read and write the browser's storage. The limits below cannot be removed on the client side. They are stated here so no one reads a mastery mark or an exam result as verified competence.
+
+- Learner-writable storage (M4). Mastery, exam results, and Score Lab receipts live in localStorage. Any learner can write records there by hand, or edit the legacy keys before import. The app cannot tell a real attempt from a forged one that is internally consistent.
+- Shipped answer keys (M5). `curriculum.json` and the exam bank carry the correct answer for every knowledge check (`correct`). A reader can reach 100% by reading the file. Quiz and exam results are self-study feedback, not assessment. Fixing this needs answers held by a grading service, which this static site does not have.
+- What the migration import now enforces. Legacy lab receipts (`producer-academy-v3-lab-receipts`, and pilot receipts) are checked for schema consistency before import. An inconsistent receipt is archived with a reason and never becomes lab evidence:
+  - `checks-not-all-ok`: `passed:true` but some check is not ok, or there are no checks;
+  - `score-total-mismatch`: score and total both present but not finite, total at most 0, score below 0 or above total, or the check points do not add up to the score (tolerance 0.5);
+  - `future-timestamp`: `at` more than 5 minutes after the current time.
+  Effect to note: Score Lab checks with partial credit already derived `pass:false` in the old import. Those receipts are now archived instead of imported as non-pass evidence. Mastery does not change.
+- What the checks do not cover. A receipt that is fully consistent but was never produced by running the lab still passes the lab gate (M4). A stronger check would need a hash over the scored attempt, verified by the lab code. The learner can still run that code or write the hash, so this only raises the effort needed. The same applies to live receipts written by the shell, which do not pass through the import check.
+- Consequence for claims. Do not describe lesson mastery, stage exam passes, or Score Lab passes as proof of competence in any Academy copy, report, or certificate. Treat them as self-reported practice records.

@@ -108,4 +108,37 @@ t('statusFor: stale signature is none with reason stale-signature; recheck evide
   assert.strictEqual(E.statusFor('S1',[exEv({at:4,recheck:true,outcome:{pass:true,percent:100}})],'sig1').state,'none');
   assert.strictEqual(E.statusFor('S1',old).state,'passed');});
 
+/* ---- retake lock rule (examStatus): lock only lessons below 50% or with an unmet objective ---- */
+const sigOf=id=>'qsig-'+id;
+const failedExam=(o,at)=>({method:'exam',objectiveId:'exam:S',signature:'sig',at:at||100,outcome:Object.assign({pass:false,score:7,total:10,percent:70,coverage:{}, unmetObjectives:[]},o)});
+const repass=(id,at)=>({method:'quiz',lessonId:id,signature:sigOf(id),at,outcome:{pass:true,score:3,total:3}});
+t('lock rule: score-only failure with every lesson >=50% and all objectives shown locks NOTHING (retake allowed)',()=>{
+  const ev=[failedExam({coverage:{a:100,b:100,c:100}})];const s=E.examStatus(ev,'S','sig',sigOf);assert.strictEqual(s.passed,false);assert.strictEqual(s.lock,null);assert.ok(s.last);});
+t('lock rule: a lesson at 60% (not below 50%) does not lock on a score-only failure',()=>{
+  const s=E.examStatus([failedExam({coverage:{a:100,b:60}})],'S','sig',sigOf);assert.strictEqual(s.lock,null);});
+t('lock rule: a lesson below 50% locks exactly that lesson; re-pass recorded after the attempt unlocks it',()=>{
+  const ev=[failedExam({coverage:{a:100,b:40,c:100}})];let s=E.examStatus(ev,'S','sig',sigOf);
+  assert.deepStrictEqual(s.lock.pending,['b']);assert.deepStrictEqual(s.lock.done,[]);
+  ev.push(repass('b',200));s=E.examStatus(ev,'S','sig',sigOf);assert.strictEqual(s.lock,null);});
+t('lock rule: a re-pass recorded BEFORE the failed attempt does not unlock',()=>{
+  const ev=[repass('b',50),failedExam({coverage:{a:100,b:40}})];assert.deepStrictEqual(E.examStatus(ev,'S','sig',sigOf).lock.pending,['b']);});
+t('lock rule: a lesson with an unmet objective is locked even at 100% coverage',()=>{
+  const s=E.examStatus([failedExam({coverage:{a:100,b:100},unmetObjectives:[{objectiveId:'a-O2',lessonId:'a'}]})],'S','sig',sigOf);assert.deepStrictEqual(s.lock.pending,['a']);});
+t('lock rule: a passed stage is never locked, even after a later failed retake',()=>{
+  const ev=[failedExam({coverage:{a:10}}),failedExam({coverage:{a:10}},300),failedExam({coverage:{a:100}},400)];
+  ev.push(Object.assign(failedExam({coverage:{a:100}},500),{outcome:{pass:true,percent:90,coverage:{a:100},unmetObjectives:[]}}));
+  assert.strictEqual(E.examStatus(ev,'S','sig',sigOf).lock,null);});
+t('weakestLessons: lowest coverage first, ties by id, lessons at 100% left out, n defaults to 2',()=>{
+  assert.deepStrictEqual(E.weakestLessons({a:100,b:60,c:40,d:50},2),[{lessonId:'c',percent:40},{lessonId:'d',percent:50}]);
+  assert.deepStrictEqual(E.weakestLessons({x:50,a:50}),[{lessonId:'a',percent:50},{lessonId:'x',percent:50}]);
+  assert.deepStrictEqual(E.weakestLessons({a:100,b:100}),[]);assert.deepStrictEqual(E.weakestLessons(null),[]);
+  assert.strictEqual(E.weakestLessons({a:10,b:20,c:30}).length,2);});
+t('grade remediation text: re-pass wording only for lessons that lock; review wording for the rest',()=>{
+  const L=[{id:'a',title:'A',questions:Array.from({length:10},(_,i)=>({q:'a'+i,correct:'r',options:['r','w'],explanation:'e'}))},{id:'b',title:'B',questions:Array.from({length:10},(_,i)=>({q:'b'+i,correct:'r',options:['r','w'],explanation:'e'}))}];
+  const stage={id:'SX',title:'SX',legacyIds:['a','b']};const att=E.buildAttempt(E.bankItems(stage,L),2);
+  const wrongA=new Set(att.items.filter(i=>i.lesson==='a').slice(0,4).map(i=>i.key));
+  const answers={};att.items.forEach(i=>{answers[i.key]=wrongA.has(i.key)?i.options.find(o=>o!==i.correct):i.correct;});
+  const g=E.grade(att,answers);assert.strictEqual(g.passed,false);
+  const ra=g.remediation.find(x=>x.lessonId==='a');assert.strictEqual(ra.belowCoverage,false);assert.ok(/Review this lesson before you retake/.test(ra.text),ra.text);
+  assert.strictEqual(g.remediation.length,1);});
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);

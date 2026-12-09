@@ -71,7 +71,7 @@ function grade(attempt,answers){answers=answers||{};const items=attempt.items,to
     const objs=unmetObjectives.filter(u=>u.lessonId===b.lessonId).map(u=>u.objectiveId);
     return{lessonId:b.lessonId,missed:m.length,total:b.total,belowCoverage:below,objectives:objs,
       text:(below?'Competency gap: only '+b.right+' of '+b.total+' correct (at least half is required in every lesson). ':'Missed '+m.length+' of '+b.total+'. ')+
-        (objs.length?'Objective not yet shown: '+objs.join(', ')+' (needs one correct answer). ':'')+'Re-pass this lesson check, then retake.'};})
+        (objs.length?'Objective not yet shown: '+objs.join(', ')+' (needs one correct answer). ':'')+(below||objs.length?'Re-pass this lesson check, then retake.':'Review this lesson before you retake; no re-pass is needed at 50% or more.')};})
     .sort((a,b)=>(b.belowCoverage-a.belowCoverage)||(b.missed-a.missed)||a.lessonId.localeCompare(b.lessonId));
   return{score,total,percent:total?Math.round(score/total*1000)/10:0,passed,overallOk:overall,coverageOk,objectiveMode:mode,objectivesOk,
     unmetObjectives,demonstrated,unmappedItems,byLesson:by,byObjective:obj,missed,remediation};}
@@ -95,18 +95,24 @@ function fmt(ms){const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m+':'+Stri
 
 /* ---- evidence-derived status (pure) ----
    lastExam: latest exam evidence for the CURRENT bank signature. Evidence is append-only; 'at' orders attempts.
-   examStatus: {last, passed, lock}. lock (only while the stage is not yet passed and the last attempt failed) lists lessons whose
-   check must be re-passed (quiz pass with the current lesson bank, recorded AFTER the failed attempt) before a new attempt may start. */
+   examStatus: {last, passed, lock}. Retake lock rule (only while the stage is not yet passed and the last attempt failed):
+     a lesson is LOCKED when its coverage is below LESSON_MIN_PCT (50%) or it has an objective not yet shown (item mode).
+     A locked lesson's knowledge check must be re-passed (quiz pass with the current lesson bank, recorded AFTER the failed attempt).
+     A failure with every lesson at 50% or more and every objective shown locks nothing: the learner may retake after reviewing
+     the weakest lessons (weakestLessons; advisory, shown in the results text). */
 const goodEv=(e,stageId,sig)=>e&&e.method==='exam'&&e.objectiveId==='exam:'+stageId&&e.signature===sig&&!e.recheck&&e.outcome&&typeof e.outcome==='object';
 function lastExam(evidence,stageId,sig){const l=(evidence||[]).filter(e=>goodEv(e,stageId,sig));l.sort((a,b)=>(a.at||0)-(b.at||0));return l.length?l[l.length-1]:null;}
 function examStatus(evidence,stageId,sig,sigOf){evidence=evidence||[];const last=lastExam(evidence,stageId,sig),passed=evidence.some(e=>goodEv(e,stageId,sig)&&e.outcome.pass===true);
   let lock=null;
-  if(last&&!passed&&last.outcome.pass!==true){const cov=last.outcome.coverage||{};let need=Object.keys(cov).filter(id=>cov[id]<100);
+  if(last&&!passed&&last.outcome.pass!==true){const cov=last.outcome.coverage||{};let need=Object.keys(cov).filter(id=>cov[id]<LESSON_MIN_PCT);
     (last.outcome.unmetObjectives||[]).forEach(u=>{if(u&&u.lessonId&&!need.includes(u.lessonId))need.push(u.lessonId);});
-    if(!need.length)need=Object.keys(cov);
     if(need.length){const repassed=id=>evidence.some(e=>e.method==='quiz'&&e.lessonId===id&&e.outcome&&e.outcome.pass===true&&!e.recheck&&(!sigOf||e.signature===sigOf(id))&&(e.at||0)>(last.at||0));
       const pending=need.filter(id=>!repassed(id)),done=need.filter(repassed);if(pending.length)lock={pending,done,since:last.at||0};}}
   return{last,passed,lock};}
+/* Lessons to review first before a retake that is not locked: lowest coverage first (ties by id), lessons already at 100% left out.
+   coverage: {lessonId: percent}. Advisory only; it never locks anything. */
+function weakestLessons(coverage,n){return Object.keys(coverage||{}).map(id=>({lessonId:id,percent:coverage[id]})).filter(x=>x.percent<100)
+  .sort((a,b)=>(a.percent-b.percent)||a.lessonId.localeCompare(b.lessonId)).slice(0,n==null?2:n);}
 /* Shell status badge. sig (current bank signature) optional: when given, evidence with another signature is stale and ignored
    (state 'none', reason 'stale-signature'). A persisted pass stays 'passed' even if a later retake failed (retakes are allowed).
    score = percent (0-100) of the relevant attempt. */
@@ -120,7 +126,7 @@ function statusFor(stageId,evidence,sig){
   if(passing.length){const p=passing[passing.length-1];return{state:'passed',score:pct(p),at:p.at||null};}
   const l=cur.slice().sort(byAt).pop();return{state:'failed',score:pct(l),at:l.at||null};}
 
-const api={lastExam,examStatus,statusFor,DRAFT_KEY,PASS_PCT,LESSON_MIN_PCT,bankItems,bankSignature,objectiveIndex,itemIdOf,minutesFor,buildAttempt,nextSeed,grade,readStore,writeStore,resolveDraft,newDraft,timeState,announceMark,fmt,shuffle,esc};
+const api={lastExam,examStatus,weakestLessons,statusFor,DRAFT_KEY,PASS_PCT,LESSON_MIN_PCT,bankItems,bankSignature,objectiveIndex,itemIdOf,minutesFor,buildAttempt,nextSeed,grade,readStore,writeStore,resolveDraft,newDraft,timeState,announceMark,fmt,shuffle,esc};
 if(typeof document==='undefined')return api;
 
 /* ---- UI ---- */
@@ -195,11 +201,14 @@ ${confirmSubmit?`<div class="callout" role="alertdialog" aria-labelledby="ex-cq"
     try{const api=o.evidenceApi;if(api){api.append([api.makeEvidence({lessonId:null,objectiveId:'exam:'+stage.id,attemptId:'exam-'+stage.id+'-'+seed+'-'+now(),method:'exam',signature:sig,sigKey:'exam:'+stage.id,rubricVersion:res.objectiveMode==='item'?'exam-v2':'exam-v1',itemVersion:sig,outcome:out})]);}}catch(e){notice='Result could not be saved: '+e.message;}
     el._lastSeed=seed;draft=null;attempt=null;results(res,auto);o.onDone&&o.onDone(Object.assign({stageId:stage.id,auto:!!auto},out,{remediation:res.remediation}));}
   function results(r,auto,when){const lk=status().lock;
+    /* Retake rule (documented to the learner): locked only for a lesson below 50% or with an objective not yet shown. */
+    const weak=weakestLessons(Object.fromEntries(Object.values(r.byLesson).map(b=>[b.lessonId,b.percent])),2);
+    const ruleHtml=r.passed?'':`<p class="obj"><b>Retake rule:</b> a retake is locked only for a lesson below 50% or with an objective not yet shown, and then its knowledge check must be re-passed first. ${lk&&!r.passed?'Locked now for the lesson(s) listed below.':(weak.length?'Not locked now: review the weakest lessons first ('+weak.map(w=>esc(title(w.lessonId))+', '+w.percent+'%').join('; ')+'), then retake.':'Not locked now: review the lessons listed below, then retake.')}</p>`;
     el.innerHTML=`<p class="eyebrow">Exam results</p><h1 id="ex-h" tabindex="-1">${r.passed?'Stage exam passed':'Not passed yet'}</h1>
-<article role="status"><h2>${r.score}/${r.total} · ${r.percent}%</h2>${when?`<p class="obj">Submitted ${esc(new Date(when).toLocaleString())}. This summary was restored from this device.</p>`:''}<p>${auto?'The time ran out, so your saved answers were submitted. ':''}Needed: ${PASS_PCT}% overall${r.overallOk?' (met)':' (not met)'} and ${LESSON_MIN_PCT}% in every lesson${r.coverageOk?' (met)':' (not met)'}${r.objectiveMode==='item'?` and at least one correct answer for every objective${r.objectivesOk?' (met)':' (not met)'}`:''}.</p>${notice?`<p class="callout">${esc(notice)}</p>`:''}</article>
+<article role="status"><h2>${r.score}/${r.total} · ${r.percent}%</h2>${when?`<p class="obj">Submitted ${esc(new Date(when).toLocaleString())}. This summary was restored from this device.</p>`:''}<p>${auto?'The time ran out, so your saved answers were submitted. ':''}Needed: ${PASS_PCT}% overall${r.overallOk?' (met)':' (not met)'} and ${LESSON_MIN_PCT}% in every lesson${r.coverageOk?' (met)':' (not met)'}${r.objectiveMode==='item'?` and at least one correct answer for every objective${r.objectivesOk?' (met)':' (not met)'}`:''}.</p>${ruleHtml}${notice?`<p class="callout">${esc(notice)}</p>`:''}</article>
 <article><h2>By lesson</h2><table><thead><tr><th scope="col">Lesson</th><th scope="col">Correct</th><th scope="col">Coverage</th><th scope="col"></th></tr></thead><tbody>${lessons.map(l=>{const b=r.byLesson[l.id]||{right:0,total:0,percent:0,covered:false};return `<tr><th scope="row">${esc(l.title)}</th><td>${b.right}/${b.total} (${b.percent}%)</td><td>${b.covered?'Met':'Below 50%'}</td><td><a href="#/lesson/${esc(l.id)}">Review lesson</a></td></tr>`;}).join('')}</tbody></table></article>
 ${r.objectiveMode==='item'?`<article><h2>${r.objectivesOk?'All tested objectives shown':'Objectives not yet shown'}</h2>${r.objectivesOk?'':`<ul>${r.unmetObjectives.map(u=>`<li>${esc(u.objectiveId)}${u.lessonId?`: <a href="#/lesson/${esc(u.lessonId)}">${esc(title(u.lessonId))}</a>`:''}</li>`).join('')}</ul>`}</article>`:''}
-${r.remediation.length?`<article><h2>Re-pass these lessons</h2><ul>${r.remediation.map(x=>`<li><a href="#/lesson/${esc(x.lessonId)}">${esc(title(x.lessonId))}</a>: ${esc(x.text)}</li>`).join('')}</ul></article>`:''}
+${r.remediation.length?`<article><h2>${lk&&!r.passed?'Re-pass these lessons':'Review these lessons before you retake'}</h2><ul>${r.remediation.map(x=>`<li><a href="#/lesson/${esc(x.lessonId)}">${esc(title(x.lessonId))}</a>: ${esc(x.text)}</li>`).join('')}</ul></article>`:''}
 <article><h2>${r.missed.length?'Questions to review':'All questions correct'}</h2>${r.missed.map(m=>`<div class="ex-miss"><p><b>${esc(m.q)}</b></p><p>Your answer: ${m.chosen==null?'<i>not answered</i>':esc(m.chosen)}. Correct answer: <b>${esc(m.correct)}</b>.</p><p>${esc(m.explanation)} <a href="#/lesson/${esc(m.lesson)}">Review lesson</a></p></div>`).join('')}</article>
 ${lk&&!r.passed?lockHtml(lk):''}${lk&&!r.passed?'':`<p><button class="primary" id="ex-retake">${r.passed?'Take it again':'Retake with a new question order'}</button></p>`}`;
     const h=el.querySelector('#ex-h');h.focus();
