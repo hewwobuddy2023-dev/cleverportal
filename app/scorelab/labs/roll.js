@@ -127,6 +127,9 @@
 
   /* ---- controls ---- */
   const ui = { bar: 0, reg: 'upper', len: 16, focus: null };
+  const UI_KEY = 'producer-academy-roll-ui';   // view preferences only; not graded, not part of the draft
+  try { const s = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); if (s) { if (s.reg === 'upper' || s.reg === 'bass') ui.reg = s.reg; if ([2, 4, 8, 16].indexOf(+s.len) >= 0) ui.len = +s.len; } } catch (e) {}
+  const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify({ reg: ui.reg, len: ui.len })); } catch (e) {} };
   function controls(el, state, ctx) {
     const d = el.ownerDocument, fx = (ctx && ctx.fixture) || createFixture(state.seed);
     const h = (tag, attrs, kids) => { const e = d.createElement(tag); Object.keys(attrs || {}).forEach(k => { if (k === 'text') e.textContent = attrs[k]; else if (k === 'on') Object.keys(attrs.on).forEach(ev => e.addEventListener(ev, attrs.on[ev])); else e.setAttribute(k, attrs[k]); }); (kids || []).forEach(c => e.appendChild(c)); return e; };
@@ -138,10 +141,10 @@
       const bar = h('div', { role: 'group', 'aria-label': 'Bar', style: 'display:flex;flex-wrap:wrap;gap:.4em' });
       for (let b = 0; b < BARS; b++) bar.appendChild(h('button', { type: 'button', 'aria-pressed': String(ui.bar === b), text: 'Bar ' + (b + 1), on: { click: () => { ui.bar = b; render(); } } }));
       wrap.appendChild(bar);
-      const regSel = h('select', { 'aria-label': 'Register', id: 'roll-reg', on: { change: e => { ui.reg = e.target.value; ui.focus = null; render(); } } }, [
+      const regSel = h('select', { 'aria-label': 'Register', id: 'roll-reg', on: { change: e => { ui.reg = e.target.value; ui.focus = null; saveUi(); render(); } } }, [
         h('option', { value: 'upper', text: 'Chord register (MIDI 55–83)' }), h('option', { value: 'bass', text: 'Bass register (MIDI 28–54)' })]);
       regSel.value = ui.reg;
-      const lenSel = h('select', { 'aria-label': 'New note length', id: 'roll-len', on: { change: e => { ui.len = +e.target.value; } } },
+      const lenSel = h('select', { 'aria-label': 'New note length', id: 'roll-len', on: { change: e => { ui.len = +e.target.value; saveUi(); } } },
         [[2, 'Eighth note (2 steps)'], [4, 'Quarter (4)'], [8, 'Half (8)'], [16, 'Whole bar (16)']].map(o => h('option', { value: String(o[0]), text: o[1] })));
       lenSel.value = String(ui.len);
       wrap.appendChild(h('div', { style: 'display:flex;flex-wrap:wrap;gap:.8em;margin:.5em 0' }, [

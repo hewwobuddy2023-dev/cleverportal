@@ -17,21 +17,25 @@ const api={esc,hash,bankSig,shuffle,presentQuestion,gradeAnswers,lessonEvidence}
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
 
 const STAGES=[['learn','Learn'],['try','Try'],['check','Check'],['reflect','Reflect'],['sources','Sources']];
+// Watch is inserted after Learn only when the shell supplies ctx.video (a lesson with content/video/lesson-NN.json).
+const STAGES_VIDEO=[['learn','Learn'],['watch','Watch'],['try','Try'],['check','Check'],['reflect','Reflect'],['sources','Sources']];
 function render(el,l,ctx){
-  let stage=ctx.stage||'learn';const $=s=>el.querySelector(s);
+  let stage=ctx.stage||'learn';const $=s=>el.querySelector(s);const STG=ctx.video?STAGES_VIDEO:STAGES;
   const ev=()=>ctx.evidence(l.id),labs=ctx.requiredLabs(l.id),labOk=()=>labs.every(id=>ctx.labPassed(id));
-  function bar(){return `<nav class="stages" aria-label="Lesson stages">${STAGES.map(([k,t],i)=>`<button data-s="${k}" aria-current="${k===stage}"><span>${i+1}</span>${t}</button>`).join('')}</nav>`;}
+  function bar(){return `<nav class="stages" aria-label="Lesson stages">${STG.map(([k,t],i)=>`<button data-s="${k}" aria-current="${k===stage}"><span>${i+1}</span>${t}</button>`).join('')}</nav>`;}
   const parts=()=>ctx.parts?ctx.parts(l.id):lessonEvidence(l,ev(),labOk());
   function draw(){runCleanups();const m=parts();
     el.innerHTML=`<p class="eyebrow">${esc(l.module)} · ${l.minutes} min</p><h1 id="lesson-h" tabindex="-1">${esc(l.title)}</h1><ul class="obj" aria-label="Objectives">${(ctx.objectives(l.id)||[]).map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)}</li>`).join('')}</ul>${bar()}<section id="stage" aria-live="off"></section><p class="mastery" role="status">${m.mastered?'<b>Lesson mastered ✓</b>':`Needs: ${[!m.quiz&&'100% check',!m.practice&&'practice recorded',!m.note&&'written note',!m.lab&&'required lab'].filter(Boolean).join(', ')}`}</p>`;
     el.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{stage=b.dataset.s;ctx.onStage&&ctx.onStage(stage);draw();$('#lesson-h').focus();});
-    const s=$('#stage');({learn,try:tryIt,check,reflect,sources})[stage](s);
+    const s=$('#stage');({learn,watch:watchIt,try:tryIt,check,reflect,sources})[stage](s);
   }
-  const next=()=>{const i=STAGES.findIndex(x=>x[0]===stage);return i<STAGES.length-1?`<p><button class="primary" data-go="${STAGES[i+1][0]}">Continue: ${STAGES[i+1][1]} →</button></p>`:'';};
+  const next=()=>{const i=STG.findIndex(x=>x[0]===stage);return i<STG.length-1?`<p><button class="primary" data-go="${STG[i+1][0]}">Continue: ${STG[i+1][1]} →</button></p>`:'';};
   const wire=s=>s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{stage=b.dataset.go;ctx.onStage&&ctx.onStage(stage);draw();$('#lesson-h').focus();});
   function learn(s){s.innerHTML=`<article><h2>What it means</h2><p>${esc(l.body)}</p><h2>In detail</h2><p>${esc(l.detail)}</p>${l.lecture&&l.lecture!==l.body?`<h2>Lecture</h2><p>${esc(l.lecture)}</p>`:''}<h2>Worked example</h2><p>${esc(l.worked)}</p><div class="callout"><b>Common misconception:</b> ${esc(l.misconception)}</div></article>${studyBlock()}${next()}`;wire(s);}
   function studyBlock(){const w=ctx.extra&&ctx.extra(l.id);if(!w)return'';const wk=w.workedExample;return `<details class="card" open><summary><b>Studio study: ${esc(w.title)}</b> <span class="pill">${esc(w.reviewStatus||'')}</span></summary>${w.sections.map(x=>`<h3>${esc(x.title)}</h3>${x.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}${x.figure?`<figure><img src="../../${esc(String(x.figure).replace(/^(\.\.\/)+/,''))}" alt="Original diagram: ${esc(x.title)}" onerror="this.parentNode.hidden=true" style="max-width:100%"></figure>`:''}`).join('')}${wk?`<h3>Worked example: ${esc(wk.title)}</h3><ol>${wk.steps.map(z=>`<li>${esc(z)}</li>`).join('')}</ol><p><b>Expected:</b> ${esc(wk.expected)}</p>`:''}${w.independentExercise?`<h3>Independent transfer</h3><p>${esc(w.independentExercise.scenario)}</p><ul>${w.independentExercise.deliverables.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:''}</details>`;}
   let cleanups=[];const runCleanups=()=>{const c=cleanups;cleanups=[];c.forEach(f=>{try{f();}catch(e){}});};
+  function watchIt(s){s.innerHTML=`<article><h2>Watch and check</h2><p>Work through each checkpoint in order. The timeline stops at every checkpoint until you answer it correctly. Answers are saved as video evidence; this step does not change lesson mastery.</p><div id="vbox"></div></article>${next()}`;wire(s);
+    const r=ctx.video?ctx.video($('#vbox')):null;if(typeof r==='function')cleanups.push(r);else if(r&&typeof r.destroy==='function')cleanups.push(()=>r.destroy());}
   function tryIt(s){const done=!!parts().practice,prs=[].concat((ctx.practical&&ctx.practical(l.id))||[]),inline=new Set(prs.map(p=>p.id)),legacy=labs.filter(id=>!inline.has(id));
     s.innerHTML=`<article><h2>Practice</h2><p>${esc(l.assignment||l.exercise)}</p>${legacy.length?`<p><b>Required lab:</b> ${legacy.map(id=>`<a class="primary" target="_blank" rel="noopener" href="../../labs/index.html?id=${esc(id)}">Open ${esc(id)} lab ↗</a> ${ctx.labPassed(id)?'✓ passed':'not yet passed'}`).join(' ')}</p>`:''}<label><input type="checkbox" id="pr" ${done?'checked':''}> I completed this practice (self-reported evidence; not independently verified).</label></article>${prs.map((pr,i)=>`<article><h2>${esc(pr.title)}</h2><p>${ctx.labPassed(pr.id)?'<b>Passed ✓</b> — you may retry.':'Goal and constraints only. Score Lab checks the result without changing it; every objective is explained.'}</p><div id="practical-box-${i}" class="navlab"></div></article>`).join('')}${next()}`;
     prs.forEach((pr,i)=>{const r=pr.mount($('#practical-box-'+i));if(typeof r==='function')cleanups.push(r);else if(r&&typeof r.destroy==='function')cleanups.push(()=>r.destroy());});

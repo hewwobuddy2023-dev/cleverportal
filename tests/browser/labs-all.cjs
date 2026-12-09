@@ -149,7 +149,8 @@ async function editOneControl(p,id){
         const notice=await p.textContent('#sl-notice');
         assert.match(notice,new RegExp('revision '+preState.revision+'\\b'),'notice names saved revision '+preState.revision+': '+notice);
         assert.deepEqual(await draftState(p,labId),preState,'stored state unchanged by resume');
-        assert.deepEqual(await controlsSig(p),ctlBeforeReload,'control values restored');});
+        const ctlAfterReload=await controlsSig(p);
+        assert.deepEqual(ctlAfterReload,ctlBeforeReload,'control values restored: before '+JSON.stringify(ctlBeforeReload)+' after '+JSON.stringify(ctlAfterReload));});
       await check('no overflow and no console errors after resume',async()=>{const o=await overflow(p);assert.ok(o.sw<=o.cw,'scrollWidth '+o.sw+' > clientWidth '+o.cw);
         assert.deepEqual(errs,[],'page/console errors');});
       passed++;
