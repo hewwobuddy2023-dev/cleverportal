@@ -29,7 +29,7 @@ const URL = process.env.SL_URL || 'http://127.0.0.1:8124/app/scorelab/demo.html'
   assert.ok(/-?\d/.test(await p.locator('#sl-peak-3').innerText())); await p.click('#sl-score'); txt = await result(); assert.ok(/100\/100, passed/.test(txt), txt); step('fix via Make unique -> 100/100 passed (numeric meter text: ' + (await p.locator('#sl-peak-3').innerText()).trim() + ')');
   // submit, reload, draft + score restored
   await p.click('#sl-submit'); assert.strictEqual(await p.evaluate(() => window.__receipts[0].schema), 3);
-  await p.reload(); assert.ok(/100\/100, passed/.test(await result()) && !/STALE/.test(await p.locator('#sl-stale').innerText()), 'restored'); assert.ok(/Resumed/.test(await p.locator('#sl-notice').innerText())); step('reload restores draft and last score (not stale), schema 3 receipt emitted');
+  await p.reload(); {const rt=await result(),st=await p.locator("#sl-stale").innerText();assert.ok(/100\/100, passed/.test(rt)&&!/STALE/.test(st),"restored: "+rt.slice(0,120)+"|"+st);} assert.ok(/Resumed/.test(await p.locator('#sl-notice').innerText())); step('reload restores draft and last score (not stale), schema 3 receipt emitted');
   // Reset -> default; route 2: duplicate pattern then assign
   await p.click('#sl-reset'); assert.ok(/Reset/.test(await p.locator('#sl-notice').innerText())); assert.strictEqual(await p.evaluate(() => window.__lab.session.state.revision), 0);
   await p.click('#sl-dup-c2'); await p.selectOption('#sl-edit-pattern', 'P2'); await p.selectOption('#sl-route-Bass', '4'); await p.fill('#sl-name-4', 'Sub only'); await p.locator('#sl-name-4').blur();

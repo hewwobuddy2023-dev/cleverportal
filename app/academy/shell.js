@@ -8,7 +8,9 @@ const LAB_COUNTS={eq:6,mix:6,synth:7,roll:4,voice:7,arrangement:6,dynamics:6,pha
 const AS=window.AcademyState,st=localStorage;
 let cs=null,derivedCache={},partsCache={};
 function sigs(){const o={};Object.keys(lessonsById).forEach(id=>o['lesson:'+id]=LessonView.bankSig(lessonsById[id]));return o;}
-function required(id){return['quiz','practice'].concat((C.lessons[id].labs||[]).length?['lab']:[]);}
+const SCORELAB={'06':'sl-nav'};
+const labsOf=id=>(C.lessons[id].labs||[]).concat(SCORELAB[id]?[SCORELAB[id]]:[]);
+function required(id){return['quiz','practice'].concat(labsOf(id).length?['lab']:[]);}
 function opts(){const labLessons={};Object.values(C.lessons).forEach(l=>(l.labs||[]).forEach(x=>labLessons[x]=l.id));
   return{lessonIds:Object.keys(lessonsById),objectives:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.objectives.map(o=>o.id)])),labIds:Object.keys(LAB_COUNTS),labLessons,signatures:sigs(),required:Object.fromEntries(Object.keys(lessonsById).map(i=>[i,required(i)]))};}
 function reload(){const r=AS.loadCanonical(st);cs=r.state||null;partsCache={};}
@@ -16,7 +18,7 @@ function migrate(){return AS.stageAndPromote(st,opts());}
 function ensure(){reload();if(!cs){const pv=AS.previewMigration(st,opts());if(pv&&pv.counts&&(pv.counts.imported||pv.counts.recheck)){return pv;}AS.appendItems(st,[],opts());}return null;}
 function partsFor(id){if(partsCache[id])return partsCache[id];if(!cs)return partsCache[id]={quiz:false,practice:false,note:false,lab:!(C.lessons[id].labs||[]).length,mastered:false};
   const m=meth=>AS.derive(cs,{lessonIds:[id],required:{[id]:[meth]},signatures:sigs()})[id].status==='mastered';
-  const labsReq=(C.lessons[id].labs||[]).length>0;const p={quiz:m('quiz'),practice:m('practice'),lab:labsReq?m('lab'):true,note:(cs.notes||[]).some(n=>n.target===id&&String(n.text||'').trim().length>=20)};
+  const labsReq=labsOf(id).length>0;const p={quiz:m('quiz'),practice:m('practice'),lab:labsReq?m('lab'):true,note:(cs.notes||[]).some(n=>n.target===id&&String(n.text||'').trim().length>=20)};
   p.mastered=p.quiz&&p.practice&&p.lab&&p.note;return partsCache[id]=p;}
 function evFor(id){const e=(cs&&cs.evidence||[]).filter(x=>x.lessonId===id);const notes=(cs&&cs.notes||[]).filter(n=>n.target===id);const last=notes[notes.length-1];
   return{attempts:e.filter(x=>x.method==='quiz'&&x.origin==='academy').length,note:last?last.text:'',stage:uiStage[id]};}
@@ -43,7 +45,7 @@ function home(){const n=nextRequired(),l=n&&C.lessons[n];$('main').innerHTML=`<p
  <article><h2>Your path</h2><p>${C.stages.filter(s=>s.required).length} required stages across four semesters, plus electives. Every one of the 72 original lessons is included; advanced ones sit in clearly marked electives rather than being dropped.</p></article>`;
   if(n)$('go').onclick=()=>go('lesson',n);}
 function lessonPage(id){if(!lessonsById[id])return home();if(!lessonOpen(id)){const need=C.stages.find(s=>s.id===C.lessons[id].stageId);$('main').innerHTML=`<h1>${esc(C.lessons[id].title)}</h1><div class="callout"><b>Locked.</b> Finish the previous lessons and stages first (${esc(need.title)} requires ${need.parents.map(p=>esc(stageById[p].title)).join(', ')||'the lessons before it'}). <button class="primary" id="go">Go to next required lesson</button></div>`;const n=nextRequired();if(n)$('go').onclick=()=>go('lesson',n);return;}
-  const el=$('main');LessonView.render(el,lessonsById[id],{stage:uiStage[id],objectives:i=>C.lessons[i].objectives,requiredLabs:i=>C.lessons[i].labs||[],labPassed,evidence:evFor,parts:partsFor,
+  const el=$('main');LessonView.render(el,lessonsById[id],{stage:uiStage[id],objectives:i=>C.lessons[i].objectives,requiredLabs:i=>C.lessons[i].labs||[],practical:i=>SCORELAB[i]&&window.ScoreLab?{id:SCORELAB[i],title:'Score Lab: fix the Bass routing',mount:box=>ScoreLab.mount(box,{onResult:(res,rec)=>{addEvidence([AS.makeEvidence({lessonId:i,objectiveId:'lab:'+SCORELAB[i],attemptId:String(res.attemptId||Date.now()),method:'lab',signature:res.fixtureHash,sigKey:'lab:'+SCORELAB[i],rubricVersion:String(res.rubricVersion||'v1'),outcome:{pass:res.status==='passed',score:res.total,status:res.status,criticalFailures:res.criticalFailures,objectives:(res.objectives||[]).map(o=>({id:o.id,points:o.points,max:o.max,feedbackCode:o.feedbackCode}))}})]);outline();}})}:null,labPassed,evidence:evFor,parts:partsFor,
    onStage:x=>{uiStage[id]=x;try{sessionStorage.setItem('academy-stage-'+id,x);}catch{}},
    recordQuiz:(i,r)=>{addEvidence([AS.makeEvidence({lessonId:i,objectiveId:i+':check',attemptId:'q'+Date.now(),method:'quiz',signature:r.sig,sigKey:'lesson:'+i,rubricVersion:'quiz-v1',itemVersion:r.sig,outcome:{pass:!!r.passed,score:r.right,total:r.total,results:r.results}})]);outline();},
    setPractice:(i,v)=>{addEvidence([AS.makeEvidence({lessonId:i,objectiveId:i+':practice',attemptId:'p'+Date.now(),method:'practice',outcome:{pass:!!v,selfReported:true}})]);outline();},

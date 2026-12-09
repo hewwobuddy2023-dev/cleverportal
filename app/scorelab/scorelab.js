@@ -252,7 +252,7 @@
   function reset(sess) { var f = createFixture(sess.seed); sess.state = createState(f); sess.lastResult = null; sess.lastScoredRevision = null; return sess; }
 
   function memStore() { var m = {}; return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } }; }
-  function defaultStore() { try { if (root.localStorage) return root.localStorage; } catch (e) {} return memStore(); }
+  function defaultStore() { try { var g = typeof window !== 'undefined' ? window : globalThis; if (g.localStorage) return g.localStorage; } catch (e) {} return memStore(); }
   function save(sess, store) {
     store = store || defaultStore();
     try { store.setItem(DRAFT_KEY, JSON.stringify({ schema: 1, fixtureSig: sess.state.fixture.sig, revision: sess.state.revision, rubricVersion: RUBRIC_VERSION, savedAt: new Date().toISOString(), session: sess })); return { ok: true }; }
