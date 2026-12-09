@@ -10,10 +10,8 @@ let cs=null,derivedCache={},partsCache={};
 function sigs(){const o={};Object.keys(lessonsById).forEach(id=>o['lesson:'+id]=LessonView.bankSig(lessonsById[id]));return o;}
 const PRIMARY={'fl-navigation':'06','minor-1767':'08','eq-diagnosis':'40','audio-latency':'45','motif-development':'19'},extra={};
 const SCORELAB={'06':'sl-nav'};
-function kitDef(id){const K=window.ScoreLabKit;if(!K||typeof K.mount!=='function')return null;let d=null;
-  try{const pick=c=>Array.isArray(c)?c.find(x=>x&&x.id===id):(c&&typeof c==='object'?c[id]:null);
-    d=(typeof K.get==='function'&&K.get(id))||pick(K.defs)||pick(K.registry)||pick(K.labs)||(typeof K.list==='function'&&pick(K.list()))||(typeof K.all==='function'&&pick(K.all()))||null;}catch{}
-  return d&&d.id===id?d:null;}
+/* Generic Score Lab wiring: any lab def registered with ScoreLabKit (app/scorelab/labs/<id>.js) that a lesson lists in course.json `labs` is mounted inline. */
+function kitDef(id){const K=window.ScoreLabKit;if(!K||typeof K.get!=='function'||typeof K.mount!=='function')return null;const d=K.get(String(id));return d&&d.id===id?d:null;}
 function labEvidence(lessonId,labId,res){res=res||{};return AS.makeEvidence({lessonId,objectiveId:'lab:'+labId,attemptId:String(res.attemptId||Date.now()),method:'lab',signature:res.fixtureHash||(res.fixture&&res.fixture.hash)||String(res.rubricVersion||'v1'),sigKey:'lab:'+labId,rubricVersion:String(res.rubricVersion||'v1'),
   outcome:{pass:res.status==='passed',score:res.total,status:res.status,criticalFailures:res.criticalFailures,objectives:(res.objectives||[]).map(o=>({id:o.id,points:o.points,max:o.max,feedbackCode:o.feedbackCode}))}});}
 function practicals(i){const out=[];

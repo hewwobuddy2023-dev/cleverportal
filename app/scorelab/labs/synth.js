@@ -165,7 +165,10 @@
     if (pc !== 0) {
       rootPts = 0; ocode = 'OUTPUT_WRONG_NOTE';
       var semis = pc <= 6 ? pc : pc - 12;
-      ofb.push('The note is ' + noteName(p.note) + ', which is ' + Math.abs(semis) + ' semitone' + (Math.abs(semis) === 1 ? '' : 's') + ' ' + (semis > 0 ? 'too high' : 'too low') + ' for the root ' + noteName(b.rootMidi).replace(/\d+$/, '') + '. Move it ' + (semis > 0 ? 'down' : 'up') + '.');
+      var wrongFb = 'The note is ' + noteName(p.note) + ', which is ' + Math.abs(semis) + ' semitone' + (Math.abs(semis) === 1 ? '' : 's') + ' ' + (semis > 0 ? 'too high' : 'too low') + ' for the root ' + noteName(b.rootMidi).replace(/\d+$/, '') + '. Move it ' + (semis > 0 ? 'down' : 'up') + '.';
+      ofb.push(wrongFb);
+      // A wrong pitch class is not a partial mark: the brief asks for the root, so it cannot pass.
+      cf.push({ code: 'OUTPUT_WRONG_NOTE', feedback: wrongFb });
     } else if (!inRange) {
       rootPts = 6; ocode = 'OUTPUT_OCTAVE';
       ofb.push('The pitch class is right but ' + noteName(p.note) + ' is outside the sub range ' + noteName(b.rootRange[0]) + ' to ' + noteName(b.rootRange[1]) + '. Move it ' + (p.note > b.rootRange[1] ? 'down' : 'up') + ' by octaves.');
