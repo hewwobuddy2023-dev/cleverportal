@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proposed Academy screen wireframes</title>
+<style>body{max-width:920px;margin:2rem auto;padding:0 1rem;font:16px/1.5 system-ui;color:#162823;background:#f4f5f1}a{color:#174e41}article{margin:2rem 0;border:2px solid #526960;background:#fff;padding:1rem}header,footer{padding:.6rem;background:#e6eee8}aside{background:#eef2ed;padding:.8rem}.frame{display:grid;grid-template-columns:minmax(120px,1fr) 3fr;gap:1rem;margin:.7rem 0}.main{border:1px solid #aabdac;padding:.8rem}.action{display:inline-block;border:2px solid #206050;padding:.25rem .6rem;font-weight:bold}@media(max-width:600px){.frame{grid-template-columns:1fr}.frame aside{order:2}}</style>
+<h1>Proposed Academy layouts</h1><p>Original low-fidelity reference. Labels illustrate UI roles and state changes. The buttons below are design annotations.</p><nav id="jump" aria-label="Wireframes"></nav><main id="screens"></main>
+<script>
+const screens = [
+['Welcome','About the course • Audio setup','Build a four-bar idea','Audition an original loop. Choose phone practice or FL Studio.','Start first project'],
+['Learning plan','Semesters • Current module • Optional skills','Continue: Build your first chord loop','Three required activities remain in this module. Start with the Piano roll exercise.','Continue learning'],
+['Search','Results by lesson, skill or transcript','Search: sub stops early','Bass envelope lab • Note-off and release • Sampler loop settings','Open lesson at match'],
+['Module','Objectives • Required tasks • Optional extensions','Make a four-bar progression','Learn degrees → listen → enter chords → score practice → transfer.','Resume first unfinished task'],
+['Lesson','Lesson outline • Notes drawer','Chord roots and bass notes','Objective: Build a bassline that supports each chord. Work through one example before changing key.','Try it'],
+['Demo','What to listen for • source and version','Compare dry and processed','A and B playback with matching levels, labeled peaks, and textual account.','Play comparison'],
+['Knowledge check','Objective • Progress through questions','Which control changes this frequency range?','Four realistic choices. Feedback appears after submission.','Submit answer'],
+['Lab brief','Prerequisites • expected evidence • supported tools','Fix the bass that overlaps the next note','Find the envelope controls. Keep sufficient sustain and complete release before the rest ends.','Start or resume lab'],
+['Lab workspace','Task 1 Identify path • Task 2 Repair • Task 3 Verify','Envelope and Piano roll','Note length, sustain, release, play, stop, meter and numeric trace. Edits invalidate the current score.','Score Lab'],
+['Lab results','78/100 • 2 of 3 objectives','Release still extends 90 ms into the rest','Show actual and required duration. The note and sustain objectives retain their credit.','Retry release objective'],
+['Exam briefing','Competencies • duration • accommodations','Independent production check','Question and PBQ balance, allowed references, save behavior and what happens after submission.','Begin assessment'],
+['Exam attempt','Question navigator • time • flagged items','Question 7 of 20','Selection with accessible labels. Previous, next, and flag controls.','Review before submitting'],
+['Remediation','Objectives • missed attempts','Check signal flow again','Compare the observed meter locations, then solve a different routing scenario.','Open targeted practice'],
+['Notes and bookmarks','Search saved entries • filter by module','My notes on bass and chords','Two notes and a bookmarked lab. Each item opens the original activity.','Save note'],
+['Progress and portability','Core • elective • import/export','Your evidence and progress','Module status. Imported legacy passes, recheck list and archived notes.','Preview import'],
+['Portfolio','Brief • project versions • feedback','Finished original production','Compare revisions and explain one listening decision and one engineering decision.','Review against rubric']
+];
+for(const [name,rail,title,copy,action] of screens){
+ const id=name.toLowerCase().replace(/[^a-z]+/g,'-');
+ document.querySelector('#jump').insertAdjacentHTML('beforeend','<a href="#'+id+'">'+name+'</a> · ');
+ document.querySelector('#screens').insertAdjacentHTML('beforeend','<article id="'+id+'"><header>Producer Academy / '+name+' · Search · Continue</header><div class="frame"><aside>'+rail+'</aside><section class="main"><h2>'+title+'</h2><p>'+copy+'</p><span class="action">'+action+'</span></section></div><footer>Back · Save state · Help</footer></article>');
+}
+</script></html>
