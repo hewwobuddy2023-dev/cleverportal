@@ -96,9 +96,9 @@ ${review?reviewPanel():`<form id="ex-f"><fieldset><legend>${esc(it.q)}</legend>$
 <label><input type="checkbox" id="ex-flag"${fl[it.key]?' checked':''}> Flag this question for review</label>
 <p><button type="button" class="ghost" id="ex-back"${draft.idx?'':' disabled'}>Back</button> <button type="button" class="ghost" id="ex-next"${draft.idx<n-1?'':' disabled'}>Next</button> <button type="button" class="primary" id="ex-review">Review and submit</button></p></form>`}`;
     el.querySelectorAll('.ex-nav').forEach(b=>b.onclick=()=>{draft.idx=+b.dataset.i;review=false;save();attemptView();setHead();});
-    if(review){el.querySelector('#ex-back2').onclick=()=>{review=false;confirmSubmit=false;attemptView();setHead();};
+    if(review){const b2=el.querySelector('#ex-back2');if(b2)b2.onclick=()=>{review=false;confirmSubmit=false;attemptView();setHead();};
       el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{draft.idx=+b.dataset.j;review=false;confirmSubmit=false;save();attemptView();setHead();});
-      el.querySelector('#ex-sub').onclick=()=>{if(!confirmSubmit){confirmSubmit=true;attemptView();el.querySelector('#ex-yes').focus();}};
+      const sb=el.querySelector('#ex-sub');if(sb)sb.onclick=()=>{confirmSubmit=true;attemptView();el.querySelector('#ex-yes').focus();};
       if(confirmSubmit){el.querySelector('#ex-yes').onclick=()=>submit(false);el.querySelector('#ex-no').onclick=()=>{confirmSubmit=false;attemptView();};}}
     else{el.querySelectorAll('input[name=a]').forEach(r=>r.onchange=()=>{ans[it.key]=it.options[+r.value];save();const p=el.querySelector('#ex-save');p.textContent=Object.keys(ans).length+'/'+n+' answered';const b=el.querySelector('.ex-nav[data-i="'+draft.idx+'"]');if(b)b.setAttribute('aria-label','Question '+(draft.idx+1)+', answered'+(fl[it.key]?', flagged for review':''));});
       el.querySelector('#ex-flag').onchange=e=>{if(e.target.checked)fl[it.key]=true;else delete fl[it.key];save();attemptView();el.querySelector('#ex-flag').focus();};

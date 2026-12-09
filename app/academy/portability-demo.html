@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portability demo</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:16px;max-width:900px}.card{border:1px solid #ccd;border-radius:8px;padding:10px;margin:8px 0}.bar{height:8px;background:#e1e8ea}.bar i{display:block;height:100%;background:#0e5c4a}table{border-collapse:collapse}th,td{border:1px solid #ccd;padding:4px 8px;text-align:left}.fb.bad{color:#9b2c2c}.res{list-style:none;padding:0}.pill{border:1px solid #ccd;border-radius:10px;padding:0 8px;font-size:12px}</style></head><body>
+<nav><a href="#/progress">Progress</a> | <a href="#/notes">Notes</a></nav><div id="app"></div>
+<script src="../state/canonical.js"></script><script src="portability.js"></script>
+<script>
+const COURSE={stages:[{id:'s1',title:'Core',required:true,legacyIds:['01','02']},{id:'s2',title:'Extra',required:false,legacyIds:['03']}],lessons:{'01':{title:'One'},'02':{title:'Two'},'03':{title:'Three'}}};
+const OPTS={lessonIds:['01','02','03'],required:{'01':['quiz'],'02':['quiz'],'03':['quiz']},requireNote:false};
+function draw(){const el=document.getElementById('app');(location.hash==='#/notes'?Portability.mountNotes:Portability.mountProgress)(el,{course:COURSE,opts:OPTS});}
+addEventListener('hashchange',draw);draw();
+</script></body></html>

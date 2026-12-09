@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exam demo</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:800px;margin:20px auto;padding:0 14px}button{font:inherit;padding:6px 12px;margin:2px}fieldset{margin:0 0 12px}label{display:block;margin:6px 0}.pill{border:1px solid #ccc;border-radius:10px;padding:0 8px}.callout{background:#fff7e0;padding:8px}</style></head><body>
+<main id="main"></main>
+<script src="../state/canonical.js"></script><script src="exam.js"></script>
+<script>
+(async()=>{const q=new URLSearchParams(location.search),sid=q.get('stage')||'S1-GRID';
+const [C,cur]=await Promise.all([fetch('../data/course.json').then(r=>r.json()),fetch('../../curriculum.json').then(r=>r.json())]);
+const stage=C.stages.find(s=>s.id===sid);const lessons=cur.map(l=>Object.assign({},l,{objectives:(C.lessons[l.id]||{}).objectives||[]}));
+const AS=AcademyState;
+const lessonIds=cur.map(l=>l.id);
+window.examDone=[];
+ExamView.mount(document.getElementById('main'),{stage,lessons,onDone:r=>window.examDone.push(r),
+ evidenceApi:{makeEvidence:AS.makeEvidence,append:items=>{const r=AS.appendItems(localStorage,items,{lessonIds,objectives:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.objectives.map(o=>o.id)]))});if(r&&r.ok===false)throw new Error(r.reason||'save failed');return r;}}});
+})();
+</script></body></html>
