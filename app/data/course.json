@@ -1,0 +1,3535 @@
+{
+ "schemaVersion": 1,
+ "courseId": "producer-academy",
+ "version": "1.0.0",
+ "generatedBy": "app/data/build-course.mjs",
+ "source": {
+  "stageGraph": "docs/academy-research/curriculum.md",
+  "legacy": "curriculum.json (72 lessons, unchanged)"
+ },
+ "notes": [
+  "Stage ids are new and distinct from lesson ids; legacy lesson ids remain the stable identity.",
+  "Elective parents may be core stages or other electives; electives never block core stages.",
+  "Search aliases and objective text carry no quiz questions, options or explanations."
+ ],
+ "semesters": [
+  {
+   "id": "SEM1",
+   "number": 1,
+   "title": "Semester 1: Setup, pulse, pitch and harmony",
+   "stageIds": [
+    "S1-SETUP",
+    "S1-GRID",
+    "S1-PITCH",
+    "S1-HARM",
+    "S1-LOOP"
+   ]
+  },
+  {
+   "id": "SEM2",
+   "number": 2,
+   "title": "Semester 2: Layers, sound design and form",
+   "stageIds": [
+    "S2-LAYERS",
+    "S2-SHAPE",
+    "S2-PATCH",
+    "S2-FORM"
+   ]
+  },
+  {
+   "id": "SEM3",
+   "number": 3,
+   "title": "Semester 3: Mixing and delivery",
+   "stageIds": [
+    "S3-ROUTE",
+    "S3-DYNAMICS",
+    "S3-DELIVERY"
+   ]
+  },
+  {
+   "id": "SEM4",
+   "number": 4,
+   "title": "Semester 4: Evidence, collaboration and portfolio",
+   "stageIds": [
+    "S4-EVIDENCE",
+    "S4-COLLAB",
+    "S4-PORTFOLIO"
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "id": "S1-SETUP",
+   "title": "Set up and trace the signal path",
+   "semester": 1,
+   "required": true,
+   "track": "core",
+   "outcome": "Save a playable FL Studio project, trace every route to the output and explain MIDI versus rendered audio.",
+   "parents": [],
+   "legacyIds": [
+    "06",
+    "04",
+    "45"
+   ],
+   "performanceEvidence": "Save a playable project, trace route to output, distinguish song/pattern playback and identify MIDI versus rendered audio.",
+   "estimatedMinutes": 150,
+   "labs": [],
+   "legacyModules": [
+    "Foundations",
+    "Engineering"
+   ]
+  },
+  {
+   "id": "S1-GRID",
+   "title": "Pulse, tempo and the grid",
+   "semester": 1,
+   "required": true,
+   "track": "core",
+   "outcome": "Build and render a four-bar groove with an intentional subdivision.",
+   "parents": [
+    "S1-SETUP"
+   ],
+   "legacyIds": [
+    "03"
+   ],
+   "performanceEvidence": "Build and render four bars with an identifiable pulse and intentional subdivision. Learner authors their groove.",
+   "estimatedMinutes": 45,
+   "labs": [],
+   "legacyModules": [
+    "Foundations"
+   ]
+  },
+  {
+   "id": "S1-PITCH",
+   "title": "Pitch, intervals and ear",
+   "semester": 1,
+   "required": true,
+   "track": "core",
+   "outcome": "Find notes and intervals on the keyboard and by ear.",
+   "parents": [
+    "S1-GRID"
+   ],
+   "legacyIds": [
+    "01",
+    "02",
+    "05"
+   ],
+   "performanceEvidence": "Find notes and intervals by keyboard and ear. Use equivalent pitch-class construction as a separately labeled accommodation for an auditory-only task.",
+   "estimatedMinutes": 165,
+   "labs": [],
+   "legacyModules": [
+    "Foundations"
+   ]
+  },
+  {
+   "id": "S1-HARM",
+   "title": "Scales, triads and progressions",
+   "semester": 1,
+   "required": true,
+   "track": "core",
+   "outcome": "Construct, transpose and voice a minor progression (i-VII-VI-VII).",
+   "parents": [
+    "S1-PITCH"
+   ],
+   "legacyIds": [
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12"
+   ],
+   "performanceEvidence": "Construct minor i–VII–VI–VII, transpose it, and compare two valid voicings.",
+   "estimatedMinutes": 360,
+   "labs": [
+    "roll"
+   ],
+   "legacyModules": [
+    "Harmony I"
+   ]
+  },
+  {
+   "id": "S1-LOOP",
+   "title": "First eight-bar loop",
+   "semester": 1,
+   "required": true,
+   "track": "core",
+   "outcome": "Produce an eight-bar sketch with a motif, a variation and a supporting bassline.",
+   "parents": [
+    "S1-HARM"
+   ],
+   "legacyIds": [
+    "19",
+    "20",
+    "21",
+    "22",
+    "24"
+   ],
+   "performanceEvidence": "Produce an eight-bar sketch with one motif variation and a bass part that supports chord changes. Explain a deliberate non-chord note or rest.",
+   "estimatedMinutes": 330,
+   "labs": [
+    "melody"
+   ],
+   "legacyModules": [
+    "Composition"
+   ]
+  },
+  {
+   "id": "S2-LAYERS",
+   "title": "Layers, register and space",
+   "semester": 2,
+   "required": true,
+   "track": "core",
+   "outcome": "Revise a pluck/stab and its register or density while keeping room for a vocal.",
+   "parents": [
+    "S1-LOOP"
+   ],
+   "legacyIds": [
+    "23",
+    "25",
+    "26",
+    "17"
+   ],
+   "performanceEvidence": "Compare one pluck/stab and one register or density revision. Preserve a defined space for a vocal entry.",
+   "estimatedMinutes": 255,
+   "labs": [
+    "voice"
+   ],
+   "legacyModules": [
+    "Composition",
+    "Harmony II"
+   ]
+  },
+  {
+   "id": "S2-SHAPE",
+   "title": "Shape sound: waveform, envelope, filter, LFO",
+   "semester": 2,
+   "required": true,
+   "track": "core",
+   "outcome": "Diagnose articulation and filter behavior with level-matched A/B changes.",
+   "parents": [
+    "S1-LOOP"
+   ],
+   "legacyIds": [
+    "27",
+    "28",
+    "29",
+    "30"
+   ],
+   "performanceEvidence": "Diagnose articulation and filter behavior with controlled, level-matched changes.",
+   "estimatedMinutes": 240,
+   "labs": [],
+   "legacyModules": [
+    "Sound design"
+   ]
+  },
+  {
+   "id": "S2-PATCH",
+   "title": "Patch design: bass, pad, pluck, space",
+   "semester": 2,
+   "required": true,
+   "track": "core",
+   "outcome": "Design a sustained bass and a distinct pad/pluck with documented settings.",
+   "parents": [
+    "S2-SHAPE"
+   ],
+   "legacyIds": [
+    "31",
+    "32",
+    "33",
+    "34"
+   ],
+   "performanceEvidence": "Design a sustained bass and distinct pad/pluck. Document note length, envelope, source sample and space processing.",
+   "estimatedMinutes": 255,
+   "labs": [
+    "synth"
+   ],
+   "legacyModules": [
+    "Sound design"
+   ]
+  },
+  {
+   "id": "S2-FORM",
+   "title": "Form and vocal-ready arrangement",
+   "semester": 2,
+   "required": true,
+   "track": "core",
+   "outcome": "Build a vocal-ready section map with a verse-to-hook contrast.",
+   "parents": [
+    "S2-LAYERS",
+    "S2-PATCH"
+   ],
+   "legacyIds": [
+    "35",
+    "36",
+    "38"
+   ],
+   "performanceEvidence": "Build a vocal-ready section map and render verse-to-hook contrast. Compare with a referenced production using original notes and analysis.",
+   "estimatedMinutes": 195,
+   "labs": [
+    "arrangement"
+   ],
+   "legacyModules": [
+    "Production"
+   ]
+  },
+  {
+   "id": "S3-ROUTE",
+   "title": "Gain staging, routing and EQ",
+   "semester": 3,
+   "required": true,
+   "track": "core",
+   "outcome": "Fix a misassigned insert and a masking fault in a session.",
+   "parents": [
+    "S2-FORM"
+   ],
+   "legacyIds": [
+    "39",
+    "40"
+   ],
+   "performanceEvidence": "Fix a misassigned insert and an independently measured masking fault. Preserve reference material outside the target.",
+   "estimatedMinutes": 150,
+   "labs": [
+    "mix",
+    "eq"
+   ],
+   "legacyModules": [
+    "Mixing"
+   ]
+  },
+  {
+   "id": "S3-DYNAMICS",
+   "title": "Compression, sidechain and stereo",
+   "semester": 3,
+   "required": true,
+   "track": "core",
+   "outcome": "Correct dynamics and stereo problems with an A/B explanation and a meter check.",
+   "parents": [
+    "S3-ROUTE"
+   ],
+   "legacyIds": [
+    "41",
+    "42",
+    "43"
+   ],
+   "performanceEvidence": "Correct dynamics and stereo problems with an A/B explanation and a meter or render check.",
+   "estimatedMinutes": 225,
+   "labs": [
+    "dynamics",
+    "sidechain",
+    "phase"
+   ],
+   "legacyModules": [
+    "Mixing"
+   ]
+  },
+  {
+   "id": "S3-DELIVERY",
+   "title": "Mastering and delivery",
+   "semester": 3,
+   "required": true,
+   "track": "core",
+   "outcome": "Deliver a labeled mix, premaster and aligned stems.",
+   "parents": [
+    "S3-DYNAMICS"
+   ],
+   "legacyIds": [
+    "44",
+    "69",
+    "70"
+   ],
+   "performanceEvidence": "Deliver a labeled mix, premaster and stems. Check onset alignment, clipping, true peak as available, tails and mono compatibility.",
+   "estimatedMinutes": 180,
+   "labs": [],
+   "legacyModules": [
+    "Mixing",
+    "Engineering II"
+   ]
+  },
+  {
+   "id": "S4-EVIDENCE",
+   "title": "Reference evidence and context",
+   "semester": 4,
+   "required": true,
+   "track": "core",
+   "outcome": "Separate verified facts from estimates in a reference analysis and document reggaeton context.",
+   "parents": [
+    "S3-DELIVERY"
+   ],
+   "legacyIds": [
+    "46",
+    "47",
+    "63"
+   ],
+   "performanceEvidence": "Label what a source can verify, distinguish estimates from measured facts, compare alternate interpretations and document reggaeton context.",
+   "estimatedMinutes": 180,
+   "labs": [],
+   "legacyModules": [
+    "Reference analysis",
+    "Composition seminar"
+   ]
+  },
+  {
+   "id": "S4-COLLAB",
+   "title": "Rights, credits and collaboration",
+   "semester": 4,
+   "required": true,
+   "track": "core",
+   "outcome": "Write a credit log, delivery notes and a revision handoff.",
+   "parents": [
+    "S3-DELIVERY"
+   ],
+   "legacyIds": [
+    "71"
+   ],
+   "performanceEvidence": "Write a sample/source credit log, delivery notes and a collaborator revision handoff.",
+   "estimatedMinutes": 60,
+   "labs": [],
+   "legacyModules": [
+    "Professional practice"
+   ]
+  },
+  {
+   "id": "S4-PORTFOLIO",
+   "title": "Portfolio and capstone defense",
+   "semester": 4,
+   "required": true,
+   "track": "core",
+   "outcome": "Submit a finished instrumental with stems, revision comparisons and a defense of choices.",
+   "parents": [
+    "S4-EVIDENCE",
+    "S4-COLLAB"
+   ],
+   "legacyIds": [
+    "48",
+    "72"
+   ],
+   "performanceEvidence": "Submit a finished instrumental, stems, two revision comparisons, a credit log and a short defense of musical choices.",
+   "estimatedMinutes": 120,
+   "labs": [],
+   "legacyModules": [
+    "Capstone"
+   ]
+  },
+  {
+   "id": "E-LITERACY",
+   "title": "Notation and dictation",
+   "semester": null,
+   "required": false,
+   "track": "elective",
+   "outcome": "Notate and dictate contrasting meters and a short melody.",
+   "parents": [
+    "S1-PITCH",
+    "S1-GRID"
+   ],
+   "legacyIds": [
+    "49",
+    "50",
+    "51",
+    "52",
+    "53"
+   ],
+   "performanceEvidence": "Notate and dictate contrasting meters and a short melody.",
+   "estimatedMinutes": 225,
+   "labs": [],
+   "legacyModules": [
+    "Musicianship II"
+   ]
+  },
+  {
+   "id": "E-HARMONY",
+   "title": "Extended and functional harmony",
+   "semester": null,
+   "required": false,
+   "track": "elective",
+   "outcome": "Compare added-tone and functional/chromatic revisions of a progression.",
+   "parents": [
+    "S1-HARM",
+    "S2-LAYERS"
+   ],
+   "legacyIds": [
+    "13",
+    "14",
+    "15",
+    "16",
+    "18"
+   ],
+   "performanceEvidence": "Compare added-tone and functional/chromatic revisions and justify the harmonic center.",
+   "estimatedMinutes": 300,
+   "labs": [],
+   "legacyModules": [
+    "Harmony II"
+   ]
+  },
+  {
+   "id": "E-WRITING",
+   "title": "Counterpoint and part writing",
+   "semester": null,
+   "required": false,
+   "track": "elective",
+   "outcome": "Two-voice and four-part exercises plus a harmonic analysis of a loop.",
+   "parents": [
+    "E-LITERACY",
+    "E-HARMONY"
+   ],
+   "legacyIds": [
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59"
+   ],
+   "performanceEvidence": "Two-voice and four-part exercise plus defensible harmonic analysis of a loop.",
+   "estimatedMinutes": 360,
+   "labs": [],
+   "legacyModules": [
+    "Advanced harmony"
+   ]
+  },
+  {
+   "id": "E-COMPOSITION",
+   "title": "Composition seminar",
+   "semester": null,
+   "required": false,
+   "track": "elective",
+   "outcome": "Rework contour and hypermeter and document register and texture decisions.",
+   "parents": [
+    "S2-FORM"
+   ],
+   "legacyIds": [
+    "60",
+    "61",
+    "62"
+   ],
+   "performanceEvidence": "Rework contour and hypermeter while documenting register and texture decisions.",
+   "estimatedMinutes": 180,
+   "labs": [],
+   "legacyModules": [
+    "Composition seminar"
+   ]
+  },
+  {
+   "id": "E-SYNTHESIS",
+   "title": "Advanced synthesis",
+   "semester": null,
+   "required": false,
+   "track": "elective",
+   "outcome": "Compare two synthesis methods under a shared envelope or input.",
+   "parents": [
+    "S2-PATCH"
+   ],
+   "legacyIds": [
+    "64",
+    "65",
+    "66"
+   ],
+   "performanceEvidence": "Compare two synthesis methods under a shared envelope or performance input.",
+   "estimatedMinutes": 180,
+   "labs": [],
+   "legacyModules": [
+    "Advanced synthesis"
+   ]
+  },
+  {
+   "id": "E-SWITCH",
+   "title": "Beat switches and tempo changes",
+   "semester": null,
+   "required": false,
+   "track": "elective",
+   "outcome": "Produce an intentional contrast transition.",
+   "parents": [
+    "S2-FORM"
+   ],
+   "legacyIds": [
+    "37"
+   ],
+   "performanceEvidence": "Produce an intentional contrast transition, including a same-tempo solution where musically appropriate.",
+   "estimatedMinutes": 60,
+   "labs": [],
+   "legacyModules": [
+    "Production"
+   ]
+  },
+  {
+   "id": "E-ENGINEERING",
+   "title": "Engineering II",
+   "semester": null,
+   "required": false,
+   "track": "elective",
+   "outcome": "Demonstrate an aliasing/oversampling or recording/room test with a controlled comparison.",
+   "parents": [
+    "S3-DELIVERY",
+    "S2-SHAPE"
+   ],
+   "legacyIds": [
+    "67",
+    "68"
+   ],
+   "performanceEvidence": "Demonstrate either aliasing/oversampling tradeoffs or recording/room influence with a controlled test.",
+   "estimatedMinutes": 120,
+   "labs": [],
+   "legacyModules": [
+    "Engineering II"
+   ]
+  }
+ ],
+ "crosswalk": {
+  "10": {
+   "stageId": "S1-HARM",
+   "track": "core"
+  },
+  "11": {
+   "stageId": "S1-HARM",
+   "track": "core"
+  },
+  "12": {
+   "stageId": "S1-HARM",
+   "track": "core"
+  },
+  "13": {
+   "stageId": "E-HARMONY",
+   "track": "elective"
+  },
+  "14": {
+   "stageId": "E-HARMONY",
+   "track": "elective"
+  },
+  "15": {
+   "stageId": "E-HARMONY",
+   "track": "elective"
+  },
+  "16": {
+   "stageId": "E-HARMONY",
+   "track": "elective"
+  },
+  "17": {
+   "stageId": "S2-LAYERS",
+   "track": "core"
+  },
+  "18": {
+   "stageId": "E-HARMONY",
+   "track": "elective"
+  },
+  "19": {
+   "stageId": "S1-LOOP",
+   "track": "core"
+  },
+  "20": {
+   "stageId": "S1-LOOP",
+   "track": "core"
+  },
+  "21": {
+   "stageId": "S1-LOOP",
+   "track": "core"
+  },
+  "22": {
+   "stageId": "S1-LOOP",
+   "track": "core"
+  },
+  "23": {
+   "stageId": "S2-LAYERS",
+   "track": "core"
+  },
+  "24": {
+   "stageId": "S1-LOOP",
+   "track": "core"
+  },
+  "25": {
+   "stageId": "S2-LAYERS",
+   "track": "core"
+  },
+  "26": {
+   "stageId": "S2-LAYERS",
+   "track": "core"
+  },
+  "27": {
+   "stageId": "S2-SHAPE",
+   "track": "core"
+  },
+  "28": {
+   "stageId": "S2-SHAPE",
+   "track": "core"
+  },
+  "29": {
+   "stageId": "S2-SHAPE",
+   "track": "core"
+  },
+  "30": {
+   "stageId": "S2-SHAPE",
+   "track": "core"
+  },
+  "31": {
+   "stageId": "S2-PATCH",
+   "track": "core"
+  },
+  "32": {
+   "stageId": "S2-PATCH",
+   "track": "core"
+  },
+  "33": {
+   "stageId": "S2-PATCH",
+   "track": "core"
+  },
+  "34": {
+   "stageId": "S2-PATCH",
+   "track": "core"
+  },
+  "35": {
+   "stageId": "S2-FORM",
+   "track": "core"
+  },
+  "36": {
+   "stageId": "S2-FORM",
+   "track": "core"
+  },
+  "37": {
+   "stageId": "E-SWITCH",
+   "track": "elective"
+  },
+  "38": {
+   "stageId": "S2-FORM",
+   "track": "core"
+  },
+  "39": {
+   "stageId": "S3-ROUTE",
+   "track": "core"
+  },
+  "40": {
+   "stageId": "S3-ROUTE",
+   "track": "core"
+  },
+  "41": {
+   "stageId": "S3-DYNAMICS",
+   "track": "core"
+  },
+  "42": {
+   "stageId": "S3-DYNAMICS",
+   "track": "core"
+  },
+  "43": {
+   "stageId": "S3-DYNAMICS",
+   "track": "core"
+  },
+  "44": {
+   "stageId": "S3-DELIVERY",
+   "track": "core"
+  },
+  "45": {
+   "stageId": "S1-SETUP",
+   "track": "core"
+  },
+  "46": {
+   "stageId": "S4-EVIDENCE",
+   "track": "core"
+  },
+  "47": {
+   "stageId": "S4-EVIDENCE",
+   "track": "core"
+  },
+  "48": {
+   "stageId": "S4-PORTFOLIO",
+   "track": "core"
+  },
+  "49": {
+   "stageId": "E-LITERACY",
+   "track": "elective"
+  },
+  "50": {
+   "stageId": "E-LITERACY",
+   "track": "elective"
+  },
+  "51": {
+   "stageId": "E-LITERACY",
+   "track": "elective"
+  },
+  "52": {
+   "stageId": "E-LITERACY",
+   "track": "elective"
+  },
+  "53": {
+   "stageId": "E-LITERACY",
+   "track": "elective"
+  },
+  "54": {
+   "stageId": "E-WRITING",
+   "track": "elective"
+  },
+  "55": {
+   "stageId": "E-WRITING",
+   "track": "elective"
+  },
+  "56": {
+   "stageId": "E-WRITING",
+   "track": "elective"
+  },
+  "57": {
+   "stageId": "E-WRITING",
+   "track": "elective"
+  },
+  "58": {
+   "stageId": "E-WRITING",
+   "track": "elective"
+  },
+  "59": {
+   "stageId": "E-WRITING",
+   "track": "elective"
+  },
+  "60": {
+   "stageId": "E-COMPOSITION",
+   "track": "elective"
+  },
+  "61": {
+   "stageId": "E-COMPOSITION",
+   "track": "elective"
+  },
+  "62": {
+   "stageId": "E-COMPOSITION",
+   "track": "elective"
+  },
+  "63": {
+   "stageId": "S4-EVIDENCE",
+   "track": "core"
+  },
+  "64": {
+   "stageId": "E-SYNTHESIS",
+   "track": "elective"
+  },
+  "65": {
+   "stageId": "E-SYNTHESIS",
+   "track": "elective"
+  },
+  "66": {
+   "stageId": "E-SYNTHESIS",
+   "track": "elective"
+  },
+  "67": {
+   "stageId": "E-ENGINEERING",
+   "track": "elective"
+  },
+  "68": {
+   "stageId": "E-ENGINEERING",
+   "track": "elective"
+  },
+  "69": {
+   "stageId": "S3-DELIVERY",
+   "track": "core"
+  },
+  "70": {
+   "stageId": "S3-DELIVERY",
+   "track": "core"
+  },
+  "71": {
+   "stageId": "S4-COLLAB",
+   "track": "core"
+  },
+  "72": {
+   "stageId": "S4-PORTFOLIO",
+   "track": "core"
+  },
+  "01": {
+   "stageId": "S1-PITCH",
+   "track": "core"
+  },
+  "02": {
+   "stageId": "S1-PITCH",
+   "track": "core"
+  },
+  "03": {
+   "stageId": "S1-GRID",
+   "track": "core"
+  },
+  "04": {
+   "stageId": "S1-SETUP",
+   "track": "core"
+  },
+  "05": {
+   "stageId": "S1-PITCH",
+   "track": "core"
+  },
+  "06": {
+   "stageId": "S1-SETUP",
+   "track": "core"
+  },
+  "07": {
+   "stageId": "S1-HARM",
+   "track": "core"
+  },
+  "08": {
+   "stageId": "S1-HARM",
+   "track": "core"
+  },
+  "09": {
+   "stageId": "S1-HARM",
+   "track": "core"
+  }
+ },
+ "moduleCrosswalk": {
+  "Foundations": [
+   "S1-PITCH",
+   "S1-GRID",
+   "S1-SETUP"
+  ],
+  "Musicianship II": [
+   "E-LITERACY"
+  ],
+  "Harmony I": [
+   "S1-HARM"
+  ],
+  "Harmony II": [
+   "E-HARMONY",
+   "S2-LAYERS"
+  ],
+  "Advanced harmony": [
+   "E-WRITING"
+  ],
+  "Composition": [
+   "S1-LOOP",
+   "S2-LAYERS"
+  ],
+  "Composition seminar": [
+   "E-COMPOSITION",
+   "S4-EVIDENCE"
+  ],
+  "Sound design": [
+   "S2-SHAPE",
+   "S2-PATCH"
+  ],
+  "Advanced synthesis": [
+   "E-SYNTHESIS"
+  ],
+  "Production": [
+   "S2-FORM",
+   "E-SWITCH"
+  ],
+  "Mixing": [
+   "S3-ROUTE",
+   "S3-DYNAMICS",
+   "S3-DELIVERY"
+  ],
+  "Engineering": [
+   "S1-SETUP"
+  ],
+  "Engineering II": [
+   "E-ENGINEERING",
+   "S3-DELIVERY"
+  ],
+  "Reference analysis": [
+   "S4-EVIDENCE"
+  ],
+  "Professional practice": [
+   "S4-COLLAB"
+  ],
+  "Capstone": [
+   "S4-PORTFOLIO"
+  ]
+ },
+ "lessonOrder": [
+  "06",
+  "04",
+  "45",
+  "03",
+  "01",
+  "02",
+  "05",
+  "07",
+  "08",
+  "09",
+  "10",
+  "11",
+  "12",
+  "19",
+  "20",
+  "21",
+  "22",
+  "24",
+  "23",
+  "25",
+  "26",
+  "17",
+  "27",
+  "28",
+  "29",
+  "30",
+  "31",
+  "32",
+  "33",
+  "34",
+  "35",
+  "36",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42",
+  "43",
+  "44",
+  "69",
+  "70",
+  "46",
+  "47",
+  "63",
+  "71",
+  "48",
+  "72",
+  "49",
+  "50",
+  "51",
+  "52",
+  "53",
+  "13",
+  "14",
+  "15",
+  "16",
+  "18",
+  "54",
+  "55",
+  "56",
+  "57",
+  "58",
+  "59",
+  "60",
+  "61",
+  "62",
+  "64",
+  "65",
+  "66",
+  "37",
+  "67",
+  "68"
+ ],
+ "lessons": {
+  "10": {
+   "id": "10",
+   "title": "Diatonic chords and Roman numerals",
+   "legacyModule": "Harmony I",
+   "legacySequence": 15,
+   "stageId": "S1-HARM",
+   "required": true,
+   "orderInStage": 4,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L10-O1",
+     "text": "Write every triad in F# and A minor by hand"
+    },
+    {
+     "id": "L10-O2",
+     "text": "Mark the quality and Roman numeral, then verify with the chord builder"
+    },
+    {
+     "id": "L10-O3",
+     "text": "Identify the shared tones between i and VI"
+    }
+   ],
+   "aliases": [
+    "diatonic",
+    "roman numeral",
+    "chord numbers",
+    "chords in a key",
+    "piano roll chords",
+    "minor progression"
+   ],
+   "labs": [
+    "roll"
+   ],
+   "glossary": {
+    "tonic": "The home note of a key, degree 1.",
+    "scale degree": "Position within a stated scale.",
+    "triad": "Three pitch classes arranged in stacked thirds.",
+    "voicing": "Distribution of chord members across register and voices.",
+    "harmonic rhythm": "The schedule of chord changes.",
+    "pedal tone": "A sustained or repeated pitch beneath changing harmony."
+   },
+   "headings": [
+    "Build minor harmony from 1–7–6–7",
+    "Numbers are addresses in a scale",
+    "Build a chord without a preset",
+    "Turn the roots into diatonic harmony",
+    "Program four bars deliberately",
+    "Root is a role; bass is the lowest sounding note"
+   ]
+  },
+  "11": {
+   "id": "11",
+   "title": "Chord progressions and harmonic rhythm",
+   "legacyModule": "Harmony I",
+   "legacySequence": 16,
+   "stageId": "S1-HARM",
+   "required": true,
+   "orderInStage": 5,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L11-O1",
+     "text": "Make two versions of the same four-chord loop with different harmonic rhythm and matching sound"
+    },
+    {
+     "id": "L11-O2",
+     "text": "Ask a listener which feels more settled and explain what changed"
+    }
+   ],
+   "aliases": [
+    "harmonic rhythm",
+    "chord changes",
+    "chord loop",
+    "chord progression",
+    "loop",
+    "pacing"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "12": {
+   "id": "12",
+   "title": "Inversions and voice leading",
+   "legacyModule": "Harmony I",
+   "legacySequence": 17,
+   "stageId": "S1-HARM",
+   "required": true,
+   "orderInStage": 6,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L12-O1",
+     "text": "Voice C#m–B–A–B within C#4–C#5 where possible"
+    },
+    {
+     "id": "L12-O2",
+     "text": "Measure total absolute movement of three upper voices; compare to root-position chords"
+    }
+   ],
+   "aliases": [
+    "inversion",
+    "voice leading",
+    "chord voicing",
+    "smooth chords",
+    "common tones"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "13": {
+   "id": "13",
+   "title": "Sevenths and ninths",
+   "legacyModule": "Harmony II",
+   "legacySequence": 18,
+   "stageId": "E-HARMONY",
+   "required": false,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L13-O1",
+     "text": "Build m7, maj7, dominant7 and m9 on two roots"
+    },
+    {
+     "id": "L13-O2",
+     "text": "Render three versions of a C#m harmony with the same bass and rhythm; explain the changes in tension"
+    }
+   ],
+   "aliases": [
+    "seventh chords",
+    "7th",
+    "ninth",
+    "extended chords",
+    "maj7",
+    "m7",
+    "jazz chords",
+    "dominant 7"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "14": {
+   "id": "14",
+   "title": "Suspensions, added tones and slash chords",
+   "legacyModule": "Harmony II",
+   "legacySequence": 19,
+   "stageId": "E-HARMONY",
+   "required": false,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L14-O1",
+     "text": "Make a sus4→major resolution over G bass, then use the same G bass with two alternative upper structures"
+    },
+    {
+     "id": "L14-O2",
+     "text": "Label each note's role"
+    }
+   ],
+   "aliases": [
+    "suspension",
+    "sus4",
+    "sus2",
+    "added tone",
+    "add9",
+    "slash chord",
+    "inversion bass"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "15": {
+   "id": "15",
+   "title": "Harmonic function and cadences",
+   "legacyModule": "Harmony II",
+   "legacySequence": 20,
+   "stageId": "E-HARMONY",
+   "required": false,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L15-O1",
+     "text": "Write i–iv–V7–i and i–VII–VI–VII in F# minor"
+    },
+    {
+     "id": "L15-O2",
+     "text": "Compare the ending and explain which one feels open versus final"
+    }
+   ],
+   "aliases": [
+    "harmonic function",
+    "cadence",
+    "dominant",
+    "tonic",
+    "subdominant",
+    "resolution",
+    "leading tone",
+    "v7"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "16": {
+   "id": "16",
+   "title": "Harmonic minor, modes and borrowing",
+   "legacyModule": "Harmony II",
+   "legacySequence": 21,
+   "stageId": "E-HARMONY",
+   "required": false,
+   "orderInStage": 4,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L16-O1",
+     "text": "Make a four-bar F# pedal with three modal variants; change only the characteristic note"
+    },
+    {
+     "id": "L16-O2",
+     "text": "Describe how the bass and phrase ending establish the center"
+    }
+   ],
+   "aliases": [
+    "harmonic minor",
+    "modes",
+    "dorian",
+    "phrygian",
+    "borrowed chords",
+    "modal interchange",
+    "pedal point"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "17": {
+   "id": "17",
+   "title": "Register, spacing and voicing",
+   "legacyModule": "Harmony II",
+   "legacySequence": 22,
+   "stageId": "S2-LAYERS",
+   "required": true,
+   "orderInStage": 4,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L17-O1",
+     "text": "Create low-close, high-close and open versions of two chords"
+    },
+    {
+     "id": "L17-O2",
+     "text": "Match levels and check on headphones and a small speaker"
+    },
+    {
+     "id": "L17-O3",
+     "text": "Describe which notes stand out"
+    }
+   ],
+   "aliases": [
+    "voicing",
+    "register",
+    "spacing",
+    "open voicing",
+    "close voicing",
+    "chord register",
+    "mud",
+    "voice leading practical"
+   ],
+   "labs": [
+    "voice"
+   ],
+   "glossary": {},
+   "headings": []
+  },
+  "18": {
+   "id": "18",
+   "title": "Modulation and harmonic contrast",
+   "legacyModule": "Harmony II",
+   "legacySequence": 23,
+   "stageId": "E-HARMONY",
+   "required": false,
+   "orderInStage": 5,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L18-O1",
+     "text": "On a copy of an exercise, test pivot vs direct transitions while holding tempo constant, then vary tempo separately"
+    },
+    {
+     "id": "L18-O2",
+     "text": "Record the strongest cue establishing the new center"
+    }
+   ],
+   "aliases": [
+    "modulation",
+    "key change",
+    "pivot chord",
+    "contrast section",
+    "relative key"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "19": {
+   "id": "19",
+   "title": "Motifs and melodic identity",
+   "legacyModule": "Composition",
+   "legacySequence": 30,
+   "stageId": "S1-LOOP",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L19-O1",
+     "text": "Write three four-event motifs using only E5 G5 A5; choose the strongest by singing it without the DAW"
+    },
+    {
+     "id": "L19-O2",
+     "text": "Develop one with a single parameter change"
+    }
+   ],
+   "aliases": [
+    "motif",
+    "hook",
+    "melody",
+    "lead",
+    "riff",
+    "melodic idea",
+    "rhythmic cell",
+    "topline",
+    "melody motif"
+   ],
+   "labs": [
+    "melody"
+   ],
+   "glossary": {
+    "motif": "A small recognizable musical idea.",
+    "onset": "The start time of a musical event.",
+    "contour": "A melody’s sequence of upward, downward or level motions.",
+    "fragmentation": "Developing an idea by using a smaller part of it."
+   },
+   "headings": [
+    "Turn one motif into a hook",
+    "Start with an idea you can repeat",
+    "Write the identity in three coordinates",
+    "Create variation with a purpose",
+    "Test context and closure"
+   ]
+  },
+  "20": {
+   "id": "20",
+   "title": "Phrase, question and answer",
+   "legacyModule": "Composition",
+   "legacySequence": 31,
+   "stageId": "S1-LOOP",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L20-O1",
+     "text": "Write a four-bar question/answer and an eight-bar sentence-like version using the same motif"
+    },
+    {
+     "id": "L20-O2",
+     "text": "Mark where the listener expects the return"
+    }
+   ],
+   "aliases": [
+    "phrase",
+    "question and answer",
+    "call and response",
+    "sentence",
+    "antecedent",
+    "consequent",
+    "eight-bar"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "21": {
+   "id": "21",
+   "title": "Chord tones and non-chord tones",
+   "legacyModule": "Composition",
+   "legacySequence": 32,
+   "stageId": "S1-LOOP",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L21-O1",
+     "text": "Write a two-bar melody of chord tones first, then add one passing tone and one neighbor; label them"
+    },
+    {
+     "id": "L21-O2",
+     "text": "Compare an accented versus unaccented non-chord tone"
+    }
+   ],
+   "aliases": [
+    "chord tones",
+    "non-chord tones",
+    "passing tone",
+    "neighbor tone",
+    "melody notes",
+    "wrong notes"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "22": {
+   "id": "22",
+   "title": "Melodic rhythm and syncopation",
+   "legacyModule": "Composition",
+   "legacySequence": 33,
+   "stageId": "S1-LOOP",
+   "required": true,
+   "orderInStage": 4,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L22-O1",
+     "text": "Create two pitched stab rhythms with the same number of notes; use rests and ties across beats"
+    },
+    {
+     "id": "L22-O2",
+     "text": "Audition against your own percussion and label intended accents"
+    }
+   ],
+   "aliases": [
+    "syncopation",
+    "melodic rhythm",
+    "stabs",
+    "rests",
+    "off-beat melody",
+    "tresillo"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "23": {
+   "id": "23",
+   "title": "Arpeggios and chord stabs",
+   "legacyModule": "Composition",
+   "legacySequence": 34,
+   "stageId": "S2-LAYERS",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L23-O1",
+     "text": "Produce three articulations from one chord: sustained, arp and stab"
+    },
+    {
+     "id": "L23-O2",
+     "text": "Save separate patterns, level match and identify which leaves most room for a vocal"
+    }
+   ],
+   "aliases": [
+    "arpeggio",
+    "chord stab",
+    "stab",
+    "articulation",
+    "arp",
+    "plucky chords"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "24": {
+   "id": "24",
+   "title": "Basslines that serve harmony",
+   "legacyModule": "Composition",
+   "legacySequence": 35,
+   "stageId": "S1-LOOP",
+   "required": true,
+   "orderInStage": 5,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L24-O1",
+     "text": "Use your own kick and move one bass release to avoid overlap; compare sustained versus articulated versions at equal levels"
+    },
+    {
+     "id": "L24-O2",
+     "text": "Write the lowest MIDI and measured frequency"
+    }
+   ],
+   "aliases": [
+    "bassline",
+    "bass",
+    "808",
+    "sub bass line",
+    "root notes",
+    "bass rhythm",
+    "kick and bass"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "25": {
+   "id": "25",
+   "title": "Countermelody and negative space",
+   "legacyModule": "Composition",
+   "legacySequence": 36,
+   "stageId": "S2-LAYERS",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L25-O1",
+     "text": "Write a response only in the gaps of an existing motif, then a simultaneous lower sustained line"
+    },
+    {
+     "id": "L25-O2",
+     "text": "Choose one according to vocal space"
+    }
+   ],
+   "aliases": [
+    "countermelody",
+    "counter melody",
+    "negative space",
+    "space",
+    "answer line",
+    "gaps"
+   ],
+   "labs": [],
+   "glossary": {
+    "motif": "A small recognizable musical idea.",
+    "onset": "The start time of a musical event.",
+    "contour": "A melody’s sequence of upward, downward or level motions.",
+    "fragmentation": "Developing an idea by using a smaller part of it."
+   },
+   "headings": [
+    "Turn one motif into a hook",
+    "Start with an idea you can repeat",
+    "Write the identity in three coordinates",
+    "Create variation with a purpose",
+    "Test context and closure"
+   ]
+  },
+  "26": {
+   "id": "26",
+   "title": "Repetition, variation and arrangement",
+   "legacyModule": "Composition",
+   "legacySequence": 37,
+   "stageId": "S2-LAYERS",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L26-O1",
+     "text": "Annotate a licensed reference listening session using A/A′/B and layer entrances"
+    },
+    {
+     "id": "L26-O2",
+     "text": "Transfer one technique to an original 16-bar sketch, not its exact hook"
+    }
+   ],
+   "aliases": [
+    "arrangement",
+    "repetition",
+    "variation",
+    "loop variation",
+    "layers entrance",
+    "a b section"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "27": {
+   "id": "27",
+   "title": "Waveforms and harmonics",
+   "legacyModule": "Sound design",
+   "legacySequence": 42,
+   "stageId": "S2-SHAPE",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L27-O1",
+     "text": "Make four oscillator recordings at MIDI 45, identify the first five spectral peaks and explain which are harmonics"
+    },
+    {
+     "id": "L27-O2",
+     "text": "Use the browser oscillator to compare sine, triangle, square and saw"
+    },
+    {
+     "id": "L27-O3",
+     "text": "In 3x Osc use sine only and check F#2 against MIDI 30 / 46.25 Hz"
+    }
+   ],
+   "aliases": [
+    "waveform",
+    "harmonics",
+    "oscillator",
+    "sine",
+    "saw",
+    "square",
+    "triangle",
+    "overtones",
+    "spectrum",
+    "timbre"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "28": {
+   "id": "28",
+   "title": "ADSR and articulation",
+   "legacyModule": "Sound design",
+   "legacySequence": 43,
+   "stageId": "S2-SHAPE",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L28-O1",
+     "text": "Make short stab, soft pad and continuous sub envelopes with the same oscillator"
+    },
+    {
+     "id": "L28-O2",
+     "text": "Record note-on/off and explain what governs each tail"
+    }
+   ],
+   "aliases": [
+    "adsr",
+    "envelope",
+    "attack",
+    "decay",
+    "sustain",
+    "release",
+    "articulation",
+    "note off",
+    "click"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "29": {
+   "id": "29",
+   "title": "Filters and resonance",
+   "legacyModule": "Sound design",
+   "legacySequence": 44,
+   "stageId": "S2-SHAPE",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L29-O1",
+     "text": "Build a filter-envelope pluck; keep pitch and volume envelope constant while testing cutoff and resonance"
+    },
+    {
+     "id": "L29-O2",
+     "text": "Compare the spectrum at onset and sustain"
+    }
+   ],
+   "aliases": [
+    "filter",
+    "cutoff",
+    "resonance",
+    "low pass",
+    "lowpass",
+    "high pass",
+    "filter sweep",
+    "q"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "30": {
+   "id": "30",
+   "title": "LFOs, modulation and movement",
+   "legacyModule": "Sound design",
+   "legacySequence": 45,
+   "stageId": "S2-SHAPE",
+   "required": true,
+   "orderInStage": 4,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L30-O1",
+     "text": "Create a stable patch and three variants with amplitude, cutoff and pitch LFO separately"
+    },
+    {
+     "id": "L30-O2",
+     "text": "Describe the differences without relying on preset names"
+    }
+   ],
+   "aliases": [
+    "lfo",
+    "modulation",
+    "wobble",
+    "vibrato",
+    "tremolo",
+    "movement",
+    "automation of sound"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "31": {
+   "id": "31",
+   "title": "Sub, Reese and distorted bass",
+   "legacyModule": "Sound design",
+   "legacySequence": 46,
+   "stageId": "S2-PATCH",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L31-O1",
+     "text": "Save three patches: clean sine, harmonically enriched sub, separate distorted mid-bass"
+    },
+    {
+     "id": "L31-O2",
+     "text": "Match perceived level, verify pitch, check mono and document settings"
+    }
+   ],
+   "aliases": [
+    "sub bass",
+    "reese",
+    "distorted bass",
+    "808 bass",
+    "bass patch",
+    "saturation bass",
+    "sine bass",
+    "low end"
+   ],
+   "labs": [
+    "synth"
+   ],
+   "glossary": {},
+   "headings": []
+  },
+  "32": {
+   "id": "32",
+   "title": "Plucks, pads and synth stabs",
+   "legacyModule": "Sound design",
+   "legacySequence": 47,
+   "stageId": "S2-PATCH",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L32-O1",
+     "text": "Render the same two-chord progression through three articulation patches"
+    },
+    {
+     "id": "L32-O2",
+     "text": "Record attack, sustain and tail; select the version that supports the intended role"
+    }
+   ],
+   "aliases": [
+    "pluck",
+    "pad",
+    "synth stab",
+    "sound design patch",
+    "lead sound",
+    "preset"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "33": {
+   "id": "33",
+   "title": "Sampling, tuning and envelopes",
+   "legacyModule": "Sound design",
+   "legacySequence": 48,
+   "stageId": "S2-PATCH",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L33-O1",
+     "text": "Measure one pitched library sample against its claimed root"
+    },
+    {
+     "id": "L33-O2",
+     "text": "Compare a one-shot with a synthesizer at the same MIDI note and envelope; document differences"
+    }
+   ],
+   "aliases": [
+    "sampling",
+    "sample",
+    "tuning samples",
+    "root note",
+    "one shot",
+    "sampler",
+    "pitched sample"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "34": {
+   "id": "34",
+   "title": "Delay, reverb and spatial design",
+   "legacyModule": "Sound design",
+   "legacySequence": 49,
+   "stageId": "S2-PATCH",
+   "required": true,
+   "orderInStage": 4,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L34-O1",
+     "text": "Build a dry stab, delay version and reverb version; count repeats, inspect tails, and make a version where the dry note remains clearly defined"
+    },
+    {
+     "id": "L34-O2",
+     "text": "Make a one-note pluck; apply eighth delay and then dotted eighth"
+    },
+    {
+     "id": "L34-O3",
+     "text": "Draw the audible repeat positions and compare to the original MIDI"
+    },
+    {
+     "id": "L34-O4",
+     "text": "Change reverb decay while preserving dry level"
+    }
+   ],
+   "aliases": [
+    "delay",
+    "reverb",
+    "echo",
+    "space",
+    "dotted eighth",
+    "tail",
+    "send",
+    "wet dry",
+    "spatial"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "35": {
+   "id": "35",
+   "title": "Critical listening and references",
+   "legacyModule": "Production",
+   "legacySequence": 53,
+   "stageId": "S2-FORM",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L35-O1",
+     "text": "Choose two authorized 20-second windows"
+    },
+    {
+     "id": "L35-O2",
+     "text": "Log timestamp, audible layer, change, hypothesis, alternative and confidence"
+    },
+    {
+     "id": "L35-O3",
+     "text": "Compare two measurements and report any unresolved disagreement"
+    }
+   ],
+   "aliases": [
+    "critical listening",
+    "reference track",
+    "reference",
+    "a b comparison",
+    "listening log",
+    "analysis"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "36": {
+   "id": "36",
+   "title": "Form and energy mapping",
+   "legacyModule": "Production",
+   "legacySequence": 54,
+   "stageId": "S2-FORM",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L36-O1",
+     "text": "Draw a 32-bar layer matrix for an original sketch, then create two contrasting sections with only layer changes"
+    },
+    {
+     "id": "L36-O2",
+     "text": "Record the energy map and explain what was intentionally preserved"
+    }
+   ],
+   "aliases": [
+    "form",
+    "energy map",
+    "song structure",
+    "arrangement map",
+    "verse",
+    "hook",
+    "drop",
+    "build",
+    "layer matrix",
+    "arrangement lab"
+   ],
+   "labs": [
+    "arrangement"
+   ],
+   "glossary": {},
+   "headings": []
+  },
+  "37": {
+   "id": "37",
+   "title": "Beat switches and tempo changes",
+   "legacyModule": "Production",
+   "legacySequence": 55,
+   "stageId": "E-SWITCH",
+   "required": false,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L37-O1",
+     "text": "Test two transitions using only an original chord exercise and your own percussion"
+    },
+    {
+     "id": "L37-O2",
+     "text": "Export both, preserve the original instrumental first section, and log actual tempos"
+    }
+   ],
+   "aliases": [
+    "beat switch",
+    "tempo change",
+    "transition",
+    "switch up",
+    "drop",
+    "tempo automation"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "38": {
+   "id": "38",
+   "title": "Vocal-ready instrumental arrangement",
+   "legacyModule": "Production",
+   "legacySequence": 56,
+   "stageId": "S2-FORM",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L38-O1",
+     "text": "Export a full instrumental and a vocal-ready alternative"
+    },
+    {
+     "id": "L38-O2",
+     "text": "Mark open phrase windows and note any competing frequency ranges; preserve both versions"
+    }
+   ],
+   "aliases": [
+    "vocal ready",
+    "vocal space",
+    "instrumental arrangement",
+    "beat for vocals",
+    "vocal pocket"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "39": {
+   "id": "39",
+   "title": "Gain staging, routing and headroom",
+   "legacyModule": "Mixing",
+   "legacySequence": 57,
+   "stageId": "S3-ROUTE",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L39-O1",
+     "text": "Balance your own drums, bass and music with all effects bypassed"
+    },
+    {
+     "id": "L39-O2",
+     "text": "Record peaks at source, bus and master and verify no unintended clipping"
+    }
+   ],
+   "aliases": [
+    "gain staging",
+    "routing",
+    "headroom",
+    "mixer routing",
+    "bus",
+    "insert",
+    "send",
+    "unity gain",
+    "master level",
+    "balance",
+    "levels",
+    "clipping"
+   ],
+   "labs": [
+    "mix"
+   ],
+   "glossary": {
+    "channel": "An instrument or audio source container.",
+    "pattern": "A collection of note or event data available to project channels.",
+    "clip": "A placed reference or audio/control region in the Playlist.",
+    "insert": "A mixer track receiving and processing routed audio.",
+    "render": "Calculate an audio file from a project.",
+    "EQ": "Frequency-dependent changes in a signal’s level.",
+    "masking": "One sound makes another harder to distinguish.",
+    "headroom": "Margin between current peaks and a relevant overload limit.",
+    "bypass": "Compare the path without the processor’s effect.",
+    "RMS": "Square root of mean squared sample amplitude.",
+    "Q": "A filter parameter related to center frequency divided by bandwidth."
+   },
+   "headings": [
+    "Find your way around FL Studio",
+    "Begin with one question: what needs to change?",
+    "Four objects with different jobs",
+    "Open, focus and inspect",
+    "Pattern mode and Song mode",
+    "Keep the edit and the listening copy",
+    "Diagnose a muffled sound before reaching for EQ",
+    "Describe the fault before choosing a frequency",
+    "Choose a shape that matches the hypothesis",
+    "An original test fixture with a known cause",
+    "Do not let louder win the comparison",
+    "Where the EQ goes matters",
+    "Know what a successful repair can prove"
+   ]
+  },
+  "40": {
+   "id": "40",
+   "title": "EQ and masking",
+   "legacyModule": "Mixing",
+   "legacySequence": 58,
+   "stageId": "S3-ROUTE",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L40-O1",
+     "text": "Pick one masking pair in your mix"
+    },
+    {
+     "id": "L40-O2",
+     "text": "Test level, register and a small EQ cut separately, and record which solves the issue with least side effect"
+    }
+   ],
+   "aliases": [
+    "eq",
+    "equalizer",
+    "equalization",
+    "masking",
+    "frequency",
+    "muddy",
+    "harsh",
+    "muffled",
+    "boost",
+    "cut",
+    "high shelf",
+    "parametric"
+   ],
+   "labs": [
+    "eq"
+   ],
+   "glossary": {
+    "EQ": "Frequency-dependent changes in a signal’s level.",
+    "masking": "One sound makes another harder to distinguish.",
+    "headroom": "Margin between current peaks and a relevant overload limit.",
+    "bypass": "Compare the path without the processor’s effect.",
+    "RMS": "Square root of mean squared sample amplitude.",
+    "Q": "A filter parameter related to center frequency divided by bandwidth."
+   },
+   "headings": [
+    "Diagnose a muffled sound before reaching for EQ",
+    "Describe the fault before choosing a frequency",
+    "Choose a shape that matches the hypothesis",
+    "An original test fixture with a known cause",
+    "Do not let louder win the comparison",
+    "Where the EQ goes matters",
+    "Know what a successful repair can prove"
+   ]
+  },
+  "41": {
+   "id": "41",
+   "title": "Compression and transients",
+   "legacyModule": "Mixing",
+   "legacySequence": 59,
+   "stageId": "S3-DYNAMICS",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L41-O1",
+     "text": "Level-match three versions of one sound: bypass, slow attack, fast attack"
+    },
+    {
+     "id": "L41-O2",
+     "text": "Write what happened to transient and tail; use the compression video as a guided listening lab"
+    }
+   ],
+   "aliases": [
+    "compressor",
+    "compression",
+    "dynamics",
+    "threshold",
+    "ratio",
+    "attack time",
+    "release time",
+    "transient",
+    "gain reduction",
+    "punch",
+    "limiter",
+    "dynamic range"
+   ],
+   "labs": [
+    "dynamics"
+   ],
+   "glossary": {},
+   "headings": []
+  },
+  "42": {
+   "id": "42",
+   "title": "Kick/sub interaction and sidechain",
+   "legacyModule": "Mixing",
+   "legacySequence": 60,
+   "stageId": "S3-DYNAMICS",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L42-O1",
+     "text": "Route your existing kick as sidechain input to bass in Fruity Limiter, select correct source, and adjust threshold while observing gain reduction"
+    },
+    {
+     "id": "L42-O2",
+     "text": "Preserve your drum rhythm"
+    }
+   ],
+   "aliases": [
+    "sidechain",
+    "side chain",
+    "ducking",
+    "pumping",
+    "kick and sub",
+    "kick bass",
+    "fruity limiter",
+    "duck the bass"
+   ],
+   "labs": [
+    "sidechain"
+   ],
+   "glossary": {},
+   "headings": []
+  },
+  "43": {
+   "id": "43",
+   "title": "Stereo, phase and mono compatibility",
+   "legacyModule": "Mixing",
+   "legacySequence": 61,
+   "stageId": "S3-DYNAMICS",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L43-O1",
+     "text": "Make a dry mono test, duplicate with 5 ms delay, compare stereo/mono, then remove the delayed low end"
+    },
+    {
+     "id": "L43-O2",
+     "text": "Explain cancellation frequency"
+    }
+   ],
+   "aliases": [
+    "stereo",
+    "phase",
+    "polarity",
+    "mono compatibility",
+    "mono",
+    "stereo width",
+    "widening",
+    "cancellation",
+    "comb filter",
+    "haas"
+   ],
+   "labs": [
+    "phase"
+   ],
+   "glossary": {},
+   "headings": []
+  },
+  "44": {
+   "id": "44",
+   "title": "Saturation, clipping, limiting and mastering",
+   "legacyModule": "Mixing",
+   "legacySequence": 62,
+   "stageId": "S3-DELIVERY",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L44-O1",
+     "text": "Create two loudness-matched masters and listen on two playback systems"
+    },
+    {
+     "id": "L44-O2",
+     "text": "Keep a clean premaster and document the changes"
+    }
+   ],
+   "aliases": [
+    "saturation",
+    "clipping",
+    "limiting",
+    "limiter",
+    "mastering",
+    "loudness",
+    "master",
+    "premaster",
+    "distortion",
+    "clipper"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "45": {
+   "id": "45",
+   "title": "Audio fundamentals and recording",
+   "legacyModule": "Engineering",
+   "legacySequence": 63,
+   "stageId": "S1-SETUP",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L45-O1",
+     "text": "Export the same original tone at two sample rates and bit depths, inspect file size and spectrum; retain original high-quality source"
+    },
+    {
+     "id": "L45-O2",
+     "text": "Use proper resampling"
+    }
+   ],
+   "aliases": [
+    "audio fundamentals",
+    "sample rate",
+    "bit depth",
+    "latency",
+    "buffer",
+    "asio",
+    "audio interface",
+    "direct monitoring",
+    "recording",
+    "dropouts",
+    "crackle",
+    "wav",
+    "mp3"
+   ],
+   "labs": [],
+   "glossary": {
+    "buffer": "A block of samples prepared or transferred together.",
+    "underrun": "A real-time audio buffer runs out before more audio arrives.",
+    "sampleRate": "Number of samples per second.",
+    "directMonitoring": "An interface routes input to its outputs without the DAW monitoring path."
+   },
+   "headings": [
+    "Set up audio and trace monitoring delay",
+    "Follow the sound",
+    "A buffer is a small block of samples",
+    "Make a controlled setup check",
+    "Choose a setting for the task"
+   ]
+  },
+  "46": {
+   "id": "46",
+   "title": "Transcription and source separation",
+   "legacyModule": "Reference analysis",
+   "legacySequence": 68,
+   "stageId": "S4-EVIDENCE",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L46-O1",
+     "text": "Create a known four-bar MIDI with chords, bass and rests, render audio, and compare predictions with the exact MIDI"
+    },
+    {
+     "id": "L46-O2",
+     "text": "Report missed notes, false positives and instrument confusion"
+    }
+   ],
+   "aliases": [
+    "transcription",
+    "source separation",
+    "stem separation",
+    "ai transcription",
+    "pitch detection"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "47": {
+   "id": "47",
+   "title": "Reference forensics and reproducibility",
+   "legacyModule": "Reference analysis",
+   "legacySequence": 69,
+   "stageId": "S4-EVIDENCE",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L47-O1",
+     "text": "Make an evidence ledger of ten candidate notes from authorized material"
+    },
+    {
+     "id": "L47-O2",
+     "text": "Mark verified, corroborated, uncertain or rejected and explain one disagreement"
+    }
+   ],
+   "aliases": [
+    "reference forensics",
+    "evidence",
+    "reproducibility",
+    "verified",
+    "uncertain",
+    "analysis ledger"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "48": {
+   "id": "48",
+   "title": "Portfolio, critique and producer identity",
+   "legacyModule": "Capstone",
+   "legacySequence": 71,
+   "stageId": "S4-PORTFOLIO",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L48-O1",
+     "text": "Finish a track, obtain two independent critiques, prioritize three improvements and export a revised mix"
+    },
+    {
+     "id": "L48-O2",
+     "text": "Explain any feedback you chose not to follow"
+    }
+   ],
+   "aliases": [
+    "portfolio",
+    "critique",
+    "producer identity",
+    "feedback",
+    "finish a track",
+    "revision"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "49": {
+   "id": "49",
+   "title": "Staff notation and clefs",
+   "legacyModule": "Musicianship II",
+   "legacySequence": 7,
+   "stageId": "E-LITERACY",
+   "required": false,
+   "orderInStage": 1,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L49-O1",
+     "text": "Write and read one octave of C# natural minor in treble clef, then write a bass part on bass clef"
+    },
+    {
+     "id": "L49-O2",
+     "text": "Convert to piano roll and check MIDI numbers"
+    }
+   ],
+   "aliases": [
+    "staff",
+    "clef",
+    "treble clef",
+    "bass clef",
+    "sheet music",
+    "reading music",
+    "notation"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "50": {
+   "id": "50",
+   "title": "Rhythmic notation, ties and compound meter",
+   "legacyModule": "Musicianship II",
+   "legacySequence": 8,
+   "stageId": "E-LITERACY",
+   "required": false,
+   "orderInStage": 2,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L50-O1",
+     "text": "Write one rhythm in each meter"
+    },
+    {
+     "id": "L50-O2",
+     "text": "Tap the accents, then reproduce the durations in a DAW grid without drums"
+    }
+   ],
+   "aliases": [
+    "rhythm notation",
+    "tie",
+    "compound meter",
+    "6/8",
+    "dotted notes",
+    "note values",
+    "triplet"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "51": {
+   "id": "51",
+   "title": "Key signatures and the circle of fifths",
+   "legacyModule": "Musicianship II",
+   "legacySequence": 9,
+   "stageId": "E-LITERACY",
+   "required": false,
+   "orderInStage": 3,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L51-O1",
+     "text": "Write all major keys through four sharps and four flats, with relative minors"
+    },
+    {
+     "id": "L51-O2",
+     "text": "Play the corresponding tonic triads"
+    }
+   ],
+   "aliases": [
+    "key signature",
+    "circle of fifths",
+    "sharps",
+    "flats",
+    "relative minor"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "52": {
+   "id": "52",
+   "title": "Sight-singing and solfege",
+   "legacyModule": "Musicianship II",
+   "legacySequence": 10,
+   "stageId": "E-LITERACY",
+   "required": false,
+   "orderInStage": 4,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L52-O1",
+     "text": "Use the browser piano for a starting note, then hum five scale-degree patterns without replaying"
+    },
+    {
+     "id": "L52-O2",
+     "text": "Locate errors after each attempt and log them"
+    }
+   ],
+   "aliases": [
+    "solfege",
+    "sight singing",
+    "do re mi",
+    "scale degrees by ear",
+    "singing"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "53": {
+   "id": "53",
+   "title": "Melodic and harmonic dictation",
+   "legacyModule": "Musicianship II",
+   "legacySequence": 11,
+   "stageId": "E-LITERACY",
+   "required": false,
+   "orderInStage": 5,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L53-O1",
+     "text": "Transcribe an original four-note phrase and a two-chord exercise by ear; compare with source MIDI and calculate matches"
+    },
+    {
+     "id": "L53-O2",
+     "text": "Repeat with a different instrument"
+    }
+   ],
+   "aliases": [
+    "dictation",
+    "transcribe",
+    "transcription by ear",
+    "melodic dictation",
+    "harmonic dictation"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "54": {
+   "id": "54",
+   "title": "Two-voice counterpoint",
+   "legacyModule": "Advanced harmony",
+   "legacySequence": 24,
+   "stageId": "E-WRITING",
+   "required": false,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L54-O1",
+     "text": "Write four bars of one note per beat against a slow bass; label interval and motion at each event, revise awkward leaps"
+    },
+    {
+     "id": "L54-O2",
+     "text": "Explain the key idea of \"Two-voice counterpoint\" with one example from your own project"
+    }
+   ],
+   "aliases": [
+    "counterpoint",
+    "two voices",
+    "species",
+    "contrary motion",
+    "parallel fifths"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "55": {
+   "id": "55",
+   "title": "Four-part writing and chord resolution",
+   "legacyModule": "Advanced harmony",
+   "legacySequence": 25,
+   "stageId": "E-WRITING",
+   "required": false,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L55-O1",
+     "text": "Voice i–iv–V7–i with four voices in A minor, mark the leading tone and seventh resolutions"
+    },
+    {
+     "id": "L55-O2",
+     "text": "Then adapt it into a synth arrangement"
+    }
+   ],
+   "aliases": [
+    "four-part writing",
+    "satb",
+    "part writing",
+    "chord resolution",
+    "doubling"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "56": {
+   "id": "56",
+   "title": "Secondary dominants and tonicization",
+   "legacyModule": "Advanced harmony",
+   "legacySequence": 26,
+   "stageId": "E-WRITING",
+   "required": false,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L56-O1",
+     "text": "Add one secondary dominant to a progression without changing its eventual tonic"
+    },
+    {
+     "id": "L56-O2",
+     "text": "Write the target chord and chromatic pitch resolution"
+    }
+   ],
+   "aliases": [
+    "secondary dominant",
+    "tonicization",
+    "chromatic chords",
+    "v of v"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "57": {
+   "id": "57",
+   "title": "Borrowed chords and chromatic color",
+   "legacyModule": "Advanced harmony",
+   "legacySequence": 27,
+   "stageId": "E-WRITING",
+   "required": false,
+   "orderInStage": 4,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L57-O1",
+     "text": "Build the C–F–Fm–C example with close voice leading, then transpose it"
+    },
+    {
+     "id": "L57-O2",
+     "text": "Make an original minor-mode version and label borrowed pitch"
+    }
+   ],
+   "aliases": [
+    "borrowed chord",
+    "modal mixture",
+    "chromatic color",
+    "minor iv"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "58": {
+   "id": "58",
+   "title": "Jazz color and guide tones",
+   "legacyModule": "Advanced harmony",
+   "legacySequence": 28,
+   "stageId": "E-WRITING",
+   "required": false,
+   "orderInStage": 5,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L58-O1",
+     "text": "Construct ii–V–I in two major keys with two guide tones and a bass"
+    },
+    {
+     "id": "L58-O2",
+     "text": "Compare full voicing and shell voicing at matched levels"
+    }
+   ],
+   "aliases": [
+    "jazz",
+    "guide tones",
+    "ii-v-i",
+    "shell voicing",
+    "jazz voicings"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "59": {
+   "id": "59",
+   "title": "Harmonic analysis of loop-based music",
+   "legacyModule": "Advanced harmony",
+   "legacySequence": 29,
+   "stageId": "E-WRITING",
+   "required": false,
+   "orderInStage": 6,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L59-O1",
+     "text": "Analyze one original four-chord loop twice from competing tonal centers"
+    },
+    {
+     "id": "L59-O2",
+     "text": "Test which interpretation best predicts phrase resolution"
+    }
+   ],
+   "aliases": [
+    "harmonic analysis",
+    "loop analysis",
+    "tonal center",
+    "chord analysis",
+    "analyze a loop"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "60": {
+   "id": "60",
+   "title": "Melodic contour, sequence and climax",
+   "legacyModule": "Composition seminar",
+   "legacySequence": 38,
+   "stageId": "E-COMPOSITION",
+   "required": false,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L60-O1",
+     "text": "Create a two-bar motif, sequence once, then make a four-bar climax and release"
+    },
+    {
+     "id": "L60-O2",
+     "text": "Sing or play it from memory before adding layers"
+    }
+   ],
+   "aliases": [
+    "contour",
+    "sequence",
+    "climax",
+    "melodic shape",
+    "melodic sequence"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "61": {
+   "id": "61",
+   "title": "Phrase rhythm and hypermeter",
+   "legacyModule": "Composition seminar",
+   "legacySequence": 39,
+   "stageId": "E-COMPOSITION",
+   "required": false,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L61-O1",
+     "text": "Build a two-bar pickup and four-bar answer, then extend the final phrase one bar"
+    },
+    {
+     "id": "L61-O2",
+     "text": "Label where the listener expects arrival"
+    }
+   ],
+   "aliases": [
+    "hypermeter",
+    "phrase rhythm",
+    "pickup",
+    "anacrusis",
+    "phrase length",
+    "downbeat"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "62": {
+   "id": "62",
+   "title": "Texture, orchestration and register",
+   "legacyModule": "Composition seminar",
+   "legacySequence": 40,
+   "stageId": "E-COMPOSITION",
+   "required": false,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L62-O1",
+     "text": "Assign foreground, supporting harmony, bass and texture roles"
+    },
+    {
+     "id": "L62-O2",
+     "text": "Make a stripped and a fuller arrangement and compare clarity"
+    }
+   ],
+   "aliases": [
+    "texture",
+    "orchestration",
+    "register",
+    "density",
+    "foreground background"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "63": {
+   "id": "63",
+   "title": "Reggaeton history and stylistic analysis",
+   "legacyModule": "Composition seminar",
+   "legacySequence": 41,
+   "stageId": "S4-EVIDENCE",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L63-O1",
+     "text": "Prepare a listening essay comparing two eras with timestamps and cited sources"
+    },
+    {
+     "id": "L63-O2",
+     "text": "Describe a technique you can adapt independently"
+    }
+   ],
+   "aliases": [
+    "reggaeton history",
+    "dembow",
+    "perreo",
+    "style analysis",
+    "genre history",
+    "riddim",
+    "reggaeton"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "64": {
+   "id": "64",
+   "title": "Amplitude and frequency modulation",
+   "legacyModule": "Advanced synthesis",
+   "legacySequence": 50,
+   "stageId": "E-SYNTHESIS",
+   "required": false,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L64-O1",
+     "text": "Make a sine carrier patch, increase FM index gradually and log emerging spectral peaks"
+    },
+    {
+     "id": "L64-O2",
+     "text": "Compare integer and noninteger ratios at matched level"
+    }
+   ],
+   "aliases": [
+    "fm",
+    "frequency modulation",
+    "am",
+    "amplitude modulation",
+    "ring mod",
+    "sidebands"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "65": {
+   "id": "65",
+   "title": "Wavetable, additive and waveshaping synthesis",
+   "legacyModule": "Advanced synthesis",
+   "legacySequence": 51,
+   "stageId": "E-SYNTHESIS",
+   "required": false,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L65-O1",
+     "text": "Build an additive three-partial tone, a waveshaped sine and a wavetable preset comparison"
+    },
+    {
+     "id": "L65-O2",
+     "text": "Record how spectrum changes across octaves"
+    }
+   ],
+   "aliases": [
+    "wavetable",
+    "additive",
+    "waveshaping",
+    "partials",
+    "serum-style"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "66": {
+   "id": "66",
+   "title": "Sampling, granular methods and resynthesis",
+   "legacyModule": "Advanced synthesis",
+   "legacySequence": 52,
+   "stageId": "E-SYNTHESIS",
+   "required": false,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L66-O1",
+     "text": "Create one original atmosphere using a sample you own; save source and settings"
+    },
+    {
+     "id": "L66-O2",
+     "text": "Compare with a conventional stretched sample"
+    }
+   ],
+   "aliases": [
+    "granular",
+    "resynthesis",
+    "time stretch",
+    "texture sample",
+    "atmosphere"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "67": {
+   "id": "67",
+   "title": "Digital filters, aliasing and oversampling",
+   "legacyModule": "Engineering II",
+   "legacySequence": 64,
+   "stageId": "E-ENGINEERING",
+   "required": false,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L67-O1",
+     "text": "Test distortion on high and low sine tones with oversampling on/off where supported; compare spectra, CPU and latency"
+    },
+    {
+     "id": "L67-O2",
+     "text": "Explain the key idea of \"Digital filters, aliasing and oversampling\" with one example from your own project"
+    }
+   ],
+   "aliases": [
+    "aliasing",
+    "oversampling",
+    "digital filters",
+    "nyquist",
+    "foldback"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "68": {
+   "id": "68",
+   "title": "Recording, microphones and room acoustics",
+   "legacyModule": "Engineering II",
+   "legacySequence": 65,
+   "stageId": "E-ENGINEERING",
+   "required": false,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L68-O1",
+     "text": "Make three recordings varying only position, avoid clipping, and identify noise, room and direct sound"
+    },
+    {
+     "id": "L68-O2",
+     "text": "Keep original takes"
+    }
+   ],
+   "aliases": [
+    "microphone",
+    "mic",
+    "recording vocals",
+    "room acoustics",
+    "room",
+    "reflections",
+    "mic placement",
+    "noise floor"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "69": {
+   "id": "69",
+   "title": "Dynamics, loudness and perceptual listening",
+   "legacyModule": "Engineering II",
+   "legacySequence": 66,
+   "stageId": "S3-DELIVERY",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L69-O1",
+     "text": "Make matched and unmatched comparisons of a mix revision; record whether preference changes"
+    },
+    {
+     "id": "L69-O2",
+     "text": "Explain the key idea of \"Dynamics, loudness and perceptual listening\" with one example from your own project"
+    }
+   ],
+   "aliases": [
+    "loudness",
+    "lufs",
+    "perception",
+    "fletcher munson",
+    "ear fatigue",
+    "level matching",
+    "true peak",
+    "dynamics loudness"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "70": {
+   "id": "70",
+   "title": "Automation, editing and delivery",
+   "legacyModule": "Engineering II",
+   "legacySequence": 67,
+   "stageId": "S3-DELIVERY",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L70-O1",
+     "text": "Automate one filter transition, render before/after, export aligned stems and verify alignment by reimport"
+    },
+    {
+     "id": "L70-O2",
+     "text": "Explain the key idea of \"Automation, editing and delivery\" with one example from your own project"
+    }
+   ],
+   "aliases": [
+    "automation",
+    "editing",
+    "stems",
+    "export stems",
+    "delivery",
+    "bounce stems",
+    "alignment",
+    "render",
+    "rendering"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "71": {
+   "id": "71",
+   "title": "Rights, credits and collaboration",
+   "legacyModule": "Professional practice",
+   "legacySequence": 70,
+   "stageId": "S4-COLLAB",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L71-O1",
+     "text": "Create a rights ledger for one project, including samples, collaborators and reference recordings"
+    },
+    {
+     "id": "L71-O2",
+     "text": "Flag any unknown licenses before sharing publicly"
+    }
+   ],
+   "aliases": [
+    "rights",
+    "credits",
+    "copyright",
+    "licensing",
+    "sample clearance",
+    "collaboration",
+    "split sheet",
+    "royalties",
+    "credit log"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "72": {
+   "id": "72",
+   "title": "Capstone defense and professional critique",
+   "legacyModule": "Capstone",
+   "legacySequence": 72,
+   "stageId": "S4-PORTFOLIO",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 60,
+   "objectives": [
+    {
+     "id": "L72-O1",
+     "text": "Present three completed tracks with aligned stems, FLP, master, notes, rights ledger and independent feedback"
+    },
+    {
+     "id": "L72-O2",
+     "text": "Revise once based on specific evidence"
+    }
+   ],
+   "aliases": [
+    "capstone",
+    "defense",
+    "final project",
+    "presentation",
+    "professional critique"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "06": {
+   "id": "06",
+   "title": "FL Studio workflow",
+   "legacyModule": "Foundations",
+   "legacySequence": 6,
+   "stageId": "S1-SETUP",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L06-O1",
+     "text": "Create a reusable empty template; document the channel to insert to bus mapping and verify every mute"
+    },
+    {
+     "id": "L06-O2",
+     "text": "Save as a new FLP, never overwrite the previous project"
+    }
+   ],
+   "aliases": [
+    "fl studio",
+    "daw",
+    "project",
+    "flp",
+    "channel rack",
+    "playlist",
+    "piano roll",
+    "mixer",
+    "insert",
+    "template",
+    "save project",
+    "browser",
+    "pattern",
+    "song mode"
+   ],
+   "labs": [],
+   "glossary": {
+    "channel": "An instrument or audio source container.",
+    "pattern": "A collection of note or event data available to project channels.",
+    "clip": "A placed reference or audio/control region in the Playlist.",
+    "insert": "A mixer track receiving and processing routed audio.",
+    "render": "Calculate an audio file from a project."
+   },
+   "headings": [
+    "Find your way around FL Studio",
+    "Begin with one question: what needs to change?",
+    "Four objects with different jobs",
+    "Open, focus and inspect",
+    "Pattern mode and Song mode",
+    "Keep the edit and the listening copy"
+   ]
+  },
+  "04": {
+   "id": "04",
+   "title": "MIDI versus audio",
+   "legacyModule": "Foundations",
+   "legacySequence": 4,
+   "stageId": "S1-SETUP",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L04-O1",
+     "text": "Create one pattern with a two-second gate"
+    },
+    {
+     "id": "L04-O2",
+     "text": "Render it with a one-shot sampler and 3x Osc, then inspect the resulting audio lengths"
+    },
+    {
+     "id": "L04-O3",
+     "text": "Explain how release and loop settings affect the result"
+    }
+   ],
+   "aliases": [
+    "midi",
+    "audio",
+    "render",
+    "export",
+    "wav",
+    "bounce",
+    "sampler",
+    "gate",
+    "one-shot"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "03": {
+   "id": "03",
+   "title": "Pulse, tempo and meter",
+   "legacyModule": "Foundations",
+   "legacySequence": 3,
+   "stageId": "S1-GRID",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L03-O1",
+     "text": "Make a one-note two-bar pitched rhythm on steps 3, 7, 8, 11 and 15"
+    },
+    {
+     "id": "L03-O2",
+     "text": "Change only lengths; compare offbeat accents with onbeat accents"
+    },
+    {
+     "id": "L03-O3",
+     "text": "Count aloud and write the start times"
+    }
+   ],
+   "aliases": [
+    "rhythm",
+    "beat",
+    "bpm",
+    "tempo",
+    "meter",
+    "time signature",
+    "steps",
+    "step sequencer",
+    "grid",
+    "offbeat",
+    "subdivision",
+    "groove",
+    "dembow",
+    "hi-hat roll"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "01": {
+   "id": "01",
+   "title": "Pitch and the keyboard",
+   "legacyModule": "Foundations",
+   "legacySequence": 1,
+   "stageId": "S1-PITCH",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L01-O1",
+     "text": "Use a clean sine, locate the fundamental for MIDI 30, 36, 60 and 69, then predict the same notes one octave up"
+    },
+    {
+     "id": "L01-O2",
+     "text": "Record the predicted and observed values; explain any difference before adjusting tuning"
+    }
+   ],
+   "aliases": [
+    "notes",
+    "piano keys",
+    "octave",
+    "fundamental",
+    "frequency",
+    "hertz",
+    "midi note numbers",
+    "c5"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "02": {
+   "id": "02",
+   "title": "Intervals and distance",
+   "legacyModule": "Foundations",
+   "legacySequence": 2,
+   "stageId": "S1-PITCH",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L02-O1",
+     "text": "Build an interval chart in C#, F# and A"
+    },
+    {
+     "id": "L02-O2",
+     "text": "For each root, play minor/major thirds, fifths, minor sevenths and octaves both simultaneously and sequentially"
+    },
+    {
+     "id": "L02-O3",
+     "text": "Aim for 8/10 random trials before moving on"
+    }
+   ],
+   "aliases": [
+    "interval",
+    "semitone",
+    "third",
+    "fifth",
+    "seventh",
+    "half step",
+    "whole step",
+    "distance between notes"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "05": {
+   "id": "05",
+   "title": "Ear training and relative pitch",
+   "legacyModule": "Foundations",
+   "legacySequence": 5,
+   "stageId": "S1-PITCH",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L05-O1",
+     "text": "Do five pitch-direction trials, ten interval trials and ten quality trials; keep a mistake list"
+    },
+    {
+     "id": "L05-O2",
+     "text": "Repeat the missed types tomorrow, not just the ones that feel easy"
+    }
+   ],
+   "aliases": [
+    "ear training",
+    "relative pitch",
+    "interval recognition",
+    "hearing",
+    "pitch direction"
+   ],
+   "labs": [],
+   "glossary": {},
+   "headings": []
+  },
+  "07": {
+   "id": "07",
+   "title": "Major and natural minor scales",
+   "legacyModule": "Harmony I",
+   "legacySequence": 12,
+   "stageId": "S1-HARM",
+   "required": true,
+   "orderInStage": 1,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L07-O1",
+     "text": "Write F# natural minor and its relative major from the interval formulas"
+    },
+    {
+     "id": "L07-O2",
+     "text": "Play each scale and two tonic triads"
+    },
+    {
+     "id": "L07-O3",
+     "text": "Identify the different sense of home"
+    }
+   ],
+   "aliases": [
+    "scale",
+    "major scale",
+    "minor scale",
+    "natural minor",
+    "key",
+    "relative major",
+    "tonic",
+    "root note",
+    "c# minor"
+   ],
+   "labs": [],
+   "glossary": {
+    "tonic": "The home note of a key, degree 1.",
+    "scale degree": "Position within a stated scale.",
+    "triad": "Three pitch classes arranged in stacked thirds.",
+    "voicing": "Distribution of chord members across register and voices.",
+    "harmonic rhythm": "The schedule of chord changes.",
+    "pedal tone": "A sustained or repeated pitch beneath changing harmony."
+   },
+   "headings": [
+    "Build minor harmony from 1–7–6–7",
+    "Numbers are addresses in a scale",
+    "Build a chord without a preset",
+    "Turn the roots into diatonic harmony",
+    "Program four bars deliberately",
+    "Root is a role; bass is the lowest sounding note"
+   ]
+  },
+  "08": {
+   "id": "08",
+   "title": "Scale degrees and 1–7–6–7",
+   "legacyModule": "Harmony I",
+   "legacySequence": 13,
+   "stageId": "S1-HARM",
+   "required": true,
+   "orderInStage": 2,
+   "minutes": 75,
+   "objectives": [
+    {
+     "id": "L08-O1",
+     "text": "Build both progressions in FL and label each chord"
+    },
+    {
+     "id": "L08-O2",
+     "text": "Compare one chord per bar and two chords per bar"
+    },
+    {
+     "id": "L08-O3",
+     "text": "Play bass alone then chords, and identify each root without looking"
+    }
+   ],
+   "aliases": [
+    "progression",
+    "chord loop",
+    "1-7-6-7",
+    "i-vii-vi-vii",
+    "scale degree",
+    "roman numerals",
+    "perreo chords"
+   ],
+   "labs": [],
+   "glossary": {
+    "tonic": "The home note of a key, degree 1.",
+    "scale degree": "Position within a stated scale.",
+    "triad": "Three pitch classes arranged in stacked thirds.",
+    "voicing": "Distribution of chord members across register and voices.",
+    "harmonic rhythm": "The schedule of chord changes.",
+    "pedal tone": "A sustained or repeated pitch beneath changing harmony."
+   },
+   "headings": [
+    "Build minor harmony from 1–7–6–7",
+    "Numbers are addresses in a scale",
+    "Build a chord without a preset",
+    "Turn the roots into diatonic harmony",
+    "Program four bars deliberately",
+    "Root is a role; bass is the lowest sounding note"
+   ]
+  },
+  "09": {
+   "id": "09",
+   "title": "Triads: major, minor and diminished",
+   "legacyModule": "Harmony I",
+   "legacySequence": 14,
+   "stageId": "S1-HARM",
+   "required": true,
+   "orderInStage": 3,
+   "minutes": 45,
+   "objectives": [
+    {
+     "id": "L09-O1",
+     "text": "Construct the four triad qualities on D and B from semitone formulas, then verify using the piano"
+    },
+    {
+     "id": "L09-O2",
+     "text": "Write a one-paragraph description of each sound without saying good or bad"
+    }
+   ],
+   "aliases": [
+    "triad",
+    "chord",
+    "major chord",
+    "minor chord",
+    "diminished",
+    "chord quality",
+    "chord construction"
+   ],
+   "labs": [],
+   "glossary": {
+    "tonic": "The home note of a key, degree 1.",
+    "scale degree": "Position within a stated scale.",
+    "triad": "Three pitch classes arranged in stacked thirds.",
+    "voicing": "Distribution of chord members across register and voices.",
+    "harmonic rhythm": "The schedule of chord changes.",
+    "pedal tone": "A sustained or repeated pitch beneath changing harmony."
+   },
+   "headings": [
+    "Build minor harmony from 1–7–6–7",
+    "Numbers are addresses in a scale",
+    "Build a chord without a preset",
+    "Turn the roots into diatonic harmony",
+    "Program four bars deliberately",
+    "Root is a role; bass is the lowest sounding note"
+   ]
+  }
+ },
+ "totals": {
+  "lessons": 72,
+  "minutes": 4335,
+  "coreMinutes": 2910,
+  "electiveMinutes": 1425
+ }
+}
