@@ -28,10 +28,12 @@ function render(el,l,ctx){
   function bar(){return `<nav class="stages" aria-label="Lesson stages">${STG.map(([k,t],i)=>`<button data-s="${k}" aria-current="${k===stage}"><span>${i+1}</span>${t}</button>`).join('')}</nav>`;}
   const parts=()=>ctx.parts?ctx.parts(l.id):lessonEvidence(l,ev(),labOk());
   function draw(){runCleanups();const m=parts();
-    el.innerHTML=`<p class="eyebrow">${esc(l.module)} · ${l.minutes} min</p><h1 id="lesson-h" tabindex="-1">${esc(l.title)}</h1><ul class="obj" aria-label="Objectives">${(ctx.objectives(l.id)||[]).map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)}</li>`).join('')}</ul>${bar()}<section id="stage" aria-live="off"></section><p class="mastery" role="status">${m.mastered?'<b>Lesson mastered ✓</b>':`Needs: ${[!m.quiz&&'100% check',!m.practice&&'practice recorded',!m.note&&'written note',!m.lab&&'required lab'].filter(Boolean).join(', ')}`}</p>${navBlock()}`;
+    el.innerHTML=`<p class="eyebrow">${esc(l.module)} · ${l.minutes} min</p><h1 id="lesson-h" tabindex="-1">${esc(l.title)}</h1><ul class="obj" aria-label="Objectives">${(ctx.objectives(l.id)||[]).map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)}</li>`).join('')}</ul>${bar()}<section id="stage" aria-live="off"></section>${ctx.earcheck?'<section class="card ear-panel" aria-label="Optional ear check"><div id="earbox"></div></section>':''}<p class="mastery" role="status">${m.mastered?'<b>Lesson mastered ✓</b>':`Needs: ${[!m.quiz&&'100% check',!m.practice&&'practice recorded',!m.note&&'written note',!m.lab&&'required lab'].filter(Boolean).join(', ')}`}</p>${navBlock()}`;
     el.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ctx.navigate&&ctx.navigate(b.dataset.nav);});
     el.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{stage=b.dataset.s;ctx.onStage&&ctx.onStage(stage);draw();$('#lesson-h').focus();});
     const s=$('#stage');({learn,watch:watchIt,try:tryIt,check,reflect,sources})[stage](s);
+    /* Optional ear-check panel (ctx.earcheck): mounted on every stage; it is not part of mastery. */
+    if(ctx.earcheck){const r=ctx.earcheck($('#earbox'));if(typeof r==='function')cleanups.push(r);else if(r&&typeof r.destroy==='function')cleanups.push(()=>r.destroy());}
   }
   const next=()=>{const i=STG.findIndex(x=>x[0]===stage);return i<STG.length-1?`<p><button class="primary" data-go="${STG[i+1][0]}">Continue: ${STG[i+1][1]} →</button></p>`:'';};
   const wire=s=>s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{stage=b.dataset.go;ctx.onStage&&ctx.onStage(stage);draw();$('#lesson-h').focus();});
