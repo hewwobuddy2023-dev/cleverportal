@@ -17,7 +17,7 @@ function solve(fx, mode) {
   if (mode === 'master') acts.push({ type: 'master', value: 6 });
   return acts;
 }
-t('metadata', () => { assert.strictEqual(Object.values(def.weights).reduce((a, b) => a + b), 100); assert(/arithmetic|deterministic/i.test(def.evaluation)); assert.strictEqual(def.lessonId, '39'); });
+t('metadata', () => { assert.strictEqual(Object.values(def.weights).reduce((a, b) => a + b), 100); assert.deepStrictEqual(def.weights, { isolate: 35, preserve: 25, balance: 25, headroom: 15 }); assert(/arithmetic|deterministic/i.test(def.evaluation)); assert.strictEqual(def.lessonId, '39'); });
 [0, 1, 2, 3, 4, 7].forEach(seed => {
   const fx = def.createFixture(seed);
   t('seed ' + seed + ' initial fails with upstream clip', () => { const r = def.score(def.createState(fx)); assert(!passed(r)); assert(r.criticalFailures.some(c => c.code === 'upstream-clip')); assert(fx.free.length >= 2); });
@@ -31,6 +31,9 @@ t('metadata', () => { assert.strictEqual(Object.values(def.weights).reduce((a, b
 t('negative: master-only gain fails', () => {
   const fx = def.createFixture(0), r = def.score(apply(def.createState(fx), [{ type: 'master', value: -12 }]));
   assert(!passed(r)); assert(r.criticalFailures.some(c => c.code === 'upstream-clip')); assert.strictEqual(obj(r, 'isolate').points, 0);
+  // a master-only fix must not earn isolation credit even when every other objective is satisfied
+  const acts = solve(fx, 'master').filter(a => a.type !== 'route'); const r2 = def.score(apply(def.createState(fx), acts));
+  assert.strictEqual(obj(r2, 'isolate').points, 0); assert(!passed(r2));
 });
 t('negative: monitor-only attenuation does not change score', () => {
   const fx = def.createFixture(0), a = def.score(def.createState(fx)), b = def.score(apply(def.createState(fx), [{ type: 'monitor', value: -30 }]));
@@ -49,7 +52,7 @@ t('negative: muting the problem stem is missing signal', () => {
 t('partial credit and directional feedback', () => {
   const fx = def.createFixture(0), acts = solve(fx, 'trim').filter(a => a.type !== 'trim' || a.stem !== 'bass'); // bass trim left at 0 (too loud)
   const r = def.score(apply(def.createState(fx), acts)), tot = total(r);
-  assert(tot > 0 && tot < 100); assert(!passed(r)); assert.strictEqual(obj(r, 'isolate').points, 30);
+  assert(tot > 0 && tot < 100); assert(!passed(r)); assert.strictEqual(obj(r, 'isolate').points, 35);
   const b = obj(r, 'balance'); assert(b.points > 0 && b.points < b.max); assert(/bass.*too loud/.test(b.feedback));
 });
 t('moving a different stem loses preserve credit', () => {

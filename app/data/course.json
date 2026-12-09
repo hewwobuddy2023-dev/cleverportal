@@ -1066,7 +1066,7 @@
     },
     {
      "id": "L11-O2",
-     "text": "Ask a listener which feels more settled and explain what changed"
+     "text": "Ask a listener to rate which version sounds more settled on a scale you state in advance, record the rating, and explain what changed"
     }
    ],
    "aliases": [
@@ -1192,7 +1192,7 @@
     },
     {
      "id": "L15-O2",
-     "text": "Compare the ending and explain which one feels open versus final"
+     "text": "Compare the two endings and state which one ends on the tonic chord"
     }
    ],
    "aliases": [
@@ -1296,7 +1296,7 @@
     },
     {
      "id": "L18-O2",
-     "text": "Record the strongest cue establishing the new center"
+     "text": "Record each cue (melody, bass or duration) that establishes the new center"
     }
    ],
    "aliases": [
@@ -2279,7 +2279,7 @@
     },
     {
      "id": "L45-O2",
-     "text": "Use proper resampling"
+     "text": "Export the loop at a second sample rate and compare its file size and spectrum with the original export"
     }
    ],
    "aliases": [
@@ -2843,7 +2843,7 @@
     },
     {
      "id": "L63-O2",
-     "text": "Describe a technique you can adapt independently"
+     "text": "Describe one technique with its timestamp and state how you would adapt it in your own sketch"
     }
    ],
    "aliases": [
@@ -3371,7 +3371,7 @@
     },
     {
      "id": "L05-O2",
-     "text": "Repeat the missed types tomorrow, not just the ones that feel easy"
+     "text": "Repeat the missed trial types in a later session, not only the types you found easy, and log the new accuracy"
     }
    ],
    "aliases": [
@@ -3405,7 +3405,7 @@
     },
     {
      "id": "L07-O3",
-     "text": "Identify the different sense of home"
+     "text": "Play a cadence that ends on the tonic of each scale and name that tonic"
     }
    ],
    "aliases": [

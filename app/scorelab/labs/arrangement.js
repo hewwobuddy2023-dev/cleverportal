@@ -162,7 +162,10 @@
       okTxt && okChk ? 'Manual objective recorded from your own explanation and listening; it is self-reported and not machine-checked.' :
         'Manual objective, self-reported: ' + (!okTxt ? 'write at least ' + b.minExplainChars + ' characters on what you kept and what you changed (' + txt.length + ' so far)' : '') + (!okTxt && !okChk ? ' and ' : '') + (!okChk ? 'tick the box to confirm you listened to your arrangement in your DAW' : '') + '.');
     o4.manual = true;
-    return { objectives: [o1, o2, o3, o4], criticalFailures: crit };
+    // T-25: the explanation is stored as a manual-evidence entry with a self-reported flag. It is kept verbatim from the draft
+    // (not machine-checked), and it counts toward the explanation objective only when both the text and the listening tick are present.
+    var manualEvidence = [{ objective: 'explanation', kind: 'manual-evidence', selfReported: true, counted: okTxt && okChk, chars: txt.length, minChars: b.minExplainChars, listened: okChk, text: state.explanation.text }];
+    return { objectives: [o1, o2, o3, o4], criticalFailures: crit, manualEvidence: manualEvidence };
   }
 
   function controls(el, state, ctx) {

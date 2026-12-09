@@ -138,9 +138,11 @@
     var cf = [], notes = [];
     if (state.monitor && (state.monitor.masterMute || state.monitor.monitorTrim)) notes.push('Master mute and monitor trim are only for listening. They are not part of the measured patch, so they cannot fix or break any objective.');
 
-    // 1. Sustain band (level 20 + steadiness 15)
+    // 1. Sustain band (level 20 + steadiness 15; see levelPts below)
     var out = m.sustainMean < band[0] - tol ? band[0] - tol - m.sustainMean : m.sustainMean > band[1] + tol ? m.sustainMean - band[1] - tol : 0;
-    var levelPts = 20 * Math.max(0, 1 - out / 6);
+    // Rubric (T-06): level earns 20 points in band, falling linearly to 0 at 1 dB beyond the band (out is measured past the tolerance).
+    // Sustain needs 28 of 35 to meet the objective floor, so a held level more than about 0.35 dB past tolerance cannot pass.
+    var levelPts = 20 * Math.max(0, 1 - out / 1);
     var steadyPts = m.ripple <= b.maxRippleDb + 0.01 ? 15 : 15 * Math.max(0, 1 - (m.ripple - b.maxRippleDb) / 10);
     var sfb = [], scode = 'SUSTAIN_OK';
     if (m.gate < win[1]) { sfb.push('The note ends at ' + Math.round(m.gate) + ' ms, before the sustain window finishes at ' + win[1] + ' ms, so the release starts inside it. Make the note longer.'); scode = 'SUSTAIN_NOTE_SHORT'; }

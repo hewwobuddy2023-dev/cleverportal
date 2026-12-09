@@ -147,6 +147,14 @@ const OBJECTIVE_OVERRIDES = {
 const OBJECTIVE_REWRITES = {
   'L02-O2': 'Play minor/major thirds, fifths, minor sevenths and octaves on each root, both simultaneously and sequentially',
   'L02-O3': 'Reach 8/10 correct in random trials before moving on',
+  // T-26: rewrites of subjective or non-observable wording (source text: docs in curriculum.json assignment/exercise).
+  'L05-O2': 'Repeat the missed trial types in a later session, not only the types you found easy, and log the new accuracy',
+  'L07-O3': 'Play a cadence that ends on the tonic of each scale and name that tonic',
+  'L11-O2': 'Ask a listener to rate which version sounds more settled on a scale you state in advance, record the rating, and explain what changed',
+  'L15-O2': 'Compare the two endings and state which one ends on the tonic chord',
+  'L18-O2': 'Record each cue (melody, bass or duration) that establishes the new center',
+  'L45-O2': 'Export the loop at a second sample rate and compare its file size and spectrum with the original export',
+  'L63-O2': 'Describe one technique with its timestamp and state how you would adapt it in your own sketch',
   'L05-O1': 'Complete five pitch-direction trials, ten interval trials and ten quality trials; keep a mistake list',
   'L18-O1': 'Test pivot vs direct transitions on a copy of an exercise, holding tempo constant, then vary tempo separately',
   'L19-O1': 'Write three four-event motifs in which the motif repeats with one variation; choose the strongest by singing it without the DAW',
@@ -275,6 +283,49 @@ const itemMap = {
 };
 fs.writeFileSync(path.join(root, 'app/data/item-map.json'), JSON.stringify(itemMap, null, 1) + '\n');
 console.log(`item-map.json: ${items.length} items, ${itemMap['lab-or-practice-only'].length} lab-or-practice-only objectives`);
+
+// ---------- 7b. lab registry, item sidecar and unassessed report (T-02, T-07, T-16) ----------
+// Lab registry: lesson 06 objectives are scored by the Score Lab (app/scorelab/scorelab.js). Objective i of lesson 06 maps to
+//   the i-th Score Lab objective; tests/course.test.js checks the order and the label wording.
+// LAB_UNWEIGHTED: the lesson has a lab, but that lab's weight keys do not name the objective (app/scorelab/labs/roll.js:198
+//   weights chord/rhythm/bass; app/scorelab/labs/melody.js:174 weights motif/repeat/variation/range/timing). Recorded, not counted as assessed.
+const ScoreLab = require(path.join(root, 'app/scorelab/scorelab.js'));
+const slObjs = ScoreLab.score(ScoreLab.createState(ScoreLab.createFixture(0)), null, {}).objectives;
+if (slObjs.length !== lessons['06'].objectives.length) throw new Error('Score Lab objective count differs from lesson 06');
+const LAB_OBJECTIVE_MAP = lessons['06'].objectives.map((o, i) => ({ objectiveId: o.id, lab: 'nav', labObjectiveId: slObjs[i].id, labObjectiveLabel: slObjs[i].label }));
+const LAB_UNWEIGHTED = [
+  { objectiveId: 'L10-O2', lab: 'roll', labWeightKeys: ['chord', 'rhythm', 'bass'] },
+  { objectiveId: 'L10-O3', lab: 'roll', labWeightKeys: ['chord', 'rhythm', 'bass'] },
+  { objectiveId: 'L19-O2', lab: 'melody', labWeightKeys: ['motif', 'repeat', 'variation', 'range', 'timing'] },
+];
+const registeredLab = new Set(LAB_OBJECTIVE_MAP.map(x => x.objectiveId));
+const unweightedLab = new Set(LAB_UNWEIGHTED.map(x => x.objectiveId));
+for (const u of LAB_UNWEIGHTED) if (!lessons[u.objectiveId.slice(1, 3)].labs.includes(u.lab)) throw new Error('unweighted lab not in lesson ' + u.objectiveId);
+// Unassessed: no item in item-map.json and no registered lab objective. Partition check below in tests/course.test.js.
+const unassessed = [];
+for (const l of Object.values(lessons)) for (const o of l.objectives) {
+  if ((objectiveItems[o.id] || []).length || registeredLab.has(o.id) || unweightedLab.has(o.id)) continue;
+  unassessed.push({ objectiveId: o.id, lessonId: l.id, text: o.text, labsInLesson: l.labs });
+}
+const unassessedDoc = {
+  schemaVersion: 1, generatedBy: 'app/data/build-course.mjs',
+  rule: 'objective with no item in item-map.json and no registered lab objective; objectives whose lesson lab does not weight them are listed separately and are not counted here',
+  count: unassessed.length, unassessed,
+  registeredLabObjectives: LAB_OBJECTIVE_MAP, labCoveredUnweighted: LAB_UNWEIGHTED,
+};
+fs.writeFileSync(path.join(root, 'app/data/unassessed-objectives.json'), JSON.stringify(unassessedDoc, null, 1) + '\n');
+console.log(`unassessed-objectives.json: ${unassessed.length} unassessed objectives; ${LAB_OBJECTIVE_MAP.length} registered lab objectives; ${LAB_UNWEIGHTED.length} lab-covered but unweighted`);
+
+// Item sidecar (T-07). Approval is never set by the build: every item stays "unreviewed" until a human reviewer records approval.
+// No difficulty, misconception, rationale, remediation or stimulus is authored here, so those fields are null.
+const itemMeta = {
+  schemaVersion: 1, generatedBy: 'app/data/build-course.mjs', source: 'app/data/item-map.json',
+  note: 'approval is "unreviewed" for every item; the build never sets approval. Nullable fields are null until sourced from a reviewed origin.',
+  items: items.map(it => ({ itemId: it.itemId, lessonId: it.lessonId, objectiveId: it.objectiveId, kind: it.kind, version: it.version,
+    difficulty: null, provenance: 'curriculum.json', approval: 'unreviewed', stimulusId: null, misconception: null, remediationLink: null })),
+};
+fs.writeFileSync(path.join(root, 'app/data/item-meta.json'), JSON.stringify(itemMeta, null, 1) + '\n');
+console.log(`item-meta.json: ${itemMeta.items.length} items, all approval "unreviewed"`);
 
 // ---------- 8. glossary + headings derived from root curriculum.json (app/data/glossary.json) ----------
 // Glossary: a sentence in a lesson's explanatory fields (lecture, body, detail, worked) that defines a term with

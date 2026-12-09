@@ -26,7 +26,51 @@ async function seed(p,specs){const r=await p.evaluate(specs=>{const items=specs.
 const absentLabs=['roll','voice','melody','synth','arrangement','mix','eq','dynamics','sidechain','phase'].filter(f=>!fs.existsSync(path.join(__dirname,'../../app/scorelab/labs',f+'.js'))).map(f=>'/app/scorelab/labs/'+f+'.js');
 const expectedMiss=u=>u.endsWith('/favicon.ico')||absentLabs.some(a=>u.endsWith(a));
 
+// T-18: the clock is controlled with page.clock (Playwright >= 1.45). The attempt is 12 minutes (minutesFor(10 items)).
+// Checks: the 5-minute and 1-minute announcements fire once each at their marks; a resume with less than 5 minutes left does not
+// announce 5; expiry auto-submits exactly at the deadline (not one second earlier).
+async function clockScenario(b){const ctx=await b.newContext({viewport:{width:1100,height:900}});const p=await ctx.newPage();const errs=[];
+ p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!expectedMiss(m.location().url||''))errs.push(m.text());});
+ const T0=Date.parse('2026-12-09T09:00:00Z');await p.clock.install({time:T0});
+ await p.goto(U);await p.waitForSelector('#outline .item',{state:'attached'});
+ await seed(p,['06','04','45'].flatMap(masterySpecs));
+ await p.goto(U+'#/exam/S1-SETUP');await p.reload();await p.waitForSelector('#ex-go');
+ await p.clock.pauseAt(T0+3600000);
+ const recorder=()=>p.evaluate(()=>{window.__live=[];const l=document.getElementById('ex-live');
+   new MutationObserver(()=>{const t=document.getElementById('ex-live');if(t&&t.textContent)window.__live.push(t.textContent);}).observe(l,{childList:true,characterData:true,subtree:true});});
+ await recorder();
+ const S=await p.evaluate(()=>Date.now());await p.click('#ex-go');
+ const D=await p.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('producer-academy-exam-draft-v1')).drafts)[0].deadline);
+ assert.equal(D-S,12*60000,'deadline is 12 minutes after start');
+ const live=()=>p.evaluate(()=>window.__live.slice());
+ // 1. advance to the 5-minute mark
+ await p.clock.runFor(D-5*60000-(await p.evaluate(()=>Date.now())));
+ assert.deepEqual(await live(),['5 minutes remaining.'],'5-minute announcement');
+ assert.match(await p.textContent('#ex-clock'),/Time left: 5:00/);
+ // 2. advance to the 1-minute mark
+ await p.clock.runFor(4*60000);assert.deepEqual(await live(),['5 minutes remaining.','1 minute remaining.'],'1-minute announcement');
+ // 3. one second before the deadline the exam is still open
+ await p.clock.runFor(59000);assert.match(await p.textContent('h1'),/Question 1 of 10/,'still open before deadline');
+ await p.clock.runFor(1000);await p.waitForSelector('#ex-retake');
+ assert.match(await p.textContent('main'),/time ran out/,'expiry auto-submit at the deadline');
+ assert.deepEqual(await live(),['5 minutes remaining.','1 minute remaining.'],'no extra announcements');
+ const subs=await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('producer-academy-exam-draft-v1'));return{drafts:Object.keys(s.drafts).length,archived:s.archive.filter(a=>a.archiveReason==='submitted').length};});
+ assert.deepEqual(subs,{drafts:0,archived:1},'draft dropped, one submitted attempt archived');
+ // 4. resume with less than 5 minutes left: no 5-minute announcement
+ await p.click('#ex-retake');await p.click('#ex-go');const S2=await p.evaluate(()=>Date.now());const D2=S2+12*60000;
+ await p.clock.runFor(7*60000+30000);await recorder();                                  // now 4:30 left
+ await p.reload();await p.waitForSelector('#ex-go');await recorder();
+ await p.click('#ex-go');await p.clock.runFor(3000);
+ assert.deepEqual(await live(),[],'resume below 5 minutes does not announce 5');
+ assert.match(await p.textContent('#ex-clock'),/Time left: 4:2\d|Time left: 4:3\d/,'clock continues after resume');
+ await p.clock.runFor(D2-(await p.evaluate(()=>Date.now()))-60000-3000+0);
+ assert.deepEqual(await live(),['1 minute remaining.'],'1-minute announcement after resume');
+ await p.clock.runFor(60000);await p.waitForSelector('#ex-retake');assert.match(await p.textContent('main'),/time ran out/,'second expiry');
+ assert.deepEqual(errs,[],'no page errors in clock scenario');
+ await ctx.close();}
+
 (async()=>{const b=await chromium.launch();try{
+ await clockScenario(b);
  const p=await (await b.newContext({viewport:{width:1100,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  p.on('console',m=>{if(m.type()==='error'&&!expectedMiss(m.location().url||''))errs.push(m.text());});
  await p.goto(U);await p.waitForSelector('#outline .item',{state:'attached'});

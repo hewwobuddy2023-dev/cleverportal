@@ -230,4 +230,17 @@ t('regression H3: 1 ms release (seed 1) is not a pass via ScoreLabKit.score and 
   assert.notStrictEqual(r.status, 'passed'); assert.strictEqual(obj(r, 'release').feedbackCode, 'RELEASE_ABRUPT');
   assert(obj(r, 'release').points < 0.8 * 35, 'release ' + obj(r, 'release').points); assert(/click/.test(obj(r, 'release').feedback));
 });
+// Regression (T-06, review A8-R2 H3 sustain residual): seed 3, root note, sine, release 10, note 1.25 beats, then one decay change to 905 ms.
+// Before the fix this state scored 93 and status passed with the sustain objective at 28/35 (mean -13.8 dBFS, 1.3 dB below the band).
+t('regression T-06: seed-3 out-of-band sustain (28/35 before the fix) no longer returns passed', () => {
+  const fx = def.createFixture(3);
+  const base = apply(def.createState(fx), [['note', fx.rootMidi], ['wave', 'sine'], ['release', 10], ['noteBeats', 1.25]]);
+  const s = def.edit(base, act('decay', 905)), r = KIT.score(def, s);
+  assert.notStrictEqual(r.status, 'passed', 'total ' + total(r));
+  assert(obj(r, 'sustain').points < 0.8 * 35, 'sustain ' + obj(r, 'sustain').points); assert.strictEqual(obj(r, 'sustain').feedbackCode, 'SUSTAIN_LOW');
+  assert(/too quiet/.test(obj(r, 'sustain').feedback));
+});
+t('regression T-06: both valid routes still score 100 on every seed 0-7 after the sustain rule change', () => {
+  [0, 1, 2, 3, 4, 5, 6, 7].forEach(seed => ['A', 'B'].forEach(route => { const r = def.score(solve(def.createFixture(seed), route)); assert.strictEqual(total(r), 100, 'seed ' + seed + ' ' + route); }));
+});
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

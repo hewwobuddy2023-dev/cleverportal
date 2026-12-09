@@ -141,4 +141,30 @@ t('grade remediation text: re-pass wording only for lessons that lock; review wo
   const g=E.grade(att,answers);assert.strictEqual(g.passed,false);
   const ra=g.remediation.find(x=>x.lessonId==='a');assert.strictEqual(ra.belowCoverage,false);assert.ok(/Review this lesson before you retake/.test(ra.text),ra.text);
   assert.strictEqual(g.remediation.length,1);});
+/* ---- T-18: announcements fire only on a crossing; the smallest crossed mark wins ---- */
+t('announceMark: a crossing of both marks in one tick announces the smaller (most recent) mark',()=>{assert.strictEqual(E.announceMark(6*60000,30000),1);});
+t('announceMark: a session that starts below the 5-minute mark never announces 5 (resume does not repeat it)',()=>{assert.strictEqual(E.announceMark(2*60000,2*60000-1000),0);assert.strictEqual(E.announceMark(2*60000-1000,2*60000-2000),0);});
+
+/* ---- T-23: stage forms (retake variants) ---- */
+// lesson a: 10 items, a-O1 = items 0,1 ; a-O2 = items 2..9.  lesson b: 10 items, all b-O1.
+const formBank=()=>{const stage={id:'FB',title:'FB',legacyIds:['a','b']};const L=[mk('a',10),mk('b',10)];
+  const im={};for(let i=1;i<=10;i++){im['La-C'+String(i).padStart(2,'0')]=i<=2?'a-O1':'a-O2';im['Lb-C'+String(i).padStart(2,'0')]='b-O1';}
+  return E.bankItems(stage,L,E.objectiveIndex(im));};
+const perLesson=f=>f.reduce((o,x)=>(o[x.lesson]=(o[x.lesson]||0)+1,o),{});
+const objsOf=f=>[...new Set(f.map(x=>x.objectives[0]))].sort();
+t('formSizeFor: whole bank when no size or size >= bank; never below one item per objective per lesson',()=>{const b=formBank();
+  assert.strictEqual(E.formSizeFor(b),20);assert.strictEqual(E.formSizeFor(b,20),20);assert.strictEqual(E.formSizeFor(b,8),8);assert.strictEqual(E.formSizeFor(b,1),3);});
+t('drawForm: whole bank when the form size is not smaller than the bank (historical behaviour)',()=>{const b=formBank();assert.deepStrictEqual(E.drawForm(b,5,0,[]).map(x=>x.key),b.map(x=>x.key));});
+t('drawForm: every form keeps the same per-lesson counts and covers every objective, for many seeds',()=>{const b=formBank();const ref=perLesson(E.drawForm(b,1,8,[]));
+  for(let s=1;s<=40;s++){const f=E.drawForm(b,s,8,[]);assert.strictEqual(f.length,8,'size seed '+s);assert.deepStrictEqual(perLesson(f),ref,'quota seed '+s);assert.deepStrictEqual(objsOf(f),['a-O1','a-O2','b-O1'],'objectives seed '+s);}});
+t('drawForm: a retake draws items not seen in the last form where the bank allows (disjoint), and different order otherwise',()=>{const b=formBank();
+  for(let s=1;s<=20;s++){const f1=E.drawForm(b,s,8,[]),k1=f1.map(x=>x.key);const f2=E.drawForm(b,s+100,8,k1);const k2=f2.map(x=>x.key);
+    assert.strictEqual(k2.filter(k=>k1.includes(k)).length,0,'overlap seed '+s);assert.strictEqual(f2.length,8);}
+  const full=formBank(),a1=E.buildAttempt(full,11),a2=E.buildAttempt(full,12);assert.notDeepStrictEqual(a1.items.map(i=>i.key),a2.items.map(i=>i.key));});
+t('drawForm: when the bank cannot give unseen items the form still covers every objective (overlap allowed, coverage kept)',()=>{const b=formBank();
+  const f1=E.drawForm(b,3,12,[]);const f2=E.drawForm(b,4,12,f1.map(x=>x.key));assert.strictEqual(f2.length,12);assert.deepStrictEqual(objsOf(f2),['a-O1','a-O2','b-O1']);});
+t('drawForm: attempt built from a form is graded with the same objective rule (item mode, every objective shown)',()=>{const b=formBank();const f=E.drawForm(b,9,8,[]);
+  const att=E.buildAttempt(f,9);assert.strictEqual(att.objectiveMode,'item');const ans={};att.items.forEach(i=>ans[i.key]=i.correct);
+  assert.strictEqual(E.grade(att,ans).passed,true);});
+
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);

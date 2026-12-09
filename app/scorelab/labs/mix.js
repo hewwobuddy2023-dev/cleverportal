@@ -180,7 +180,7 @@
 
   var def = {
     id: 'mix', lessonId: '39', title: 'Score Lab: Gain staging, routing and headroom', rubricVersion: 'mix-rubric-3.0', passMark: 80,
-    weights: { isolate: 30, preserve: 20, balance: 25, headroom: 25 },
+    weights: { isolate: 35, preserve: 25, balance: 25, headroom: 15 },
     labels: { isolate: 'Give the problem stem its own free insert', preserve: 'Leave the other stems routed as they were', balance: 'Set trims so every stem sits in its balance range', headroom: 'Keep the master peak inside the headroom window with no clipping' },
     evaluation: 'Deterministic arithmetic model: dBFS peak sums per insert and master (worst-case coherent peaks). It is not rendered audio and not human feedback.',
     task: function (fx) { return 'The ' + fx.isolate + ' stem shares insert ' + fx.sharedInsert + ' with ' + fx.shared + ' and the signal clips. Move ' + fx.isolate + ' to a free insert (' + fx.free.join(', ') + '), keep the other routes, balance the stems against ' + fx.reference + ', and bring the master peak between ' + fx.peakRange[0] + ' and ' + fx.peakRange[1] + ' dBFS without clipping anywhere.'; },

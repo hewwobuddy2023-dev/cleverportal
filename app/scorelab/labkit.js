@@ -48,11 +48,14 @@
     base.objectives = objIds(def).map(function (id) {
       var o = byId[id], max = def.weights[id], p = +o.points;
       if (!isFinite(p)) p = NaN; else p = Math.max(0, Math.min(max, p));
-      return { id: id, label: def.labels[id], points: p, max: max, observed: o.observed === undefined ? '' : String(o.observed), expected: o.expected === undefined ? '' : String(o.expected), feedbackCode: o.feedbackCode || 'NONE', feedback: o.feedback || '' };
+      var out = { id: id, label: def.labels[id], points: p, max: max, observed: o.observed === undefined ? '' : String(o.observed), expected: o.expected === undefined ? '' : String(o.expected), feedbackCode: o.feedbackCode || 'NONE', feedback: o.feedback || '' };
+      if (o.manual === true) out.manual = true;   // self-reported objective (T-25): flag kept so receipts can mark it
+      return out;
     });
     if (base.objectives.some(function (o) { return o.points !== o.points; })) return unscorable(def, base, 'the model returned a non-numeric score.');
     base.total = base.objectives.reduce(function (a, o) { return a + o.points; }, 0);
     base.criticalFailures = (raw.criticalFailures || []).map(function (c) { return { code: c.code, feedback: c.feedback }; });
+    if (Array.isArray(raw.manualEvidence) && raw.manualEvidence.length) base.manualEvidence = clone(raw.manualEvidence);
     // passed = total >= passMark, no critical failure, every objective >= 80% of its weight (objective floor equals the pass mark); an unedited state (revision 0) never passes.
     var floor = base.objectives.every(function (o) { return o.points >= o.max * 0.8; });
     base.status = base.total >= def.passMark && !base.criticalFailures.length && floor && state.revision > 0 ? 'passed' : 'needs-work';
@@ -119,9 +122,11 @@
   /* ---------- receipts (schema 3, same fields as scorelab.js makeReceipt) ---------- */
   function makeReceipt(def, result, now) {
     def = resolve(def);
-    return { schema: RECEIPT_SCHEMA, id: def.id, rubricVersion: result.rubricVersion, at: now || result.submittedAt, passed: result.status === 'passed', score: result.total, total: 100, status: result.status,
+    var rec = { schema: RECEIPT_SCHEMA, id: def.id, rubricVersion: result.rubricVersion, at: now || result.submittedAt, passed: result.status === 'passed', score: result.total, total: 100, status: result.status,
       attemptId: result.attemptId, stateRevision: result.stateRevision, fixtureHash: result.fixtureHash, criticalFailures: result.criticalFailures.map(function (c) { return c.code; }),
-      checks: result.objectives.map(function (o) { return { name: o.label, ok: o.points === o.max, points: o.points, max: o.max, feedbackCode: o.feedbackCode }; }) };
+      checks: result.objectives.map(function (o) { var c = { name: o.label, ok: o.points === o.max, points: o.points, max: o.max, feedbackCode: o.feedbackCode }; if (o.manual) c.selfReported = true; return c; }) };
+    if (result.manualEvidence) rec.manualEvidence = clone(result.manualEvidence);   // present only for labs with manual evidence
+    return rec;
   }
 
   /* ---------- UI ---------- */

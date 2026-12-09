@@ -1,0 +1,221 @@
+{
+ "schemaVersion": 1,
+ "generatedBy": "app/data/build-course.mjs",
+ "rule": "objective with no item in item-map.json and no registered lab objective; objectives whose lesson lab does not weight them are listed separately and are not counted here",
+ "count": 26,
+ "unassessed": [
+  {
+   "objectiveId": "L11-O2",
+   "lessonId": "11",
+   "text": "Ask a listener to rate which version sounds more settled on a scale you state in advance, record the rating, and explain what changed",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L21-O2",
+   "lessonId": "21",
+   "text": "Compare an accented versus unaccented non-chord tone",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L23-O2",
+   "lessonId": "23",
+   "text": "Save separate patterns, level match and identify which leaves most room for a vocal",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L27-O3",
+   "lessonId": "27",
+   "text": "Use sine only in 3x Osc and check F#2 against MIDI 30 / 46.25 Hz",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L29-O2",
+   "lessonId": "29",
+   "text": "Compare the spectrum at onset and sustain",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L30-O2",
+   "lessonId": "30",
+   "text": "Describe the differences without relying on preset names",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L33-O2",
+   "lessonId": "33",
+   "text": "Compare a one-shot with a synthesizer at the same MIDI note and envelope; document differences",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L34-O3",
+   "lessonId": "34",
+   "text": "Draw the audible repeat positions and compare to the original MIDI",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L34-O4",
+   "lessonId": "34",
+   "text": "Change reverb decay while preserving dry level",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L35-O3",
+   "lessonId": "35",
+   "text": "Compare two measurements and report any unresolved disagreement",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L38-O2",
+   "lessonId": "38",
+   "text": "Mark open phrase windows and note any competing frequency ranges; preserve both versions",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L51-O2",
+   "lessonId": "51",
+   "text": "Play the corresponding tonic triads",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L55-O2",
+   "lessonId": "55",
+   "text": "Adapt the voiced progression into a synth arrangement",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L60-O2",
+   "lessonId": "60",
+   "text": "Sing or play it from memory before adding layers",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L61-O2",
+   "lessonId": "61",
+   "text": "Label where the listener expects arrival",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L62-O2",
+   "lessonId": "62",
+   "text": "Make a stripped and a fuller arrangement and compare clarity",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L64-O2",
+   "lessonId": "64",
+   "text": "Compare integer and noninteger ratios at matched level",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L68-O2",
+   "lessonId": "68",
+   "text": "Preserve the original takes",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L71-O2",
+   "lessonId": "71",
+   "text": "Flag any unknown licenses before sharing publicly",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L03-O3",
+   "lessonId": "03",
+   "text": "Count aloud and write the start times",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L01-O2",
+   "lessonId": "01",
+   "text": "Record the predicted and observed values; explain any difference before adjusting tuning",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L02-O3",
+   "lessonId": "02",
+   "text": "Reach 8/10 correct in random trials before moving on",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L05-O2",
+   "lessonId": "05",
+   "text": "Repeat the missed trial types in a later session, not only the types you found easy, and log the new accuracy",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L07-O2",
+   "lessonId": "07",
+   "text": "Play each scale and two tonic triads",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L07-O3",
+   "lessonId": "07",
+   "text": "Play a cadence that ends on the tonic of each scale and name that tonic",
+   "labsInLesson": []
+  },
+  {
+   "objectiveId": "L09-O2",
+   "lessonId": "09",
+   "text": "Write a one-paragraph description of each sound without saying good or bad",
+   "labsInLesson": []
+  }
+ ],
+ "registeredLabObjectives": [
+  {
+   "objectiveId": "L06-O1",
+   "lab": "nav",
+   "labObjectiveId": "scope",
+   "labObjectiveLabel": "Choose the correct edit scope"
+  },
+  {
+   "objectiveId": "L06-O2",
+   "lab": "nav",
+   "labObjectiveId": "route",
+   "labObjectiveLabel": "Isolate Bass routing"
+  },
+  {
+   "objectiveId": "L06-O3",
+   "lab": "nav",
+   "labObjectiveId": "keys",
+   "labObjectiveLabel": "Preserve Keys (and Pad)"
+  },
+  {
+   "objectiveId": "L06-O4",
+   "lab": "nav",
+   "labObjectiveId": "song",
+   "labObjectiveLabel": "Verify Song playback"
+  }
+ ],
+ "labCoveredUnweighted": [
+  {
+   "objectiveId": "L10-O2",
+   "lab": "roll",
+   "labWeightKeys": [
+    "chord",
+    "rhythm",
+    "bass"
+   ]
+  },
+  {
+   "objectiveId": "L10-O3",
+   "lab": "roll",
+   "labWeightKeys": [
+    "chord",
+    "rhythm",
+    "bass"
+   ]
+  },
+  {
+   "objectiveId": "L19-O2",
+   "lab": "melody",
+   "labWeightKeys": [
+    "motif",
+    "repeat",
+    "variation",
+    "range",
+    "timing"
+   ]
+  }
+ ]
+}

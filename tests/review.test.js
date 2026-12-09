@@ -53,6 +53,14 @@ t('markRevisited: returns a makeEvidence-compatible record for an active miss, n
   const after=ev.concat([rec]);assert.strictEqual(one(R.queue(after,T+DAY)).dueAt,T+DAY+3*DAY);assert.strictEqual(R.due(after,T+DAY).length,0);});
 t('markRevisited does not clear a miss and a review record never counts as a success',()=>{const ev=[quiz('06',T,[false]),rev('06:check',T+1)];
   assert.strictEqual(one(R.queue(ev,T+2)).target,'06:check');});
+t('T-23: a missed stage-exam objective reappears as due after the 1-day interval (injected clock), then 3 days after a revisit',()=>{
+  const ev=[exam(T,[{objectiveId:'L01-O1',lessonId:'01'}])];
+  assert.strictEqual(one(R.queue(ev,T+DAY-1)).due,false);assert.strictEqual(R.due(ev,T+DAY-1).length,0);
+  const d=R.due(ev,T+DAY);assert.deepStrictEqual(d.map(e=>[e.target,e.lessonId,e.source]),[['L01-O1','01','exam']]);
+  const rec=R.markRevisited(ev,'L01-O1',T+DAY);assert.strictEqual(rec.objectiveId,'review:L01-O1');
+  const after=ev.concat([rec]);assert.strictEqual(R.due(after,T+DAY).length,0);assert.strictEqual(one(R.queue(after,T+DAY)).dueAt,T+DAY+3*DAY);assert.strictEqual(R.due(after,T+4*DAY).length,1);});
+t('T-23: a later stage exam that demonstrates the objective removes it from the queue at any time',()=>{const ev=[exam(T,[{objectiveId:'L01-O1',lessonId:'01'}])];
+  assert.deepStrictEqual(R.queue(ev.concat([exam(T+2*DAY,[],['L01-O1'])]),T+10*DAY),[]);});
 t('spacing intervals are exactly 1,3,7,14 days',()=>{assert.deepStrictEqual(R.INTERVAL_DAYS,[1,3,7,14]);});
 t('events() exposes the normalised miss/success/revisit stream',()=>{const ev=R.events([quiz('06',T,[false,true]),exam(T,[{objectiveId:'L01-O1',lessonId:'01'}])]);
   assert.deepStrictEqual(ev.map(e=>e.kind),['miss','miss']);});

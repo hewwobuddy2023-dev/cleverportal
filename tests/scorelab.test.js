@@ -69,6 +69,14 @@ t('critical failure holds despite high partial credit (clipping)', () => {
   const s = solveA(fresh(), 3, -6); L.setInsertGain(s, 3, 6); L.setInsertGain(s, 'master', 0); // bass +2 dBFS
   const r = L.score(s); assert.ok(r.criticalFailures.some(c => c.code === 'CRIT_MASTER_CLIPPING')); assert.ok(r.total >= 80, 'partial high: ' + r.total); assert.strictEqual(r.status, 'needs-work');
 });
+t('T-05: routing below 80% of route weight after an edit -> CRIT_BASS_ROUTING_INCOMPLETE and needs-work', () => {
+  const s = solveA(fresh()); assert.strictEqual(L.score(s).status, 'passed');
+  L.setInsertGain(s, 3, 0); // edit after scoring: Bass isolated but too hot, route points drop below 80% of 30
+  const r = L.score(s), route = r.objectives.find(o => o.id === 'route');
+  assert.ok(route.points < 0.8 * 30, 'route points ' + route.points); assert.strictEqual(route.feedbackCode, 'ROUTE_TOO_HOT');
+  assert.ok(r.criticalFailures.some(c => c.code === 'CRIT_BASS_ROUTING_INCOMPLETE'));
+  assert.ok(r.total >= 80, 'total ' + r.total + ' shows the critical rule, not the total, blocks the pass'); assert.strictEqual(r.status, 'needs-work');
+});
 t('solo hack on Bass insert silences others -> critical', () => { const s = solveA(fresh()); L.toggleSolo(s, 3); const r = L.score(s); assert.strictEqual(r.status, 'needs-work'); assert.ok(r.criticalFailures.length >= 1); });
 t('unscorable: render failure and missing pattern are never zero/complete', () => {
   let s = solveA(fresh()); let r = L.score(s, null, { render() { throw new Error('render failed'); } }); assert.strictEqual(r.status, 'unscorable'); assert.strictEqual(r.total, null); r.objectives.forEach(o => { assert.strictEqual(o.feedbackCode, 'UNSCORABLE'); });

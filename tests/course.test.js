@@ -229,5 +229,97 @@ t('glossary coverage is what the source supports (pinned; a change must be delib
   console.log('      coverage: glossary >=1 term in ' + withAny + '/72; >=3 terms in ' + withThree.length + '/72 (' + withThree.join(',') + '); headings >=3 in ' + cur.filter(l => glossDoc.headings[l.id].length >= 3).length + '/72');
 });
 
+console.log('# assessment coverage, item metadata, lab registry, wording (T-02, T-07, T-16, T-26, T-27)');
+const readJson = p => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
+const unassessedDoc = readJson('app/data/unassessed-objectives.json');
+const itemMeta = readJson('app/data/item-meta.json');
+// Pinned expectations. Changing any of these must be a deliberate edit to this test.
+const UNASSESSED_26 = ['L01-O2', 'L02-O3', 'L03-O3', 'L05-O2', 'L07-O2', 'L07-O3', 'L09-O2', 'L11-O2', 'L21-O2', 'L23-O2', 'L27-O3', 'L29-O2', 'L30-O2', 'L33-O2', 'L34-O3', 'L34-O4', 'L35-O3', 'L38-O2', 'L51-O2', 'L55-O2', 'L60-O2', 'L61-O2', 'L62-O2', 'L64-O2', 'L68-O2', 'L71-O2'];
+const REGISTERED_LAB = ['L06-O1', 'L06-O2', 'L06-O3', 'L06-O4'];
+const LAB_UNWEIGHTED = { 'L10-O2': 'roll', 'L10-O3': 'roll', 'L19-O2': 'melody' };
+const objectiveIds = Object.keys(objById);
+const mappedIds = new Set(Object.keys(itemMap.objectiveItems).filter(id => itemMap.objectiveItems[id].length > 0));
+
+t('T-02: objectives lacking an item and without a registered lab objective are exactly the known 26', () => {
+  const lacking = objectiveIds.filter(id => !mappedIds.has(id) && !REGISTERED_LAB.includes(id) && !(id in LAB_UNWEIGHTED)).sort();
+  assert.deepStrictEqual(lacking, [...UNASSESSED_26].sort(), 'unassessed set changed; list: ' + lacking.join(' '));
+  assert.strictEqual(lacking.length, 26);
+});
+t('T-02: app/data/unassessed-objectives.json lists the same 26, with matching lesson and text', () => {
+  assert.strictEqual(unassessedDoc.count, 26);
+  assert.deepStrictEqual(unassessedDoc.unassessed.map(x => x.objectiveId).sort(), [...UNASSESSED_26].sort());
+  unassessedDoc.unassessed.forEach(x => {
+    assert.strictEqual(x.lessonId, objById[x.objectiveId].lessonId, x.objectiveId);
+    assert.strictEqual(x.text, objById[x.objectiveId].text, x.objectiveId);
+  });
+});
+t('T-02: unassessed objectives have no item, no registered lab objective and no lab weight; every other objective is assessed or pinned', () => {
+  objectiveIds.forEach(id => {
+    const assessed = mappedIds.has(id) || REGISTERED_LAB.includes(id);
+    if (UNASSESSED_26.includes(id)) assert.ok(!assessed && !(id in LAB_UNWEIGHTED), id + ' listed unassessed but is assessed');
+    else assert.ok(assessed || (id in LAB_UNWEIGHTED), id + ' is neither assessed nor pinned as unassessed/unweighted');
+  });
+});
+t('T-02: lab-covered-but-unweighted objectives are pinned and their lesson runs that lab', () => {
+  assert.deepStrictEqual(unassessedDoc.labCoveredUnweighted.map(x => x.objectiveId).sort(), Object.keys(LAB_UNWEIGHTED).sort());
+  unassessedDoc.labCoveredUnweighted.forEach(x => {
+    assert.strictEqual(LAB_UNWEIGHTED[x.objectiveId], x.lab, x.objectiveId);
+    assert.ok(course.lessons[x.objectiveId.slice(1, 3)].labs.includes(x.lab), x.objectiveId);
+  });
+});
+t('T-16: lesson 06 objectives follow Score Lab objective order and name the scored behaviour', () => {
+  const SL = require(path.join(root, 'app/scorelab/scorelab.js'));
+  const slObjs = SL.score(SL.createState(SL.createFixture(0)), null, {}).objectives;
+  assert.deepStrictEqual(slObjs.map(o => o.id), ['scope', 'route', 'keys', 'song'], 'Score Lab objective order changed');
+  assert.deepStrictEqual(slObjs.map(o => o.label), ['Choose the correct edit scope', 'Isolate Bass routing', 'Preserve Keys (and Pad)', 'Verify Song playback']);
+  const l6 = course.lessons['06'].objectives;
+  assert.strictEqual(l6.length, 4);
+  const wording = [/edit scope/i, /Bass routing/, /Keys/, /Song mode/];
+  l6.forEach((o, i) => { assert.strictEqual(o.id, 'L06-O' + (i + 1)); assert.match(o.text, wording[i], o.id); });
+  assert.match(l6[0].text, /own unique pattern/); assert.match(l6[2].text, /Pad/);
+  assert.deepStrictEqual(unassessedDoc.registeredLabObjectives.map(x => [x.objectiveId, x.labObjectiveId, x.labObjectiveLabel]),
+    l6.map((o, i) => [o.id, slObjs[i].id, slObjs[i].label]), 'registry does not match Score Lab order');
+});
+t('T-07: item-meta.json has one record per item-map item, with matching lesson, objective and version', () => {
+  assert.strictEqual(itemMeta.items.length, itemMap.items.length);
+  const byId = new Map(itemMeta.items.map(m => [m.itemId, m]));
+  assert.strictEqual(byId.size, itemMap.items.length, 'duplicate itemId');
+  itemMap.items.forEach(it => {
+    const m = byId.get(it.itemId);
+    assert.ok(m, 'missing meta for ' + it.itemId);
+    assert.strictEqual(m.lessonId, it.lessonId, it.itemId); assert.strictEqual(m.objectiveId, it.objectiveId, it.itemId);
+    assert.strictEqual(m.kind, it.kind, it.itemId); assert.strictEqual(m.version, it.version, it.itemId);
+  });
+});
+t('T-07: approval is "unreviewed" for every item (never fabricated); nullable fields null; provenance curriculum.json', () => {
+  itemMeta.items.forEach(m => {
+    assert.strictEqual(m.approval, 'unreviewed', m.itemId);
+    assert.strictEqual(m.provenance, 'curriculum.json', m.itemId);
+    assert.strictEqual(m.difficulty, null, m.itemId); assert.strictEqual(m.stimulusId, null, m.itemId);
+    assert.strictEqual(m.misconception, null, m.itemId); assert.strictEqual(m.remediationLink, null, m.itemId);
+  });
+});
+t('T-07: item-meta.json holds no answer text or question stems', () => {
+  const text = fs.readFileSync(path.join(root, 'app/data/item-meta.json'), 'utf8').toLowerCase();
+  rootItems.forEach(r => { assert.ok(!text.includes(r.q.q.toLowerCase()), 'stem in item-meta: ' + r.itemId); if (r.q.correct.length >= 12) assert.ok(!text.includes(r.q.correct.toLowerCase()), 'answer in item-meta: ' + r.itemId); });
+});
+const SUBJECTIVE_PINNED = ['L01-O1', 'L09-O2', 'L11-O2', 'L13-O2', 'L17-O3', 'L19-O1', 'L31-O1', 'L36-O2', 'L44-O2', 'L45-O1', 'L69-O1'];
+t('T-26: the two named objectives are rewritten', () => {
+  const all = objectiveIds.map(id => objById[id].text).join('\n');
+  assert.ok(!all.includes('Use proper resampling')); assert.ok(!all.includes('Ask a listener which feels more settled and explain what changed'));
+});
+t('T-26: every objective opens with an action verb (evidence phrase); subjective-wording hits are pinned', () => {
+  const RE = /\b(feel|feels|feeling|sense|settled|proper|musical|nice|pleasing|preference|stand out|stands out|tension|energy|clean|high-quality|strongest|good|bad|better|sounds? more)\b/i;
+  const hits = objectiveIds.filter(id => RE.test(objById[id].text)).sort();
+  assert.deepStrictEqual(hits, [...SUBJECTIVE_PINNED].sort(), 'subjective-wording set changed: ' + hits.join(' '));
+  const verbs = new Set(objectiveIds.map(id => objById[id].text.match(/^[A-Za-z]+/)[0].toLowerCase()));
+  ['feel', 'understand', 'appreciate', 'enjoy', 'know', 'believe', 'learn', 'like'].forEach(v => assert.ok(!verbs.has(v), 'non-observable verb: ' + v));
+});
+t('T-27: glossary coverage is 40 of 72 lessons with any term (source-limited; reported, not padded)', () => {
+  const withAny = cur.filter(l => glossDoc.glossary[l.id].length > 0).length;
+  assert.strictEqual(withAny, 40);
+  assert.strictEqual(cur.filter(l => glossDoc.glossary[l.id].length === 0).length, 32);
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

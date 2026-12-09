@@ -181,5 +181,23 @@ t('regression M2: a declared separation where lead and bass do not overlap is no
   const r = KIT.score(def, s);
   assert.deepStrictEqual(r.criticalFailures, []); assert.strictEqual(pts(r, 'constraints'), 20);
 });
+// T-25: the explanation is a manual-evidence entry with a self-reported flag; the receipt marks it self-reported.
+t('T-25: explanation stored as a manual-evidence entry with selfReported flag (counted only when complete)', () => {
+  const { s } = build(0, A, { explain: false });
+  const empty = def.score(s); assert.strictEqual(empty.manualEvidence.length, 1);
+  const e0 = empty.manualEvidence[0]; assert.strictEqual(e0.objective, 'explanation'); assert.strictEqual(e0.kind, 'manual-evidence'); assert.strictEqual(e0.selfReported, true); assert.strictEqual(e0.counted, false); assert.strictEqual(e0.text, '');
+  const full = def.edit(def.edit(s, { type: 'explain', text: EXPL }), { type: 'listened', value: true }); const e1 = def.score(full).manualEvidence[0];
+  assert.strictEqual(e1.counted, true); assert.strictEqual(e1.text, EXPL); assert.strictEqual(e1.chars, EXPL.length); assert.strictEqual(e1.listened, true);
+  const text = def.score(def.edit(s, { type: 'explain', text: 'short text only' })).manualEvidence[0]; assert.strictEqual(text.counted, false); assert.strictEqual(text.text, 'short text only');
+});
+t('T-25: kit keeps the manual flag on the objective; receipt marks it self-reported; other checks unchanged', () => {
+  const { s } = build(0, A, {});
+  const res = KIT.score(def, s, { attemptId: 'x' });
+  assert.strictEqual(res.objectives[3].manual, true); assert.ok(!res.objectives[0].manual); assert.strictEqual(res.manualEvidence[0].selfReported, true);
+  const rec = KIT.makeReceipt(def, res, '2026-01-01T00:00:00Z');
+  assert.strictEqual(rec.checks[3].selfReported, true); assert.ok(!('selfReported' in rec.checks[0]));
+  assert.strictEqual(rec.manualEvidence[0].objective, 'explanation'); assert.strictEqual(rec.manualEvidence[0].selfReported, true);
+  assert.deepStrictEqual(Object.keys(rec.checks[0]).sort(), ['feedbackCode', 'max', 'name', 'ok', 'points']);
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
