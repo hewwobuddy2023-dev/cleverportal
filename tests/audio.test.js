@@ -243,14 +243,12 @@ t('setVariant swaps the oscillator while playing: one node stays live, the old o
 t('position: play with position uses a StereoPanner clamped to [-1, 1]; setPosition is live', () => {
   const c = freshPan(); c.gesture(gestureEvt);
   const r = c.play('diag-tone-110', { position: 0.5 }); ok(r.ok, r.reason); eq(r.player.position, 0.5);
-  const panners = []; const ctx = FakeAudioContext.instances[0];
-  ok(ctx.createStereoPanner, 'fake has panner');
+  ok(FakeAudioContext.instances[0].createStereoPanner, 'fake has panner');
   eq(r.player.setPosition(-1), { ok: true, position: -1 });
   eq(r.player.setPosition(7), { ok: true, position: 1 }, 'clamped high');
   eq(r.player.setPosition('x').reason, 'bad-position');
   eq(c.play('diag-tone-110', { position: 'left' }).reason, 'bad-position');
   eq(c.play('diag-tone-110', { position: -9 }).player.position, -1, 'play clamps position');
-  void panners;
 });
 t('position is refused without a StereoPanner (fake context) and no panner is created otherwise', () => {
   const c = fresh(); c.gesture(gestureEvt);
