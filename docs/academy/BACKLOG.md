@@ -8,7 +8,7 @@ Status key: DONE (acceptance evidence named), PARTIAL (some acceptance met, rema
 
 Test command base: `cd /home/user/cleverportal && NODE_PATH=$(npm root -g) node <file>`. Browser: `BASE=http://127.0.0.1:8124 NODE_PATH=$(npm root -g) node tests/browser/<file>.cjs`.
 
-Summary: DONE T-03, T-04, T-05, T-06, T-09, T-10, T-11, T-12, T-13, T-16, T-18, T-23, T-25, T-30, T-33, T-34. PARTIAL T-02, T-07, T-26, T-31, T-32, T-29. OPEN T-01, T-08, T-14, T-15, T-17, T-19, T-20, T-21, T-22, T-24, T-27, T-28, T-35.
+Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-03, T-04, T-05, T-06, T-09, T-10, T-11, T-12, T-13, T-16, T-18, T-22, T-23, T-24, T-25, T-30, T-32, T-33, T-34. PARTIAL T-02, T-07, T-15, T-21, T-26, T-29, T-31. OPEN T-01 (see STATUS), T-08, T-14, T-17, T-19, T-20, T-27, T-28, T-35. See each heading for the exact state.
 
 ---
 
@@ -111,12 +111,12 @@ Summary: DONE T-03, T-04, T-05, T-06, T-09, T-10, T-11, T-12, T-13, T-16, T-18, 
 - Remaining: table of each FL control in lesson 06 and the nav lab, with the manual page and exact label. Flag any name not found; do not rename silently.
 - Acceptance: table complete for lesson 06.
 
-### T-21 Audio controls: two variants and position (A4.3, A4.4)  [OPEN]
+### T-21 Audio controls: two variants and position (A4.3, A4.4)  [PARTIAL (variants A/B in manifest, controller tested; UI controls and canonical-shell measurement open; 75471eb)]
 - Owner: audio. Files: app/audio/audio.js, tests/audio.test.js, tests/browser/audio.cjs.
 - Current: no variant switch or position control in audio.js (grep empty). Canonical-shell output measurement is still harness-only.
 - Acceptance: play/stop/position and two-variant switch tests; browser output measurement for the canonical demo.
 
-### T-22 Notes draft persistence across interruption; bookmark lesson cursor (A7.5, A7.6)  [OPEN]
+### T-22 Notes draft persistence across interruption; bookmark lesson cursor (A7.5, A7.6)  [DONE for bookmark cursor and draft text (0f8da95)]
 - Owner: portability. Files: app/academy/portability.js, tests/portability.test.js, tests/browser/portability.cjs.
 - Current: no cursor field in portability.js; no test of draft text surviving reload.
 - Acceptance: text typed, page reloaded, text restored; cursor saved and restored per bookmark.
@@ -125,7 +125,7 @@ Summary: DONE T-03, T-04, T-05, T-06, T-09, T-10, T-11, T-12, T-13, T-16, T-18, 
 - Evidence: exam.js stage forms (formSize, drawForm): a retake avoids the last attempt's items where the bank allows (exam.test T-23 section). review.js spaced intervals INTERVAL_DAYS [1, 3, 7, 14]; review.test T-23: a missed objective reappears after 1 day, injected clock; a later exam removes it. review.test 18 passed; exam.test 46 passed.
 - Limit: variants are bank-limited, not a separate approved variant bank (see A6.5 PARTIAL). Retake gating on remediation remains advisory.
 
-### T-24 Portfolio timeline and S4 integration (P1, P2)  [OPEN]
+### T-24 Portfolio timeline and S4 integration (P1, P2)  [DONE (existing timeline and S4 link; real-browser test cddb531)]
 - Owner: portfolio. Files: app/academy/portfolio.js, tests/portfolio.test.js, tests/browser/shell-extras.cjs.
 - Current: no timeline view (grep for timeline in app/academy/portfolio.js empty). S4-PORTFOLIO stage link not checked.
 - Acceptance: timeline lists entries by date; S4-PORTFOLIO stage links to the page; no file contents read.
@@ -166,7 +166,7 @@ Summary: DONE T-03, T-04, T-05, T-06, T-09, T-10, T-11, T-12, T-13, T-16, T-18, 
 - Remaining: browser test with a seeded `producer-academy-music` database that lists metadata only and never blobs. tests/browser/portability.cjs has no such check.
 - Acceptance: browser test passes.
 
-### T-32 Accessible result announcements (A2.12, I5)  [PARTIAL]
+### T-32 Accessible result announcements (A2.12, I5)  [DONE (exam, lab result, receipt and Master over-limit announcements; announcements.cjs 10aa46c)]
 - Owner: scorelab. Files: app/scorelab/labkit.js, tests/browser/labkit.cjs.
 - Done: results section and notice have role=status and aria-live=polite (labkit.js:169, 171).
 - Remaining: confirm the score announcement on Submit does not move focus mid-edit (browser assertion); meter limit announcements (none implemented).
