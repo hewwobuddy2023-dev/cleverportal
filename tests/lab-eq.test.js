@@ -74,4 +74,20 @@ t('regression M3: a bell centre 9% off (400 Hz) still solves in full, inside the
   const fx = def.createFixture(0), s = solve(fx, g => bell(0, 400, g, 3));
   assert(s, 'no solution'); assert.strictEqual(obj(def.score(s), 'ratio').points, 40); assert.strictEqual(KIT.score(def, s).status, 'passed');
 });
+// Regression (review A8-R3 single-edit sweep): from the default state of every seed 0-8, each band's type (every option),
+// frequency, gain and Q at min, max and mid, and the output trim at min, max and mid. No single edit may pass via ScoreLabKit.score.
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => t('single-edit sweep: seed ' + seed + ' default is not a pass and no single UI edit passes', () => {
+  const base = def.createState(def.createFixture(seed)), failing = [];
+  assert.notStrictEqual(KIT.score(def, base).status, 'passed');
+  const mid3 = (lo, hi) => [lo, hi, (lo + hi) / 2], acts = [];
+  base.bands.forEach((b, i) => {
+    ['off', 'bell', 'lowpass'].forEach(v => acts.push({ type: 'band-type', band: i, value: v }));
+    mid3(20, 20000).forEach(v => acts.push({ type: 'band-freq', band: i, value: v }));
+    mid3(-18, 18).forEach(v => acts.push({ type: 'band-gain', band: i, value: v }));
+    mid3(0.1, 18).forEach(v => acts.push({ type: 'band-q', band: i, value: v }));
+  });
+  mid3(-12, 12).forEach(v => acts.push({ type: 'trim', value: v }));
+  acts.forEach(a => { const r = KIT.score(def, def.edit(base, a)); if (r.status === 'passed') failing.push(JSON.stringify(a) + ' total ' + r.total); });
+  assert.deepStrictEqual(failing, []);
+}));
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

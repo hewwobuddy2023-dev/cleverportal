@@ -120,4 +120,16 @@ t('transfer seed: state.seed selects the fixture when none is supplied, and its 
   let s = def.createState(f1); A1.forEach((evs, slot) => { s = def.edit(s, { type: 'slot', slot, events: evs }); });
   assert.strictEqual(s.seed, 1); assert.strictEqual(total(def.score(s)), 100);
 });
+// Regression (review A8-R3 single-edit sweep): from the default state of every seed 0-8, any single bar edit (one event at each
+// sixteenth step, each pitch in the fixture range, each length) or a clear. No single edit may pass via ScoreLabKit.score.
+const KIT_M = require('../app/scorelab/labkit.js');
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => t('single-edit sweep: seed ' + seed + ' default is not a pass and no single UI edit passes', () => {
+  const fx = def.createFixture(seed), base = def.createState(fx), failing = [];
+  assert.notStrictEqual(KIT_M.score(def, base).status, 'passed');
+  const acts = [{ type: 'clear' }];
+  for (let slot = 0; slot < 3; slot++) for (let off = 0; off < 16; off++) for (let p = fx.range.min; p <= fx.range.max; p++) [1, 2, 4, 8, 16].forEach(len =>
+    acts.push({ type: 'slot', slot, events: [{ off, pitch: p, len }] }));
+  acts.forEach(a => { const r = KIT_M.score(def, def.edit(base, a)); if (r.status === 'passed') failing.push(JSON.stringify(a) + ' total ' + r.total); });
+  assert.deepStrictEqual(failing, []);
+}));
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

@@ -4,8 +4,8 @@ const LAB = path.join(__dirname, '..', 'app', 'scorelab', 'labs', 'sidechain.js'
 let pass = 0, fail = 0;
 function t(n, f) { try { f(); pass++; } catch (e) { fail++; console.log('FAIL ' + n + '\n  ' + e.message); } }
 const total = r => r.objectives.reduce((a, o) => a + o.points, 0);
-// kit rule: total >= passMark, no critical failure, and every objective at least 50% of its weight
-const passed = r => total(r) >= 80 && !r.criticalFailures.length && r.objectives.every(o => o.points >= o.max / 2);
+// kit rule (labkit.js score): total >= passMark, no critical failure, and every objective at least 80% of its weight
+const passed = r => total(r) >= 80 && !r.criticalFailures.length && r.objectives.every(o => o.points >= o.max * 0.8);
 const obj = (r, id) => r.objectives.find(o => o.id === id);
 const act = (k, v) => ({ type: 'set', key: k, value: v });
 const apply = (st, pairs) => pairs.reduce((s, [k, v]) => def.edit(s, act(k, v)), st);
@@ -41,11 +41,11 @@ t('registers with ScoreLabKit when the global exists, and exports the same def',
 });
 t('initial (unedited) state is scorable, not a pass, and shows no ducking yet', () => {
   const r = def.score(def.createState(def.createFixture(0)));
-  assert.notStrictEqual(r.status, 'unscorable'); assert(!passed(r));
+  assert.notStrictEqual(r.status, 'unscorable'); assert(!passed(r)); assert(total(r) < 80);
   assert.strictEqual(obj(r, 'duck').points, 0); assert.strictEqual(obj(r, 'duck').feedbackCode, 'DUCK_TOO_LITTLE');
   assert.strictEqual(obj(r, 'recover').feedbackCode, 'RECOVER_NA');
 });
-[0, 1, 2, 3, 4, 5, 6, 7].forEach(seed => {
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => {
   ['A', 'B'].forEach(r => t('seed ' + seed + ' route ' + r + ' passes with full marks', () => {
     const s = solved(seed, r), res = def.score(s);
     assert(passed(res), JSON.stringify(res.objectives.map(o => [o.id, o.points, o.feedbackCode])));
@@ -212,5 +212,36 @@ t('regression H2: depth 2 (shallow duck) is not a pass via ScoreLabKit.score and
   const r = KIT.score(def, withChange(solved(0, 'A'), 'depth', 2));
   assert.notStrictEqual(r.status, 'passed'); assert.strictEqual(obj(r, 'duck').feedbackCode, 'DUCK_TOO_LITTLE');
   assert(obj(r, 'duck').points < 0.8 * 35, 'duck ' + obj(r, 'duck').points); assert(/Increase the ducking depth/.test(obj(r, 'duck').feedback));
+});
+
+// Regression (review A8-R3 N1): the symptom state of every seed must need real work. Exhaustive over the UI: every
+// range control at every step on its slider grid (min..max, so min, max and mid are included), each select option and
+// each checkbox toggle, applied as ONE edit from the default state. No single edit may pass through ScoreLabKit.score.
+const KIT_SC = require('../app/scorelab/labkit.js');
+function uiSingleEdits() {
+  const out = [];
+  const RG = { depth: [0, 24, 0.5], attack: [1, 100, 1], hold: [0, 200, 5], release: [5, 900, 5], bass: [-24, 0, 0.5], kick: [-24, 0, 0.5], monitorTrim: [-40, 0, 1] };
+  Object.keys(RG).forEach(k => { const [lo, hi, st] = RG[k]; for (let i = 0; lo + i * st <= hi + 1e-9; i++) out.push(act(k, Math.round((lo + i * st) * 1000) / 1000)); });
+  ['kick', 'bass'].forEach(v => out.push(act('key', v)));
+  [true, false].forEach(v => out.push(act('bypass', v)));
+  [true, false].forEach(v => out.push(act('masterMute', v)));
+  return out;
+}
+for (let seed = 0; seed <= 8; seed++) {
+  t('regression N1: seed ' + seed + ' default state is not a pass, and no single UI edit passes it', () => {
+    const base = def.createState(def.createFixture(seed));
+    assert(KIT_SC.score(def, base).status !== 'passed');
+    const failing = [];
+    uiSingleEdits().forEach(a => {
+      const r = KIT_SC.score(def, def.edit(base, a));
+      if (r.status === 'passed') failing.push(JSON.stringify(a) + ' total ' + r.total);
+    });
+    assert.deepStrictEqual(failing, [], 'single edits that pass on seed ' + seed);
+  });
+}
+// Regression N1 (transfer seed 1): changing only the key select from bass to kick must not pass.
+t('regression N1: seed 1 key bass->kick alone is not a pass (was 100 before the fix)', () => {
+  const r = KIT_SC.score(def, def.edit(def.createState(def.createFixture(1)), act('key', 'kick')));
+  assert.notStrictEqual(r.status, 'passed'); assert(r.total < 80, 'total ' + r.total);
 });
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

@@ -124,4 +124,17 @@ t('transfer seed: state.seed selects the fixture when none is supplied, and its 
   let s = def.createState(f1); s = def.edit(s, { type: 'voicing', slot: 0, pitches: p1[0] }); s = def.edit(s, { type: 'voicing', slot: 1, pitches: p1[1] });
   assert.strictEqual(s.seed, 1); assert.strictEqual(total(def.score(s)), 100);
 });
+// Regression (review A8-R3 single-edit sweep): from the default state of every seed 0-8, every single voice pitch cell (each chord,
+// each voice, each MIDI pitch 28-96 and empty) and clear. No single edit may pass via ScoreLabKit.score.
+const KIT_V = require('../app/scorelab/labkit.js');
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => t('single-edit sweep: seed ' + seed + ' default is not a pass and no single UI edit passes', () => {
+  const base = def.createState(def.createFixture(seed)), failing = [], acts = [{ type: 'clear' }];
+  assert.notStrictEqual(KIT_V.score(def, base).status, 'passed');
+  for (let slot = 0; slot < base.slots.length; slot++) for (let voice = 0; voice < 4; voice++) {
+    for (let p = 28; p <= 96; p++) acts.push({ type: 'set', slot, voice, pitch: p });
+    acts.push({ type: 'set', slot, voice, pitch: null });
+  }
+  acts.forEach(a => { const r = KIT_V.score(def, def.edit(base, a)); if (r.status === 'passed') failing.push(JSON.stringify(a) + ' total ' + r.total); });
+  assert.deepStrictEqual(failing, []);
+}));
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

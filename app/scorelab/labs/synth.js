@@ -13,9 +13,9 @@
   // seed % 4 picks a symptom/tempo/root variant; seeds >= 4 shift the tempo again so every seed is a distinct transfer task.
   var VARIANTS = [
     { bpm: 90, root: 30, sus: [0.25, 1.25], rest: 2.0, symptom: 'sag', start: { attack: 5, decay: 400, sustain: 0.25, release: 120, noteBeats: 2, level: -10 } },
-    { bpm: 120, root: 33, sus: [0.25, 1.5], rest: 2.25, symptom: 'overlap', start: { attack: 5, decay: 30, sustain: 0.9, release: 900, noteBeats: 2, level: -9 } },
+    { bpm: 120, root: 33, sus: [0.25, 1.5], rest: 2.25, symptom: 'overlap', start: { attack: 5, decay: 30, sustain: 0.9, release: 900, noteBeats: 2, level: -4 } },
     { bpm: 75, root: 28, sus: [0.25, 1.25], rest: 2.0, symptom: 'both', start: { attack: 10, decay: 600, sustain: 0.2, release: 1200, noteBeats: 2, level: -10 } },
-    { bpm: 105, root: 35, sus: [0.25, 1.0], rest: 1.75, symptom: 'sag', start: { attack: 5, decay: 300, sustain: 0.3, release: 100, noteBeats: 1.75, level: -11 } }
+    { bpm: 105, root: 35, sus: [0.25, 1.0], rest: 1.75, symptom: 'sag', start: { attack: 5, decay: 300, sustain: 0.3, release: 300, noteBeats: 1.75, level: -11 } }
   ];
   var SYMPTOM_TEXT = {
     sag: 'The level sags soon after the attack, so the held sub does not stay steady.',
@@ -150,7 +150,10 @@
     else if (out > 0) { sfb.push('The held level averages ' + r1(m.sustainMean) + ' dBFS, which is ' + r1(out) + ' dB too loud. Lower the sustain or the output level so it sits between ' + band[0] + ' and ' + band[1] + ' dBFS.'); if (scode === 'SUSTAIN_OK') scode = 'SUSTAIN_HIGH'; }
     if (steadyPts < 15) { sfb.push('The level moves by ' + r1(m.ripple) + ' dB while the note is held (allowed ' + b.maxRippleDb + ' dB). ' + (p.sustain < 0.7 && p.decay > 1 ? 'Raise the sustain level or shorten the decay so the level stops falling after the attack.' : 'Shorten the decay or bring the sustain closer to the peak so the held level stays flat.')); if (scode === 'SUSTAIN_OK') scode = 'SUSTAIN_UNSTEADY'; }
     if (!sfb.length) sfb.push('The held level is steady at about ' + r1(m.sustainMean) + ' dBFS, inside the ' + band[0] + ' to ' + band[1] + ' dBFS band.');
-    var o1 = obj('sustain', levelPts + steadyPts, { meanDb: r1(m.sustainMean), rippleDb: r1(m.ripple), noteEndsMs: Math.round(m.gate) }, 'mean ' + band[0] + ' to ' + band[1] + ' dBFS, movement <= ' + b.maxRippleDb + ' dB over ' + win[0] + '-' + win[1] + ' ms', scode, sfb.join(' '));
+    // A note that ends before the sustain window finishes never holds the level through the window, so it cannot earn full
+    // sustain credit (review A8-R3 N-sweep: a note shortened to 0.5 beats passed at exactly the floor). Capped below the 80% floor.
+    var sustainPts = m.gate < win[1] ? Math.min(levelPts + steadyPts, 0.75 * WEIGHTS.sustain) : levelPts + steadyPts;
+    var o1 = obj('sustain', sustainPts, { meanDb: r1(m.sustainMean), rippleDb: r1(m.ripple), noteEndsMs: Math.round(m.gate) }, 'mean ' + band[0] + ' to ' + band[1] + ' dBFS, movement <= ' + b.maxRippleDb + ' dB over ' + win[0] + '-' + win[1] + ' ms', scode, sfb.join(' '));
 
     // 2. Release clears the rest (clearing 25 + clean note-off 10)
     var over = m.clearMs - b.restFromMs - tms, relPts = 25, rfb = [], rcode = 'RELEASE_OK';

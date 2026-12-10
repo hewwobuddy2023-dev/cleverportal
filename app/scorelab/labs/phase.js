@@ -49,7 +49,7 @@
   }
   function createState(fx) {
     var stems = {};
-    fx.stems.forEach(function (s) { stems[s.id] = { spread: 0, invert: false }; });
+    fx.stems.forEach(function (s) { stems[s.id] = { spread: s.id === 'bass' ? 0.5 : 0, invert: false }; });   // symptom: the bass was widened earlier
     return { revision: 0, seed: fx.seed, stems: stems };
   }
   function edit(state, a) {

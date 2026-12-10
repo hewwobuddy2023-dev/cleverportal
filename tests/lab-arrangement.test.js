@@ -199,5 +199,22 @@ t('T-25: kit keeps the manual flag on the objective; receipt marks it self-repor
   assert.strictEqual(rec.manualEvidence[0].objective, 'explanation'); assert.strictEqual(rec.manualEvidence[0].selfReported, true);
   assert.deepStrictEqual(Object.keys(rec.checks[0]).sort(), ['feedbackCode', 'max', 'name', 'ok', 'points']);
 });
+// Regression (review A8-R3 single-edit sweep): from the default state of every seed 0-8, each lane toggle, marker, variation kind,
+// separation of each section, and the explanation (empty, 40 characters, a stated sentence) and listened flag.
+// No single edit may pass via ScoreLabKit.score.
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => t('single-edit sweep: seed ' + seed + ' default is not a pass and no single UI edit passes', () => {
+  const base = def.createState(def.createFixture(seed)), failing = [], acts = [];
+  assert.notStrictEqual(KIT.score(def, base).status, 'passed');
+  for (let i = 0; i < base.sections.length; i++) {
+    ['drums', 'bass', 'harmony', 'lead', 'fx'].forEach(lane => acts.push({ type: 'toggle', section: i, lane }));
+    ['', 'statement', 'variation'].forEach(value => acts.push({ type: 'marker', section: i, value }));
+    ['', 'register', 'rest', 'density', 'order'].forEach(value => acts.push({ type: 'kind', section: i, value }));
+    ['', 'register', 'rhythm'].forEach(value => acts.push({ type: 'sep', section: i, value }));
+  }
+  ['', 'x'.repeat(40), 'A motif enters in bar 3 and returns after a quiet bar, with a register change.'].forEach(text => acts.push({ type: 'explain', text }));
+  [true, false].forEach(value => acts.push({ type: 'listened', value }));
+  acts.forEach(a => { const r = KIT.score(def, def.edit(base, a)); if (r.status === 'passed') failing.push(JSON.stringify(a) + ' total ' + r.total); });
+  assert.deepStrictEqual(failing, []);
+}));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

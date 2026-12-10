@@ -19,10 +19,15 @@ function videoEvidence(e){return AS.makeEvidence({lessonId:String(e.lessonId),ob
 function mountVideo(id,box){const d=videoCache[id];if(!d||!window.VideoCheckpoints){box.textContent='Video checkpoints are unavailable in this browser.';return null;}
   return VideoCheckpoints.mount(box,{lessonId:id,segments:d.segments,onEvidence:e=>{addEvidence([videoEvidence(e)]);}});}
 /* Exam item map (app/data/item-map.json), fetched once. A missing or invalid file gives null: the exam keeps legacy per-lesson grading. */
+const LOW_COVERAGE_NOTICE='Objective coverage data unavailable - this attempt uses lesson-level grading and is recorded as provisional';
 let itemMapP=null,drawSeq=0;function itemMap(){return itemMapP||(itemMapP=fetch('../data/item-map.json').then(r=>r.ok?r.json():null).catch(()=>null));}
 /* Persisted stage-exam status (ExamView.statusFor). Shown on the outline rows, the stage page and the exam page. */
-function examStat(s){return ExamView.statusFor(s.id,cs&&cs.evidence||[],examSig(s));}
-function examLine(s){const x=examStat(s),sc=x.score!=null?' ('+x.score+'%)':'';return x.state==='passed'?'Stage exam passed'+sc+'.':x.state==='failed'?'Last stage exam not passed'+sc+'.':'Stage exam not taken yet for the current question bank.';}
+/* Provisional exam evidence (outcome.provisional, written when the item map is unavailable) never satisfies the stage gate: its pass is shown as not passed. */
+const isProvisionalPass=e=>!!(e&&e.method==='exam'&&e.outcome&&e.outcome.provisional===true&&e.outcome.pass===true);
+function gateEvidence(evs){return evs.map(e=>isProvisionalPass(e)?Object.assign({},e,{outcome:Object.assign({},e.outcome,{pass:false})}):e);}
+function examStat(s){return ExamView.statusFor(s.id,gateEvidence(cs&&cs.evidence||[]),examSig(s));}
+function provisionalOnly(s){return(cs&&cs.evidence||[]).some(e=>isProvisionalPass(e)&&e.objectiveId==='exam:'+s.id&&e.signature===examSig(s))&&!examPassed(s);}
+function examLine(s){const x=examStat(s),sc=x.score!=null?' ('+x.score+'%)':'';const pv=provisionalOnly(s)?' A provisional (lesson-level) pass does not count toward the stage gate.':'';return (x.state==='passed'?'Stage exam passed'+sc+'.':x.state==='failed'?'Last stage exam not passed'+sc+'.':'Stage exam not taken yet for the current question bank.')+pv;}
 function examTag(s){const x=examStat(s);return x.state==='passed'?' · exam passed':x.state==='failed'?' · exam not passed':'';}
 /* EarCheck panel (app/academy/earcheck.js, loaded after the audio owner): content/earcheck/index.json lists lessons that show it;
    content/earcheck/lesson-NN.json gives its seed and count. Text-transcript answers are 'ear-fallback' and never count as competence. */
@@ -99,9 +104,10 @@ function addEvidence(items){const r=AS.appendItems(st,items,opts());if(r&&r.ok==
 function labPassed(id){return(cs&&cs.evidence||[]).some(e=>e.method==='lab'&&e.objectiveId==='lab:'+id&&e.outcome&&e.outcome.pass===true&&!e.recheck);}
 const mastered=id=>partsFor(id).mastered;
 function examSig(s){return ExamView.bankSignature(s,lessonsById);}
-function examPassed(s){return(cs&&cs.evidence||[]).some(e=>e.method==='exam'&&e.objectiveId==='exam:'+s.id&&e.outcome&&e.outcome.pass===true&&e.signature===examSig(s)&&!e.recheck);}
+/* The stage gate: a coverage-checked pass only. A provisional (lesson-level, item map missing) pass is recorded but does not satisfy the gate. */
+function examPassed(s){return(cs&&cs.evidence||[]).some(e=>e.method==='exam'&&e.objectiveId==='exam:'+s.id&&e.outcome&&e.outcome.pass===true&&e.outcome.provisional!==true&&e.signature===examSig(s)&&!e.recheck);}
 const sigOf=id=>LessonView.bankSig(lessonsById[id]);
-const examInfo=s=>ExamView.examStatus(cs&&cs.evidence||[],s.id,examSig(s),sigOf);
+const examInfo=s=>{const i=ExamView.examStatus(cs&&cs.evidence||[],s.id,examSig(s),sigOf);return Object.assign(i,{passed:examPassed(s)});};
 const lessonsDone=s=>s.legacyIds.every(mastered);
 const stageDone=s=>lessonsDone(s)&&examPassed(s);
 const stageById=Object.create(null);
@@ -140,10 +146,19 @@ function outline(){const af=document.activeElement,keep=af&&$('outline').contain
   const t=setRoving(keep);if(keep&&t)t.focus();}
 /* Outline as a sheet on narrow screens (T-14): role=dialog while open, Tab cycles inside, Escape closes and returns focus to the trigger. */
 let outlineOn=false;const narrow=()=>matchMedia('(max-width: 860px)').matches;
+/* While the outline sheet or the search overlay is open, the page behind it is inert and hidden from assistive tech (N3): every
+   ancestor-level sibling of the open sheet (header, main, skip link, ...) gets inert + aria-hidden. Live regions and scripts are left alone.
+   Recomputed on every change and restored when nothing is open. Focus returns only after the restore. */
+const LIVE_IDS=['announce','result-live'];let inertNodes=[];
+function syncInert(){inertNodes.forEach(n=>{n.inert=false;n.removeAttribute('inert');n.removeAttribute('aria-hidden');});inertNodes=[];
+  const top=!$('sfs').hidden?$('sfs'):(outlineOn?$('outline'):null);if(!top)return;
+  for(let node=top;node&&node.parentElement&&node!==document.body;node=node.parentElement){
+    [...node.parentElement.children].forEach(s=>{if(s===node||s.tagName==='SCRIPT'||LIVE_IDS.includes(s.id))return;s.setAttribute('inert','');s.setAttribute('aria-hidden','true');inertNodes.push(s);});}}
 function setOutline(on,restore){const a=$('outline'),m=$('menu');outlineOn=!!on&&narrow();
   a.classList.toggle('open',outlineOn);
   if(outlineOn){a.setAttribute('role','dialog');a.setAttribute('aria-modal','true');}else{a.removeAttribute('role');a.removeAttribute('aria-modal');}
   m.setAttribute('aria-expanded',String(outlineOn));
+  syncInert();
   if(outlineOn){const t=setRoving(null)||$('oclose');t.focus();}
   else if(restore&&m.getClientRects().length)m.focus();}
 function outlineStops(){return [$('oclose'),...outlineRows().filter(x=>x.tabIndex===0)].filter(Boolean);}
@@ -256,12 +271,12 @@ function searchPage(q){if(SEARCH.q!==q){SEARCH.q=q;if(!(SEARCH.pos&&SEARCH.pos.q
   $('main').innerHTML=`<h1>Search: ${esc(q)}</h1><div id="sr-ctl">${searchControls('sr')}</div><p class="obj" id="sr-count" role="status"></p><ul class="res" id="sr-res"></ul>`;
   bindSearchControls('sr',()=>runSearch('sr',SEARCH.q));
   pendingFocus=runSearch('sr',q);}
-function openSearchOverlay(){SEARCH.q=SEARCH.q||$('q').value||'';const o=$('sfs');o.hidden=false;$('qbtn').setAttribute('aria-expanded','true');
+function openSearchOverlay(){SEARCH.q=SEARCH.q||$('q').value||'';const o=$('sfs');o.hidden=false;$('qbtn').setAttribute('aria-expanded','true');syncInert();
   $('sfs-q').value=SEARCH.q;$('sfs-ctl').innerHTML=searchControls('sfs');
   bindSearchControls('sfs',()=>runSearch('sfs',SEARCH.q));
   runSearch('sfs',SEARCH.q);
   const back=SEARCH.pos&&SEARCH.pos.q===SEARCH.q&&$('sfs-res').querySelector('a[data-idx="'+SEARCH.pos.i+'"]');(back||$('sfs-q')).focus();}
-function closeSearchOverlay(restore){const o=$('sfs');if(o.hidden)return;o.hidden=true;$('qbtn').setAttribute('aria-expanded','false');$('q').value=SEARCH.q;if(restore)$('qbtn').focus();}
+function closeSearchOverlay(restore){const o=$('sfs');if(o.hidden)return;o.hidden=true;$('qbtn').setAttribute('aria-expanded','false');$('q').value=SEARCH.q;syncInert();if(restore)$('qbtn').focus();}
 function searchOverlayStops(){return [...$('sfs').querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]')].filter(x=>x.getClientRects().length>0);}
 function showMigration(pv){const c=pv.counts,bad=pv.corruptKeys||[];
   const why={'corrupt-json':'is not valid JSON','bad-shape':'does not have the expected shape','oversized':'is too large to read'};
@@ -274,7 +289,13 @@ function showMigration(pv){const c=pv.counts,bad=pv.corruptKeys||[];
 function examPage(id){const sg=stageById[id];if(!sg||!lessonsDone(sg)){$('main').innerHTML='<h1>Stage exam</h1><div class="callout"><b>Locked.</b> Master every lesson in the stage first.</div>';return;}
   const token=drawSeq;$('main').innerHTML=`<p class="obj" id="ex-status" role="status">${esc(examLine(sg))}</p><div id="ex-mount"><p>Loading exam…</p></div>`;
   itemMap().then(im=>{if(token!==drawSeq||!$('ex-mount'))return;$('ex-mount').innerHTML='';
-    view=ExamView.mount($('ex-mount'),{stage:sg,lessons:lessonsById,titles:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.title])),storage:st,itemMap:im||undefined,evidence:()=>cs&&cs.evidence||[],sigOf,evidenceApi:{makeEvidence:AS.makeEvidence,append:items=>{addEvidence(items);outline();}},onDone:()=>{reload();outline();const x=$('ex-status');if(x)x.textContent=examLine(sg);announceResult(examLine(sg));}});});}
+    /* No usable item map: grading is lesson-level only. The attempt says so, and its evidence is recorded as provisional (never a gate pass). */
+    const lessonOnly=!im||typeof im!=='object';
+    if(lessonOnly)$('ex-status').insertAdjacentHTML('afterend','<p class="callout" id="ex-prov" role="status">'+LOW_COVERAGE_NOTICE+'</p>');
+    view=ExamView.mount($('ex-mount'),{stage:sg,lessons:lessonsById,titles:Object.fromEntries(Object.entries(C.lessons).map(([k,v])=>[k,v.title])),storage:st,itemMap:im||undefined,evidence:()=>cs&&cs.evidence||[],sigOf,evidenceApi:{makeEvidence:AS.makeEvidence,append:items=>{addEvidence(lessonOnly?items.map(markProvisional):items);outline();}},onDone:()=>{reload();outline();const x=$('ex-status');if(x)x.textContent=examLine(sg);announceResult(examLine(sg));
+      const pv=$('ex-prov');if(pv&&lessonOnly)pv.textContent=LOW_COVERAGE_NOTICE+'. This provisional result does not count toward the stage gate.';}});});}
+/* Lesson-only exam evidence: rubricVersion exam-v1 and provisional true in the outcome. Re-made through makeEvidence so its id matches the new outcome. */
+function markProvisional(item){const d=item&&item.data;if(!d||d.method!=='exam')return item;return AS.makeEvidence(Object.assign({},d,{outcome:Object.assign({},d.outcome,{rubricVersion:'exam-v1',provisional:true})}));}
 function draw(){drawSeq++;if(view){view.destroy();view=null;}if(!cs&&AS.previewMigration){const pv=ensure();if(pv)return showMigration(pv);}route=parse();outline();if(route.view==='progress')Portability.mountProgress($('main'),{course:C,lessons:CUR,opts,storage:st});else if(route.view==='notes')Portability.mountNotes($('main'),{course:C,lessons:CUR,opts,storage:st});else if(route.view==='portfolio')portfolioPage();else if(route.review)reviewPage();else if(route.welcome)welcomePage();else if(route.stage!=null)stagePage(route.stage);else if(route.exam)examPage(route.exam);else if(route.search!=null)searchPage(route.search);else if(route.lesson)lessonPage(route.lesson);else home();setOutline(false,false);if(pendingFocus){const t=pendingFocus;pendingFocus=null;focusNext=false;navNext=false;if(t.isConnected)t.focus();}if(focusNext||navNext){const h=$('main').querySelector('h1');if(h){focusNext=false;navNext=false;h.tabIndex=-1;h.focus({preventScroll:true});announce(h.textContent);}}}
 async function boot(){
   try{const[a,b,w1,w2]=await Promise.all([fetch('../data/course.json').then(r=>r.json()),fetch('../../curriculum.json').then(r=>r.json()),fetch('../../content/pilot/lessons.json').then(r=>r.json()).catch(()=>({lessons:[]})),fetch('../../content/foundations/lessons.json').then(r=>r.json()).catch(()=>({lessons:[]}))]);C=a;CUR=b;[...w1.lessons,...w2.lessons].forEach(w=>{const id=PRIMARY[w.id];if(id)extra[id]=w;});}catch(e){$('main').textContent='Failed to load course: '+e.message;return;}

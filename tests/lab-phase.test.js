@@ -6,11 +6,11 @@ const total = r => r.objectives.reduce((a, o) => a + o.points, 0), passed = r =>
 const apply = (st, acts) => acts.reduce((s, a) => def.edit(s, a), st);
 const spread = (stem, value) => ({ type: 'spread', stem, value });
 const invert = (stem, value) => ({ type: 'invert', stem, value });
-// every passing (pad spread, lead spread) pair on a grid; bass stays at 0
+// every passing (pad spread, lead spread) pair on a grid; the bass must also be returned to 0 (its default is widened)
 function solutions(fx) {
   const found = [];
   [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1.0].forEach(p => [0, 0.5].forEach(l => {
-    const s = apply(def.createState(fx), [spread('pad', p), spread('lead', l)]), r = def.score(s, { fixture: fx });
+    const s = apply(def.createState(fx), [spread('pad', p), spread('lead', l), spread('bass', 0)]), r = def.score(s, { fixture: fx });
     if (passed(r)) found.push({ p, l, s, r });
   }));
   return found;
@@ -28,10 +28,10 @@ t('correlation sanity: pad rho0 0.8 at spread 0.5 gives 0.4; inversion negates i
 });
 [0, 1, 2, 3, 4, 5, 7].forEach(seed => {
   const fx = def.createFixture(seed);
-  t('seed ' + seed + ' initial (narrow pad) fails widen, not polarity or bass', () => {
+  t('seed ' + seed + ' initial state (narrow pad, widened bass) fails widen and bass, not polarity; one edit cannot pass (regression N1-style)', () => {
     const r = def.score(def.createState(fx));
-    assert(obj(r, 'widen').points < 35); assert.strictEqual(obj(r, 'polarity').points, 15); assert.strictEqual(obj(r, 'bass').points, 25);
-    assert.strictEqual(obj(r, 'mono').points, 25); assert(!passed(r));
+    assert(obj(r, 'widen').points < 35); assert.strictEqual(obj(r, 'polarity').points, 15); assert(obj(r, 'bass').points < 25);
+    assert.strictEqual(obj(r, 'bass').feedbackCode, 'bass-wide'); assert.strictEqual(obj(r, 'mono').points, 25); assert(!passed(r));
     assert(/too centred/.test(obj(r, 'widen').feedback));
   });
   t('seed ' + seed + ' at least two distinct solutions pass', () => {
@@ -40,8 +40,8 @@ t('correlation sanity: pad rho0 0.8 at spread 0.5 gives 0.4; inversion negates i
     sols.forEach(x => assert(!x.r.criticalFailures.length));
   });
 });
-t('solution: pad spread 0.75 (correlation 0.2) is full marks on seed 0', () => {
-  const fx = def.createFixture(0), r = def.score(apply(def.createState(fx), [spread('pad', 0.75)]));
+t('solution: pad spread 0.75 (correlation 0.2) and bass back to 0 are full marks on seed 0', () => {
+  const fx = def.createFixture(0), r = def.score(apply(def.createState(fx), [spread('pad', 0.75), spread('bass', 0)]));
   assert.strictEqual(total(r), 100); assert.strictEqual(obj(r, 'widen').feedbackCode, 'widen-ok');
 });
 t('negative: over-widened pad drops mono sum by more than 3 dB', () => {
@@ -93,4 +93,15 @@ t('regression M1: pad spread 0.35 (seed 0) is not a pass via ScoreLabKit.score a
   assert.notStrictEqual(r.status, 'passed'); assert.strictEqual(obj(r, 'widen').feedbackCode, 'widen-narrow');
   assert(obj(r, 'widen').points < 0.8 * 35, 'widen ' + obj(r, 'widen').points); assert(/too centred/.test(obj(r, 'widen').feedback));
 });
+// Regression (review A8-R3 N-sweep): exhaustive single UI edit from the default state of every seed 0-8 (each stem spread and
+// polarity at min, max, mid and the grid of 0.05 steps, plus each toggle). No single edit may pass through ScoreLabKit.score.
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => t('single-edit sweep: seed ' + seed + ' no single UI edit passes', () => {
+  const fx = def.createFixture(seed), base = def.createState(fx), failing = [];
+  for (let i = 0; i <= 30; i++) Object.keys(base.stems).forEach(stem => {
+    const v = Math.round(i * 5) / 100 * 1.0; // 0.00 to 1.50 in 0.05 steps
+    if (v <= 1.5) { const r = KIT.score(def, def.edit(base, spread(stem, v))); if (r.status === 'passed') failing.push(stem + '=' + v); }
+  });
+  Object.keys(base.stems).forEach(stem => [true, false].forEach(v => { const r = KIT.score(def, def.edit(base, invert(stem, v))); if (r.status === 'passed') failing.push(stem + ' invert ' + v); }));
+  assert.deepStrictEqual(failing, []);
+}));
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

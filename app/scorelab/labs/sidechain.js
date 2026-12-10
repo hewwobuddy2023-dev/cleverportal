@@ -11,10 +11,10 @@
   var WEIGHTS = { duck: 35, recover: 35, preserve: 30 };
   var STEP_MS = 1;
   var VARIANTS = [
-    { bpm: 96, kickBeats: 1, symptom: 'none', start: { depth: 0, attack: 10, hold: 40, release: 120, key: 'kick', bypass: false, bass: -10, kick: -8 } },
-    { bpm: 110, kickBeats: 1, symptom: 'selfkey', start: { depth: 9, attack: 8, hold: 40, release: 150, key: 'bass', bypass: false, bass: -10, kick: -8 } },
+    { bpm: 96, kickBeats: 1, symptom: 'none', start: { depth: 0, attack: 40, hold: 40, release: 120, key: 'kick', bypass: false, bass: -10, kick: -8 } },
+    { bpm: 110, kickBeats: 1, symptom: 'selfkey', start: { depth: 2, attack: 40, hold: 40, release: 150, key: 'bass', bypass: false, bass: -10, kick: -8 } },
     { bpm: 84, kickBeats: 1.5, symptom: 'pump', start: { depth: 20, attack: 40, hold: 200, release: 900, key: 'kick', bypass: false, bass: -10, kick: -8 } },
-    { bpm: 128, kickBeats: 1, symptom: 'tooLate', start: { depth: 6, attack: 10, hold: 40, release: 700, key: 'kick', bypass: false, bass: -9, kick: -8 } }
+    { bpm: 128, kickBeats: 1, symptom: 'tooLate', start: { depth: 6, attack: 40, hold: 40, release: 900, key: 'kick', bypass: false, bass: -9, kick: -8 } }
   ];
   var SYMPTOM_TEXT = {
     none: 'The sustained sub sits on top of every kick and hides its transient.',

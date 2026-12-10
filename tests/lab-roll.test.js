@@ -57,4 +57,14 @@ t('regression H1: half-wrong chords do not pass via ScoreLabKit.score, feedback 
   assert.ok(/Bar 3 \(VI\): add C#, E, A; remove G/.test(r.objectives[0].feedback));
   assert.ok(pts(r, 'rhythm') < 30 && /Bar 3: beat 1 holds no chord tone/.test(r.objectives[1].feedback));
 });
+// Regression (review A8-R3 single-edit sweep): from the default state of every seed 0-8, a single UI cell toggle (every step of
+// the 4-bar grid, every MIDI pitch 28-83, every note length the length selector offers) or clear. No single edit may pass.
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => t('single-edit sweep: seed ' + seed + ' default is not a pass and no single UI edit passes', () => {
+  const base = def.createState(def.createFixture(seed)), failing = [];
+  assert.notStrictEqual(KIT.score(def, base).status, 'passed');
+  const acts = [{ type: 'clear' }];
+  for (let step = 0; step < 64; step++) for (let pitch = 28; pitch <= 83; pitch++) [2, 4, 8, 16].forEach(len => acts.push({ type: 'toggle', step, pitch, len }));
+  acts.forEach(a => { const r = KIT.score(def, def.edit(base, a)); if (r.status === 'passed') failing.push(JSON.stringify(a) + ' total ' + r.total); });
+  assert.deepStrictEqual(failing, []);
+}));
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

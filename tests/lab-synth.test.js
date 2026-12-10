@@ -241,6 +241,24 @@ t('regression T-06: seed-3 out-of-band sustain (28/35 before the fix) no longer 
   assert(/too quiet/.test(obj(r, 'sustain').feedback));
 });
 t('regression T-06: both valid routes still score 100 on every seed 0-7 after the sustain rule change', () => {
-  [0, 1, 2, 3, 4, 5, 6, 7].forEach(seed => ['A', 'B'].forEach(route => { const r = def.score(solve(def.createFixture(seed), route)); assert.strictEqual(total(r), 100, 'seed ' + seed + ' ' + route); }));
+  [0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => ['A', 'B'].forEach(route => { const r = def.score(solve(def.createFixture(seed), route)); assert.strictEqual(total(r), 100, 'seed ' + seed + ' ' + route); }));
 });
+// Regression (review A8-R3 sweep, synth seed 3): exhaustive single UI edit from the default state of every seed 0-8. Each
+// range control is tried at min, max, mid and every slider step, each waveform option and the mute toggle. No single edit
+// may pass through ScoreLabKit.score. (seed 3 sustain-only fix used to pass at 87 because the release was already fine.)
+const UI_RANGES = { note: [12, 60, 1], level: [-36, 0, 0.5], attack: [1, 500, 1], decay: [1, 2000, 1], sustain: [0, 1, 0.01], release: [1, 2000, 1], noteBeats: [0.25, 4, 0.25], monitorTrim: [-40, 0, 1] };
+function uiEdits() {
+  const out = [];
+  Object.keys(UI_RANGES).forEach(k => { const [lo, hi, st] = UI_RANGES[k]; for (let i = 0; lo + i * st <= hi + 1e-9; i++) out.push(act(k, Math.round((lo + i * st) * 1000) / 1000)); });
+  ['sine', 'triangle', 'sawtooth', 'square'].forEach(w => out.push(act('wave', w)));
+  [true, false].forEach(v => out.push(act('masterMute', v)));
+  return out;
+}
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => t('single-edit sweep: seed ' + seed + ' default is not a pass and no single UI edit passes', () => {
+  const base = def.createState(def.createFixture(seed));
+  assert.notStrictEqual(KIT.score(def, base).status, 'passed');
+  const failing = [];
+  uiEdits().forEach(a => { const r = KIT.score(def, def.edit(base, a)); if (r.status === 'passed') failing.push(JSON.stringify(a) + ' total ' + r.total); });
+  assert.deepStrictEqual(failing, []);
+}));
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

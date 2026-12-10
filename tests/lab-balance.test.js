@@ -174,4 +174,16 @@ t('controls() re-renders into the same element without duplicates', () => {
   def.controls(el, def.createState(def.createFixture(1)), { dispatch() {} });
   assert.strictEqual(walk(el).filter(n => n.attrs.id === 'bal-master').length, first); assert.strictEqual(first, 1);
 });
+// Regression (review A8-R3 single-edit sweep): from the default state of every seed 0-8, each stem trim and mute, master and
+// monitor at min, max and mid, and the graph name (empty, a generic word, a named graph). No single edit may pass via ScoreLabKit.score.
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => t('single-edit sweep: seed ' + seed + ' default is not a pass and no single UI edit passes', () => {
+  const base = def.createState(def.createFixture(seed)), failing = [], mid3 = (lo, hi) => [lo, hi, (lo + hi) / 2], acts = [];
+  assert.notStrictEqual(KIT.score(def, base).status, 'passed');
+  Object.keys(base.tracks).forEach(s => { mid3(-36, 12).forEach(v => acts.push(act('trim', s, v))); [true, false].forEach(v => acts.push(act('mute', s, v))); });
+  mid3(-36, 6).forEach(v => acts.push(act('master', undefined, v)));
+  mid3(-60, 0).forEach(v => acts.push(act('monitor', undefined, v)));
+  ['', 'graph', 'Peak check'].forEach(v => acts.push(act('graph', undefined, v)));
+  acts.forEach(a => { const r = KIT.score(def, def.edit(base, a)); if (r.status === 'passed') failing.push(JSON.stringify(a) + ' total ' + r.total); });
+  assert.deepStrictEqual(failing, []);
+}));
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

@@ -71,4 +71,23 @@ t('fixture sig and hash differ per seed; deterministic', () => {
   assert.strictEqual(sigs.size, 8); assert.strictEqual(hashes.size, 8);
   assert(typeof def.task(def.createFixture(1)) === 'string');
 });
+// Regression (review A8-R3 single-edit sweep): from the default state of every seed 0-8, each stem trim, mute and insert route,
+// each insert gain, master and monitor at min, max and mid. No single edit may pass through ScoreLabKit.score.
+const KIT = require('../app/scorelab/labkit.js');
+const mid3 = (lo, hi) => [lo, hi, (lo + hi) / 2];
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(seed => t('single-edit sweep: seed ' + seed + ' default is not a pass and no single UI edit passes', () => {
+  const f = def.createFixture(seed), base = def.createState(f), failing = [];
+  assert.notStrictEqual(KIT.score(def, base).status, 'passed');
+  const acts = [];
+  Object.keys(base.tracks).forEach(k => {
+    mid3(-36, 12).forEach(v => acts.push({ type: 'trim', stem: k, value: v }));
+    [true, false].forEach(v => acts.push({ type: 'mute', stem: k, value: v }));
+    f.inserts.forEach(i => acts.push({ type: 'route', stem: k, insert: i }));
+  });
+  f.inserts.forEach(i => mid3(-36, 6).forEach(v => acts.push({ type: 'insertGain', insert: i, value: v })));
+  mid3(-36, 6).forEach(v => acts.push({ type: 'master', value: v }));
+  mid3(-60, 0).forEach(v => acts.push({ type: 'monitor', value: v }));
+  acts.forEach(a => { const r = KIT.score(def, def.edit(base, a)); if (r.status === 'passed') failing.push(JSON.stringify(a) + ' total ' + r.total); });
+  assert.deepStrictEqual(failing, []);
+}));
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

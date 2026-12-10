@@ -74,6 +74,22 @@ async function snapshotLegacy(page) {
       const u = await landed(seeded, /\/app\/academy\/index\.html/);
       assert.match(u, /\/app\/academy\/index\.html/);
     });
+    // N6: the pilot redirect keeps the lesson deep links, like the root redirect (#lesson-NN and ?lesson=NN map to #/lesson/NN).
+    await run('/app/pilot/index.html#lesson-06 lands on the canonical lesson 06 (hash deep link kept)', async () => {
+      await seeded.goto(BASE + '/app/pilot/index.html#lesson-06');
+      const u = await landed(seeded, /app\/academy\/index\.html#\/lesson\/06$/);
+      assert.match(u, /\/app\/academy\/index\.html#\/lesson\/06$/);
+      await seeded.waitForFunction(t => document.querySelector('h1') && document.querySelector('h1').textContent === t, title('06'), { timeout: 10000 });
+    });
+    await run('/app/pilot/index.html?lesson=06 lands on the canonical lesson 06 (query deep link kept)', async () => {
+      await seeded.goto(BASE + '/app/pilot/index.html?lesson=06');
+      const u = await landed(seeded, /app\/academy\/index\.html#\/lesson\/06$/);
+      assert.match(u, /\/app\/academy\/index\.html#\/lesson\/06$/);
+    });
+    await run('/app/pilot/index.html#lesson-06 leaves the seeded legacy keys unchanged', async () => {
+      const after = await snapshotLegacy(seeded);
+      for (const [k, h] of Object.entries(before)) assert.equal(after[k], h, 'checksum of ' + k);
+    });
     await run('/app/pilot/index.html?pilot=1 keeps the pilot page for its own progress', async () => {
       await seeded.goto(BASE + '/app/pilot/index.html?pilot=1');
       await seeded.waitForSelector('header');

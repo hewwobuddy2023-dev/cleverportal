@@ -61,7 +61,7 @@ const solvers={
   sidechain(){// lab-sidechain.test.js route A (kick-keyed, shallow dip)
     return[['key','kick'],['bypass',false],['depth',4],['attack',2],['hold',0],['release',300],['bass',-10],['kick',-8]].map(([k,v])=>({type:'set',key:k,value:v}));},
   phase(){const def=LAB('phase');const fx=fxOf('phase');// lab-phase.test.js: first passing (pad spread, lead spread) on the grid
-    for(const p of [0.5,0.6,0.7,0.75,0.8,0.9,1.0])for(const l of [0,0.5]){const acts=[{type:'spread',stem:'pad',value:p},{type:'spread',stem:'lead',value:l}];
+    for(const p of [0.5,0.6,0.7,0.75,0.8,0.9,1.0])for(const l of [0,0.5]){const acts=[{type:'spread',stem:'pad',value:p},{type:'spread',stem:'lead',value:l},{type:'spread',stem:'bass',value:0}];
       let st=def.createState(fx);acts.forEach(a=>{st=def.edit(st,a);});if(KIT.score(def,st,{fixture:fx}).status==='passed')return acts;}
     throw new Error('phase solver found no solution');},
 };
