@@ -36,7 +36,11 @@
       "label": "Synthetic diagnostic sine tones for the chord-voicing practice; equal-temperament test pitches, not an instrument, recording or genre example",
       "license": "generated-in-repo; original oscillator synthesis, no third-party audio",
       "provenance": "content/pilot/classroom.mjs tone(): sine partials at MIDI pitch, 0.035 peak gain per tone",
-      "loudnessCeilingDb": -12
+      "loudnessCeilingDb": -12,
+      "variants": [
+        { "id": "A", "wave": "sine", "label": "Variant A: synthetic diagnostic sine tone, technical level test; not music" },
+        { "id": "B", "wave": "triangle", "label": "Variant B: synthetic diagnostic triangle tone, technical level test; not music" }
+      ]
     },
     {
       "id": "pilot-eq-fixture-diag",
