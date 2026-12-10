@@ -76,11 +76,12 @@ Summary: DONE T-03, T-04, T-05, T-06, T-09, T-10, T-11, T-12, T-13, T-16, T-18, 
 - Current: outline is an accordion; no role=dialog, no sheet, no Escape handling for the outline. Not started.
 - Acceptance: browser test at 390 and 320: open, tab cycles inside, Escape closes, focus returns to the trigger; no horizontal overflow.
 
-### T-15 Search: full-screen mobile search, facets and scope (A2.10, A7.3, A7.4)  [OPEN]
-- Owner: search (UI) with shell for the header button. Files: app/search/search.js (facet UI hooks only), app/academy/shell.js (header button and #/search route), tests/search.test.js, tests/browser/shell-ux.cjs.
-- Done: search.js facets (stage, track, type, match) and pagination are implemented and tested (search.test 21 passed).
-- Remaining: header search button that opens full-screen search at narrow widths; scope selector UI; back restores query and result position; mobile synonym query recorded.
-- Acceptance: browser test at 390: button opens full-screen, "eq" and "sidechain" return results, back restores query.
+### T-15 Search: full-screen mobile search, facets and scope (A2.10, A7.3, A7.4)  [PARTIAL]
+- Owner: search (UI) with shell for the header button. Files: app/search/search.js (facet UI hooks only), app/academy/shell.js (header button and #/search route), tests/search.test.js, tests/browser/shell-ux.cjs, tests/browser/search-scope.cjs.
+- Done: search.js facets (stage, track, type, match) and pagination are implemented and tested (search.test 21 passed, now 31 with the scope block).
+- Done: scope selector in the full-screen overlay only (All / This stage / This lesson / Notes). search.js `opts.scope` filters hits and facet counts to `scopeStageId` or `scopeLessonId`; `scope:'notes'` searches the learner's notes (one hit per lesson). With no lesson or stage open, stage and lesson scopes return nothing and say so. Node tests: search.test "scope" block. Browser: tests/browser/search-scope.cjs at 390 (the overlay exists only below 561px; the header button is `#qbtn`, which shell-mobile.cjs already checks).
+- Remaining: back restores query and result position (code path exists in shell.js SEARCH.pos; no browser assertion for it yet); mobile synonym query recorded (not started); the results page (#/search/...) has no scope selector by design.
+- Acceptance: browser test at 390: button opens full-screen, "eq" and "sidechain" return results, back restores query. The scope part is covered by search-scope.cjs; the rest is still to be added to shell-ux.cjs.
 
 ### T-16 Lesson 06 objective-to-lab assertion (REVIEW-A8 D3)  [DONE]
 - Evidence: tests/course.test.js T-16 (line 272): lesson 06 objectives follow the Score Lab objective order (scope, route, keys, song) and name the scored behaviour. The task named tests/scorelab.test.js as the file; the assertion lives in course.test.js instead. Both run and pass.

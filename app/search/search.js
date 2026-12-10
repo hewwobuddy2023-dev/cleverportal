@@ -21,6 +21,10 @@
  *      facets = {stage:{id:n}, track:{required:n,elective:n}, type:{t:n}, match:{glossary:n,lesson:n}};
  *      each facet's counts ignore that facet's own filter so the UI can show what selecting another value would give.
  *   bookmark(q, result) -> cursor string that resumes right after that result.
+ * Scope (T-15): opts.scope 'all' (default) | 'stage' (opts.scopeStageId) | 'lesson' (opts.scopeLessonId) | 'notes'.
+ *   'stage'/'lesson' filter hits and facet counts to the given context; a missing context gives no hits.
+ *   'notes' searches opts.notes ([{target, text}], the learner's own notes) and returns one note hit per lesson
+ *   (matchedOn 'note', no facets, no cursor). query() and page() both honour it.
  * Glossary hits: matchedOn === 'glossary' and snippet === 'Glossary: <term>: <definition>' (clipped to 140).
  * matchedOn values: term | prefix | alias | objective | body | glossary | heading. */
 (function (root, factory) {
@@ -169,14 +173,55 @@
       out.sort(function (a, b) { return b.item.score - a.item.score || (a.item.lessonId < b.item.lessonId ? -1 : 1); });
       return out;
     }
+    // Scope (T-15): opts.scope 'stage' | 'lesson' restricts every hit and facet count to opts.scopeStageId /
+    // opts.scopeLessonId (the shell's current context). A missing context matches nothing. 'notes' is handled by
+    // notesHits(); any other value means 'all'.
+    function scopeOf(opts) { return opts.scope === 'stage' || opts.scope === 'lesson' || opts.scope === 'notes' ? opts.scope : 'all'; }
+    // Notes search: a note matches when every query word is a prefix of a word in the note. One hit per lesson,
+    // in course order. The snippet is the first sentence of the note that contains the first query word.
+    function notesHits(q, opts) {
+      var nq = norm(q), toks = nq.split(' ').filter(function (t) { return t && !STOP[t]; }).map(stem);
+      if (!toks.length) return [];
+      var byNote = {};
+      (opts.notes || []).forEach(function (n) {
+        var k = String(n && n.target == null ? '' : n.target), text = String(n && n.text || '');
+        if (k && text.trim()) (byNote[k] = byNote[k] || []).push(text);
+      });
+      var out = [];
+      docs.forEach(function (d) {
+        var texts = byNote[d.id] || [], hit = null;
+        texts.forEach(function (text) {
+          if (hit) return;
+          var ws = words(text);
+          if (toks.every(function (qs) { return ws.some(function (w) { return w.indexOf(qs) === 0; }); })) hit = text;
+        });
+        if (!hit) return;
+        var first = toks[0], snip = sents(hit).filter(function (s) { return words(s).some(function (w) { return w.indexOf(first) === 0; }); })[0] || hit;
+        out.push({
+          lessonId: d.id, stageId: d.stageId, title: clip(d.title, 80), stageTitle: clip(stages[d.stageId].title, 60),
+          required: d.required, minutes: d.minutes, lessonType: d.lessonType, objective: '',
+          snippet: clip(snip, 140), matchedOn: 'note', score: 1
+        });
+      });
+      return out;
+    }
+    function notesPage(q, opts) {
+      var all = notesHits(q, opts), size = Math.max(1, Math.min(100, opts.pageSize || 20));
+      return { results: all.slice(0, size), total: all.length, scope: 'notes',
+        facets: { stage: {}, track: { required: 0, elective: 0 }, type: {}, match: { glossary: 0, lesson: 0 } },
+        cursor: null, nextCursor: null };
+    }
     // filters take a match object m ({d, how, item}); skip names the facet whose own filter is ignored
     function facetFilter(opts, skip) {
       var st = opts.stages ? [].concat(opts.stages) : (opts.stageId ? [opts.stageId] : null);
       var track = opts.track || (opts.requiredOnly ? 'required' : 'all');
       var types = opts.lessonTypes && opts.lessonTypes.length ? [].concat(opts.lessonTypes) : null;
       var match = opts.match ? [].concat(opts.match) : null;
+      var scope = scopeOf(opts);
       return function (m) {
         var d = m.d;
+        if (scope === 'stage' && d.stageId !== opts.scopeStageId) return false;
+        if (scope === 'lesson' && d.id !== opts.scopeLessonId) return false;
         if (skip !== 'stage' && st && st.indexOf(d.stageId) < 0) return false;
         if (skip !== 'track' && track !== 'all' && (track === 'required' ? !d.required : d.required)) return false;
         if (skip !== 'type' && types && types.indexOf(d.lessonType) < 0) return false;
@@ -186,6 +231,7 @@
     }
     function query(q, opts) {
       opts = opts || {};
+      if (scopeOf(opts) === 'notes') return notesHits(q, opts).slice(0, opts.limit || 20);
       var f = facetFilter(opts);
       return matchAll(q).filter(f).map(function (m) { return m.item; }).slice(0, opts.limit || 20);
     }
@@ -199,6 +245,7 @@
     }
     function page(q, opts) {
       opts = opts || {};
+      if (scopeOf(opts) === 'notes') return notesPage(q, opts);
       var all = matchAll(q), size = Math.max(1, Math.min(100, opts.pageSize || 20));
       var facets = { stage: {}, track: { required: 0, elective: 0 }, type: {}, match: { glossary: 0, lesson: 0 } };
       all.forEach(function (m) {

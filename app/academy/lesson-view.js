@@ -33,7 +33,10 @@ function openSheet(o){
 const STAGES=[['learn','Learn'],['try','Try'],['check','Check'],['reflect','Reflect'],['sources','Sources']];
 // Watch is inserted after Learn only when the shell supplies ctx.video (a lesson with content/video/lesson-NN.json).
 const STAGES_VIDEO=[['learn','Learn'],['watch','Watch'],['try','Try'],['check','Check'],['reflect','Reflect'],['sources','Sources']];
+let scrollListener=null;
 function render(el,l,ctx){
+  /* Bookmark cursor adapter (T-22): ctx.bookmarkCursor if the shell passes one, else the canonical store via Portability. */
+  const cur=ctx.bookmarkCursor||(root.Portability&&root.Portability.lessonCursor&&typeof root.localStorage!=='undefined'?root.Portability.lessonCursor(root.localStorage):null);let saveT=null;
   let stage=ctx.stage||'learn';const $=s=>el.querySelector(s);const STG=ctx.video?STAGES_VIDEO:STAGES;if(!STG.some(x=>x[0]===stage))stage='learn';
   const ev=()=>ctx.evidence(l.id),labs=ctx.requiredLabs(l.id),labOk=()=>labs.every(id=>ctx.labPassed(id));
   /* Previous/Continue: Continue is disabled (with the reason) until the next lesson is open. */
@@ -63,7 +66,10 @@ function render(el,l,ctx){
     const s=$('#stage');({learn,watch:watchIt,try:tryIt,check,reflect,sources})[stage](s);
     /* Optional ear-check panel (ctx.earcheck): mounted on every stage; it is not part of mastery. */
     if(ctx.earcheck){const r=ctx.earcheck($('#earbox'));if(typeof r==='function')cleanups.push(r);else if(r&&typeof r.destroy==='function')cleanups.push(()=>r.destroy());}
+    scheduleSave();
   }
+  /* Bookmark cursor (T-22): only a bookmarked lesson keeps one. Saved after scrolling pauses and on every stage change. */
+  function scheduleSave(){if(!cur)return;clearTimeout(saveT);saveT=setTimeout(()=>{saveT=null;if(el.isConnected)cur.set(l.id,{stage,scroll:Math.round(window.scrollY||0)});},800);}
   const next=()=>{const i=STG.findIndex(x=>x[0]===stage);return i<STG.length-1?`<p><button class="primary" data-go="${STG[i+1][0]}">Continue: ${STG[i+1][1]} →</button></p>`:'';};
   const wire=s=>s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{stage=b.dataset.go;ctx.onStage&&ctx.onStage(stage);draw();$('#lesson-h').focus();});
   function learn(s){s.innerHTML=`<article><h2>What it means</h2><p>${esc(l.body)}</p><h2>In detail</h2><p>${esc(l.detail)}</p>${l.lecture&&l.lecture!==l.body?`<h2>Lecture</h2><p>${esc(l.lecture)}</p>`:''}<h2>Worked example</h2><p>${esc(l.worked)}</p><div class="callout"><b>Common misconception:</b> ${esc(l.misconception)}</div></article>${studyBlock()}${next()}`;wire(s);}
@@ -101,11 +107,16 @@ function render(el,l,ctx){
     if(restored)ctx.setNote(l.id,dr.text);
     s.innerHTML=`<article><h2>Reflect</h2><p>Write what you did, what you observed and what you would change (20+ characters; self-reported).</p>${restored?'<p class="draft-note" role="status">Restored an unsaved draft of this note from this browser.</p>':''}<textarea id="note" rows="6">${esc(restored?dr.text:saved)}</textarea></article>${next()}`;$('#note').oninput=e=>{ctx.setNote(l.id,e.target.value);const st=el.querySelector('.mastery');const m=parts();st.innerHTML=m.mastered?'<b>Lesson mastered ✓</b>':st.innerHTML;};wire(s);}
   function sources(s){s.innerHTML=`<article><h2>Sources and further study</h2><ul>${(l.resources||[]).map(r=>`<li><a href="${esc(r[1])}" target="_blank" rel="noopener noreferrer">${esc(r[0])} ↗</a>${r[2]?' — '+esc(r[2]):''}</li>`).join('')}</ul><p>${esc(l.reading_task||'')}</p></article>`;}
+  /* Restore the bookmark cursor before the first draw: the saved stage applies; the saved scroll applies only when the page is at the top (so a redraw never moves a reader who has scrolled). */
+  const saved=cur?cur.get(l.id):null;
+  if(saved&&saved.stage&&STG.some(x=>x[0]===saved.stage))stage=saved.stage;
   draw();
+  if(saved&&typeof saved.scroll==='number'&&(window.scrollY||0)<50)window.scrollTo(0,saved.scroll);
+  if(cur){if(scrollListener)window.removeEventListener('scroll',scrollListener);scrollListener=()=>scheduleSave();window.addEventListener('scroll',scrollListener,{passive:true});}
   /* Live Try-card status: fires when the shell rewrites the .mastery line (after a lab, quiz or note is saved). */
   const obs=typeof MutationObserver==='function'?new MutationObserver(recs=>{if(recs.some(r=>{const t=r.target.nodeType===1?r.target:r.target.parentElement;return !!(t&&t.closest&&t.closest('.mastery'));}))syncLabStates();}):null;
   if(obs)obs.observe(el,{childList:true,subtree:true,characterData:true});
-  return{destroy:()=>{if(obs)obs.disconnect();runCleanups();},refreshNav};
+  return{destroy:()=>{if(obs)obs.disconnect();runCleanups();clearTimeout(saveT);saveT=null;if(scrollListener){window.removeEventListener('scroll',scrollListener);scrollListener=null;}},refreshNav};
 }
 root.LessonView=Object.assign(api,{render});
 })(typeof window!=='undefined'?window:globalThis);

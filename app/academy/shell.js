@@ -245,21 +245,35 @@ async function initAudio(){if(!window.AcademyAudio)return;let entries=[];try{con
   try{audio=AcademyAudio.create({AudioContext:AC,manifest:entries});}catch{try{audio=AcademyAudio.create({AudioContext:AC,manifest:[]});}catch{audio=null;}}
   if(audio)audio.bindLifecycle(window,document);}
 /* Search (T-15). SEARCH remembers the query, facets and the last opened result, so Back to the search page restores them. Facets use AcademySearch.page. */
-const SEARCH={q:'',stage:'',track:'all',match:'',pos:null};let pendingFocus=null;
-const searchOpts=()=>({pageSize:20,stageId:SEARCH.stage||undefined,track:SEARCH.track,match:SEARCH.match||undefined});
+const SEARCH={q:'',stage:'',track:'all',match:'',scope:'all',pos:null};let pendingFocus=null;
+/* Scope (T-15, overlay only): All | This stage | This lesson | Notes. Stage and lesson use the page the learner was on when the overlay opened. */
+const SCOPES=[['all','All'],['stage','This stage'],['lesson','This lesson'],['notes','Notes']];
+function searchCtx(){const lid=route.lesson&&C.lessons[route.lesson]?route.lesson:null;return{scopeLessonId:lid,scopeStageId:lid?C.lessons[lid].stageId:(route.stage&&C.stages.some(s=>s.id===route.stage)?route.stage:null)};}
+const searchOpts=p=>{const o={pageSize:20,stageId:SEARCH.stage||undefined,track:SEARCH.track,match:SEARCH.match||undefined};
+  if(p==='sfs'&&SEARCH.scope!=='all'){o.scope=SEARCH.scope;Object.assign(o,searchCtx());if(SEARCH.scope==='notes')o.notes=(cs&&cs.notes||[]).map(n=>({target:n.target,text:n.text}));}
+  return o;};
 function searchControls(p){const stages=C.stages.map(x=>`<option value="${esc(x.id)}" ${SEARCH.stage===x.id?'selected':''}>${esc(x.title)}</option>`).join('');
   const radios=[['all','All'],['required','Required'],['elective','Elective']].map(([v,t])=>`<label><input type="radio" name="${p}-track" value="${v}" ${SEARCH.track===v?'checked':''}> ${t}</label>`).join('');
-  return `<div class="sf-row"><label for="${p}-stage">Stage</label> <select id="${p}-stage"><option value="">All stages</option>${stages}</select></div>`+
+  const scope=p!=='sfs'?'':`<fieldset class="sf-scope"><legend>Scope</legend>${SCOPES.map(([v,t])=>`<label><input type="radio" name="${p}-scope" value="${v}" ${SEARCH.scope===v?'checked':''}> ${t}</label>`).join('')}</fieldset>`;
+  return scope+`<div class="sf-row"><label for="${p}-stage">Stage</label> <select id="${p}-stage"><option value="">All stages</option>${stages}</select></div>`+
     `<fieldset class="sf-track"><legend>Track</legend>${radios}</fieldset>`+
     `<div class="sf-row"><label for="${p}-match">Match</label> <select id="${p}-match"><option value="">Any match</option><option value="lesson" ${SEARCH.match==='lesson'?'selected':''}>Lesson text</option><option value="glossary" ${SEARCH.match==='glossary'?'selected':''}>Glossary term</option></select></div>`;}
+/* Notes scope has no stage, track or match facets: they are disabled (not removed) so the layout stays put. */
+function syncScopeFacets(p){const off=SEARCH.scope==='notes';[$(p+'-stage'),$(p+'-match')].forEach(x=>{if(x)x.disabled=off;});
+  document.querySelectorAll('input[name="'+p+'-track"]').forEach(r=>r.disabled=off);}
 function bindSearchControls(p,onChange){const st_=$(p+'-stage'),mt=$(p+'-match');
   st_.onchange=()=>{SEARCH.stage=st_.value;onChange();};mt.onchange=()=>{SEARCH.match=mt.value;onChange();};
-  document.querySelectorAll('input[name="'+p+'-track"]').forEach(r=>r.onchange=()=>{if(r.checked){SEARCH.track=r.value;onChange();}});}
+  document.querySelectorAll('input[name="'+p+'-track"]').forEach(r=>r.onchange=()=>{if(r.checked){SEARCH.track=r.value;onChange();}});
+  document.querySelectorAll('input[name="'+p+'-scope"]').forEach(r=>r.onchange=()=>{if(r.checked){SEARCH.scope=r.value;syncScopeFacets(p);onChange();}});
+  syncScopeFacets(p);}
 /* Renders the results into prefix-res and the count into prefix-count. Returns the link to restore focus to, if any. */
 function runSearch(p,q){const res=$(p+'-res'),cnt=$(p+'-count');if(!res||!cnt)return null;
   if(!String(q).trim()){res.innerHTML='';cnt.textContent='Type a term, for example “EQ”, “sidechain” or “chord”.';return null;}
-  const r=AcademySearch.page(q,searchOpts()),F=r.facets;
-  cnt.textContent=r.total+(r.total===1?' result':' results')+(r.total?' · lesson text '+F.match.lesson+', glossary '+F.match.glossary+' · required '+F.track.required+', elective '+F.track.elective:'')+(r.nextCursor?' · showing the first '+r.results.length:'');
+  const o=searchOpts(p);
+  if((o.scope==='stage'&&!o.scopeStageId)||(o.scope==='lesson'&&!o.scopeLessonId)){res.innerHTML='';cnt.textContent='Open a lesson or stage first, then search within it. Choose All to search the whole course.';return null;}
+  const r=AcademySearch.page(q,o),F=r.facets;
+  if(r.scope==='notes')cnt.textContent=r.total+(r.total===1?' note matches':' notes match')+' “'+q+'”'+(r.total?'':'. Notes are only searched when every word starts a word in the note.');
+  else cnt.textContent=r.total+(r.total===1?' result':' results')+(r.total?' · lesson text '+F.match.lesson+', glossary '+F.match.glossary+' · required '+F.track.required+', elective '+F.track.elective:'')+(r.nextCursor?' · showing the first '+r.results.length:'');
   if(!r.results.length){res.innerHTML='<li>No results. Try a simpler term (e.g. “EQ”, “chord”, “sidechain”).</li>';return null;}
   res.innerHTML=r.results.map((x,i)=>`<li><a href="#/lesson/${esc(x.lessonId)}" data-idx="${i}" data-lid="${esc(x.lessonId)}"><b>${esc(x.title)}</b></a> <span class="pill">${esc(x.stageId)}</span><br><small>${esc(x.snippet||x.objective||'')}</small></li>`).join('');
   res.querySelectorAll('a[data-idx]').forEach(a=>a.onclick=e=>{e.preventDefault();openSearchResult(q,+a.dataset.idx,a.dataset.lid,p);});

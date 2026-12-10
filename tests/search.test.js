@@ -132,4 +132,79 @@ t('glossary and headings never add question or option text to the index', () => 
   const text = sg.indexedText().join('\n').toLowerCase();
   cur.forEach(l => (l.questions || []).forEach(q => assert.ok(!text.includes(q.q.toLowerCase()), 'stem indexed: ' + q.q)));
 });
+console.log('# scope (T-15): all / stage / lesson / notes');
+t('scope "all" and an unknown scope value give the same page as no scope', () => {
+  const base = s.page('sound', { pageSize: 100 });
+  assert.deepStrictEqual(s.page('sound', { scope: 'all', pageSize: 100 }), base);
+  assert.deepStrictEqual(s.page('sound', { scope: 'whatever', pageSize: 100 }), base);
+});
+t('scope "lesson" keeps only the current lesson and its counts match the unscoped list', () => {
+  const ref = s.page('sound', { pageSize: 100 }).results, lid = ref[0].lessonId;
+  const p = s.page('sound', { scope: 'lesson', scopeLessonId: lid, pageSize: 100 });
+  assert.deepStrictEqual(p.results.map(x => x.lessonId), ref.filter(x => x.lessonId === lid).map(x => x.lessonId));
+  assert.strictEqual(p.total, p.results.length);
+  assert.strictEqual(Object.values(p.facets.stage).reduce((a, b) => a + b, 0), p.total);
+});
+t('scope "stage" keeps only the current stage, with the stage facet narrowed to it', () => {
+  const ref = s.page('sound', { pageSize: 100 }).results, sid = ref[0].stageId;
+  const p = s.page('sound', { scope: 'stage', scopeStageId: sid, pageSize: 100 });
+  assert.ok(p.results.length > 0 && p.results.every(x => x.stageId === sid));
+  assert.strictEqual(p.total, ref.filter(x => x.stageId === sid).length);
+  assert.deepStrictEqual(Object.keys(p.facets.stage), [sid]);
+  assert.strictEqual(p.facets.stage[sid], p.total);
+});
+t('scope with no context gives no hits (never falls back to the whole course)', () => {
+  const a = s.page('sound', { scope: 'stage', pageSize: 100 }), b = s.page('sound', { scope: 'lesson', pageSize: 100 });
+  assert.deepStrictEqual([a.total, a.results.length, a.nextCursor], [0, 0, null]);
+  assert.deepStrictEqual([b.total, b.results.length, b.nextCursor], [0, 0, null]);
+  assert.deepStrictEqual(s.query('sound', { scope: 'stage', limit: 50 }), []);
+});
+t('scope combines with other facets (stage scope and a different stage facet is empty)', () => {
+  const ref = s.page('sound', { pageSize: 100 }).results, sid = ref[0].stageId;
+  const other = course.stages.map(x => x.id).find(x => x !== sid);
+  const p = s.page('sound', { scope: 'stage', scopeStageId: sid, stageId: other, pageSize: 100 });
+  assert.strictEqual(p.total, 0);
+});
+t('scoped pagination walks the same list as the unpaged scoped result (cursor still works)', () => {
+  const sid = s.page('sound', { pageSize: 100 }).results[0].stageId, o = { scope: 'stage', scopeStageId: sid };
+  const ref = s.page('sound', Object.assign({ pageSize: 100 }, o)).results.map(x => x.lessonId);
+  let got = [], c = null, n = 0;
+  do { const p = s.page('sound', Object.assign({ pageSize: 1, cursor: c }, o)); got = got.concat(p.results.map(x => x.lessonId)); c = p.nextCursor; n++; } while (c && n < 100);
+  assert.ok(ref.length >= 1);
+  assert.deepStrictEqual(got, ref);
+});
+const NOTES = [
+  { target: '06', text: 'Compressor threshold was too low on the drum bus, so I raised it. Then I checked the meter.' },
+  { target: '06', text: 'Nothing relevant to report today.' },
+  { target: '06', text: 'Second note about the threshold of the sidechain input.' },
+  { target: '99', text: 'Compressor note for a lesson that does not exist.' },
+  { target: '01', text: '' }
+];
+t('notes scope: one hit per lesson, only the learner notes, unknown lesson ids ignored', () => {
+  const p = s.page('compressor', { scope: 'notes', notes: NOTES });
+  assert.deepStrictEqual(p.results.map(x => x.lessonId), ['06']);
+  assert.strictEqual(p.total, 1);
+  assert.strictEqual(p.results[0].matchedOn, 'note');
+  assert.ok(/Compressor threshold/.test(p.results[0].snippet), p.results[0].snippet);
+  assert.ok(p.results[0].snippet.length <= 140);
+});
+t('notes scope: prefix words match, every query word must match (no stop-word-only queries)', () => {
+  assert.strictEqual(s.page('compress', { scope: 'notes', notes: NOTES }).total, 1);
+  assert.strictEqual(s.page('threshold drum', { scope: 'notes', notes: NOTES }).total, 1);
+  assert.strictEqual(s.page('threshold kick', { scope: 'notes', notes: NOTES }).total, 0);
+  assert.strictEqual(s.page('the', { scope: 'notes', notes: NOTES }).total, 0);
+  assert.strictEqual(s.page('', { scope: 'notes', notes: NOTES }).total, 0);
+});
+t('notes scope: no notes, no facets, no cursor; query() honours the scope too', () => {
+  const none = s.page('compressor', { scope: 'notes', notes: [] });
+  assert.deepStrictEqual([none.total, none.results.length, none.nextCursor, none.cursor], [0, 0, null, null]);
+  const p = s.page('threshold', { scope: 'notes', notes: NOTES, pageSize: 1 });
+  assert.deepStrictEqual(p.facets.match, { glossary: 0, lesson: 0 });
+  assert.strictEqual(p.nextCursor, null);
+  assert.deepStrictEqual(s.query('compressor', { scope: 'notes', notes: NOTES }).map(x => x.lessonId), ['06']);
+});
+t('notes scope never returns lesson text that is not in a note', () => {
+  const p = s.page('sound', { scope: 'notes', notes: NOTES });
+  assert.strictEqual(p.total, 0, 'lesson body text is not a note hit');
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

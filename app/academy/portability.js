@@ -101,6 +101,20 @@ function updateBookmark(x,id,label){let found=false;const r=mutateBookmarks(x,s=
 function deleteBookmark(x,id){return mutateBookmarks(x,s=>{s.bookmarks=s.bookmarks.filter(q=>q.id!==id);});}
 function bmLabel(b){const v=b.value;if(isObj(v)&&typeof v.label==='string'&&v.label)return v.label;return '';}
 
+/* ---------- bookmark lesson cursor (T-22): value.cursor on an EXISTING bookmark only; never creates a bookmark ---------- */
+function setBookmarkCursor(x,target,cursor){
+  const c=AS.sanitizeCursor(Object.assign({},cursor,{at:x.now||Date.now()}));if(!c)return{ok:false,reason:'malformed-cursor'};
+  const l=AS.loadCanonical(x.st);if(!l.state)return{ok:true,changed:false,reason:'no-bookmark'};
+  const b=l.state.bookmarks.find(q=>q&&q.type!=='tab'&&q.target===String(target));if(!b)return{ok:true,changed:false,reason:'no-bookmark'};
+  const prev=AS.sanitizeCursor(isObj(b.value)?b.value.cursor:null);
+  if(prev&&prev.stage===c.stage&&prev.scroll===c.scroll)return{ok:true,changed:false,reason:'same'};
+  const r=mutateBookmarks(x,s=>{const q=s.bookmarks.find(z=>z&&z.id===b.id&&z.type!=='tab');if(q)q.value=Object.assign({},isObj(q.value)?q.value:{},{cursor:c});});
+  return Object.assign({},r,{changed:!!r.ok});}
+/* Lesson-view adapter: {get(lessonId), set(lessonId, cursor)} over one storage (localStorage in the shell). */
+function lessonCursor(st){return{
+  get:id=>{try{return AS.bookmarkCursor(AS.loadCanonical(st).state,id);}catch(e){return null;}},
+  set:(id,cursor)=>{try{return setBookmarkCursor({st,now:Date.now()},id,cursor);}catch(e){return{ok:false,reason:'write-error'};}}};}
+
 /* ---------- Progress page ---------- */
 function dl(name,text,mime){const url=URL.createObjectURL(new Blob([text],{type:mime||'application/json'}));const a=h('a',{href:url,download:name});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 function winOf(o){return (o&&o.win)||(typeof window!=='undefined'?window:null);}
@@ -201,5 +215,5 @@ function mountNotes(el,o){const x=ctxOf(o);let filter='';const known=new Set(x.i
   const unsub=AS.onCanonicalChange(winOf(o),x.st,()=>{if(!gone)render();});let gone=false;
   render();return{refresh:render,destroy:()=>{gone=true;unsub();el.textContent='';}};}
 
-return{mountProgress,mountNotes,progress,previewImport,applyImport,snapshotsOf,makeBookmark,addBookmark,updateBookmark,deleteBookmark,MemStorage,ctxOf,readMusicMetadata,exportMusicMetadata,saveMsg,REASONS};
+return{mountProgress,mountNotes,progress,previewImport,applyImport,snapshotsOf,makeBookmark,addBookmark,updateBookmark,deleteBookmark,setBookmarkCursor,lessonCursor,MemStorage,ctxOf,readMusicMetadata,exportMusicMetadata,saveMsg,REASONS};
 });

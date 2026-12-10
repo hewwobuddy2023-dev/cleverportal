@@ -346,9 +346,23 @@ function importEnvelope(st,text,opt){opt=opt||{};
   return runCommit(st,items,opt,false);}
 function rollback(st){try{st.removeItem(CANON_KEY);st.removeItem(STAGE_KEY);return true;}catch(e){return false;}}
 
+/* ---------- bookmark lesson cursor (T-22, additive) ----------
+   An existing bookmark may carry value.cursor = {stage, scroll, at}. Older bookmarks have no cursor and keep their shape.
+   Readers sanitise: a malformed cursor is ignored (never rejected, never breaks validation or import). */
+const CURSOR_STAGE=/^[a-z]{3,8}$/,CURSOR_SCROLL_MAX=10000000;
+function sanitizeCursor(c){if(!isObj(c))return null;
+  const stage=typeof c.stage==='string'&&CURSOR_STAGE.test(c.stage)?c.stage:null;
+  const scroll=Number.isFinite(c.scroll)&&c.scroll>=0?Math.min(Math.round(c.scroll),CURSOR_SCROLL_MAX):null;
+  if(stage==null&&scroll==null)return null;
+  const o={at:Number.isFinite(c.at)&&c.at>0?c.at:0};if(stage!=null)o.stage=stage;if(scroll!=null)o.scroll=scroll;return o;}
+/* The cursor of the (non-tab) bookmark for a lesson, or null. */
+function bookmarkCursor(state,target){if(!state||!Array.isArray(state.bookmarks))return null;
+  const b=state.bookmarks.find(q=>q&&q.type!=='tab'&&q.target===String(target));
+  return b&&isObj(b.value)?sanitizeCursor(b.value.cursor):null;}
+
 /* append new first-party evidence/notes (shell activity): no snapshot, idempotent by id, conflict-retrying */
 function appendItems(st,items,opt){return runCommit(st,items,opt||{},false);}
 function makeEvidence(o){return ev(Object.assign({origin:'academy',source:'academy-shell',at:Date.now()},o));}
 function makeNote(target,text,at){at=at||Date.now();return{kind:'note',origin:'academy',id:'N|academy|'+target+'|'+hash(text)+'|'+at,data:{target:String(target),text:String(text),origin:'academy',at}};}
-return{appendItems,makeEvidence,makeNote,CANON_KEY,STAGE_KEY,SNAP_PREFIX,EXAM_DRAFT_KEY,LAB_DRAFT_PREFIX,LEGACY_KEYS:LEGACY.map(s=>s.key),MAPPING,inventory,validate,previewMigration,corruptArchiveItems,receiptFault,stageAndPromote,derive,resolveResume,validateCanonical,loadCanonical,exportEnvelope,importEnvelope,rollback,hash,stable,stripMusic,liveDrafts,draftConflicts,onCanonicalChange};
+return{appendItems,makeEvidence,makeNote,sanitizeCursor,bookmarkCursor,CANON_KEY,STAGE_KEY,SNAP_PREFIX,EXAM_DRAFT_KEY,LAB_DRAFT_PREFIX,LEGACY_KEYS:LEGACY.map(s=>s.key),MAPPING,inventory,validate,previewMigration,corruptArchiveItems,receiptFault,stageAndPromote,derive,resolveResume,validateCanonical,loadCanonical,exportEnvelope,importEnvelope,rollback,hash,stable,stripMusic,liveDrafts,draftConflicts,onCanonicalChange};
 });

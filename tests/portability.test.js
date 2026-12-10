@@ -49,6 +49,31 @@ t('bookmark add/edit/delete: canonical item shape, valid state, idempotent id',(
 t('bookmark on a profile with no canonical creates it',()=>{const st=new FakeStorage();assert(PT.addBookmark(X(st),'01','x').ok);assert.strictEqual(AS.loadCanonical(st).state.bookmarks.length,1);
  const st2=new FakeStorage();assert(PT.deleteBookmark(X(st2),'zz').ok);assert.strictEqual(AS.validateCanonical(AS.loadCanonical(st2).state),null);});
 t('corrupt canonical: bookmark write refuses, bytes untouched',()=>{const st=new FakeStorage({[AS.CANON_KEY]:'{oops'});const r=PT.addBookmark(X(st),'01','x');assert.strictEqual(r.ok,false);assert.strictEqual(st.d.get(AS.CANON_KEY),'{oops');});
+/* ---- T-22 bookmark lesson cursor (value.cursor on an existing bookmark; additive) ---- */
+t('T-22 cursor: set on an existing bookmark, read back; saved stage and scroll survive a reload of storage',()=>{const st=seeded();const x=X(st);assert(PT.addBookmark(x,'02','A').ok);
+ const r=PT.setBookmarkCursor(x,'02',{stage:'try',scroll:420});assert(r.ok&&r.changed,J(r));
+ const b=AS.loadCanonical(st).state.bookmarks.find(q=>q.target==='02');assert.deepStrictEqual([b.value.cursor.stage,b.value.cursor.scroll],['try',420]);assert.strictEqual(b.value.label,'A');
+ assert.deepStrictEqual(AS.bookmarkCursor(AS.loadCanonical(st).state,'02'),{at:1000,stage:'try',scroll:420});
+ const lc=PT.lessonCursor(st);assert.strictEqual(lc.get('02').scroll,420);assert.strictEqual(lc.get('03'),null);});
+t('T-22 cursor: no bookmark for the lesson means nothing is written and no bookmark is created',()=>{const st=seeded();const before=J(AS.loadCanonical(st).state.bookmarks);const w=st.writes.length;
+ const r=PT.setBookmarkCursor(X(st),'03',{stage:'try',scroll:10});assert(r.ok&&!r.changed&&r.reason==='no-bookmark');assert.strictEqual(st.writes.length,w);
+ assert.strictEqual(J(AS.loadCanonical(st).state.bookmarks),before);assert.strictEqual(PT.lessonCursor(st).set('03',{scroll:5}).changed,false);});
+t('T-22 cursor: same values do not write again (no storage churn while scrolling)',()=>{const st=seeded();const x=X(st);PT.addBookmark(x,'02','A');PT.setBookmarkCursor(x,'02',{stage:'try',scroll:300});
+ const w=st.writes.length;const again=PT.setBookmarkCursor(x,'02',{stage:'try',scroll:300});assert(again.ok&&!again.changed);assert.strictEqual(st.writes.length,w);});
+t('T-22 cursor: malformed input is rejected or ignored, never stored as given',()=>{const st=seeded();const x=X(st);PT.addBookmark(x,'02','A');
+ assert.strictEqual(PT.setBookmarkCursor(x,'02',{stage:'<img onerror=1>',scroll:'9'}).reason,'malformed-cursor');
+ assert.strictEqual(PT.setBookmarkCursor(x,'02',{scroll:-4}).reason,'malformed-cursor');
+ assert.strictEqual(PT.setBookmarkCursor(x,'02',{stage:'try',scroll:NaN}).ok,true);assert.strictEqual(AS.loadCanonical(st).state.bookmarks.find(q=>q.target==='02').value.cursor.scroll===undefined,true);});
+t('T-22 cursor: label edit keeps the cursor; delete removes it with the bookmark; tab bookmarks never carry a lesson cursor',()=>{const st=seeded();const x=X(st);PT.addBookmark(x,'02','A');PT.setBookmarkCursor(x,'02',{stage:'check',scroll:77});
+ const id=AS.loadCanonical(st).state.bookmarks.find(q=>q.target==='02').id;assert(PT.updateBookmark(x,id,'B').ok);
+ assert.deepStrictEqual(AS.bookmarkCursor(AS.loadCanonical(st).state,'02'),{at:1000,stage:'check',scroll:77});
+ const s=AS.loadCanonical(st).state;s.bookmarks.push({id:'T|tab|01',type:'tab',target:'01',value:'lecture',origin:'tabs'});
+ assert.strictEqual(AS.bookmarkCursor(s,'01'),null);
+ assert(PT.deleteBookmark(x,id).ok);assert.strictEqual(AS.bookmarkCursor(AS.loadCanonical(st).state,'02'),null);});
+t('T-22 cursor: survives export and import into a fresh profile (cursor is carried, not recomputed)',()=>{const a=seeded();const x=X(a);PT.addBookmark(x,'02','A');PT.setBookmarkCursor(x,'02',{stage:'try',scroll:200});
+ const env=AS.exportEnvelope(a,{now:5});const b=new FakeStorage();assert(PT.applyImport(X(b),env).ok);
+ assert.strictEqual(AS.bookmarkCursor(AS.loadCanonical(b).state,'02').scroll,200);});
+t('T-22 cursor: legacy keys stay byte-for-byte; cursor writes never touch them',()=>{const st=seeded();const legacy=legBytes(st);const x=X(st);PT.addBookmark(x,'02','A');PT.setBookmarkCursor(x,'02',{stage:'try',scroll:1});assert.strictEqual(legBytes(st),legacy);});
 /* ---- A1.7 music IndexedDB metadata (fake IDB; never creates the database) ---- */
 function fakeIDB(spec){spec=spec||{};const calls={open:0,upgrade:0,aborted:0};
   const idb={calls,open(name){calls.open++;const req={};const db=(spec.dbs||{})[name];
