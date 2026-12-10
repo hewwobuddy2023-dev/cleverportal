@@ -26,7 +26,12 @@
  *   'notes' searches opts.notes ([{target, text}], the learner's own notes) and returns one note hit per lesson
  *   (matchedOn 'note', no facets, no cursor). query() and page() both honour it.
  * Glossary hits: matchedOn === 'glossary' and snippet === 'Glossary: <term>: <definition>' (clipped to 140).
- * matchedOn values: term | prefix | alias | objective | body | glossary | heading. */
+ * Video text (T-28): opts-free. create({..., video}) with video = [{lessonId, segments:[{id, transcript:[{t,text}]}]}]
+ * (the parsed content/video/lesson-NN.json files). Only transcript[].text is indexed, never checkpoints, items,
+ * options or answers. These are text lesson segments written for the course, NOT real video transcripts, so a
+ * video hit's snippet is prefixed 'Text lesson segment (not a transcript): '. matchedOn === 'video' when the
+ * best token match is in that text. Video hits count under facets.match.lesson (lesson text).
+ * matchedOn values: term | prefix | alias | objective | body | glossary | heading | video. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.AcademySearch = factory();
@@ -50,12 +55,26 @@
   }
   function qhash(s) { var h = 5381, i; for (i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
   function glossarySnippet(e) { return clip('Glossary: ' + e.term + ': ' + e.definition, 140); }
+  var VIDEO_LABEL = 'Text lesson segment (not a transcript): ';
 
   function create(src) {
     var course = src.course, cur = src.curriculum || [];
     var gsrc = src.glossary || {}, gmap = gsrc.glossary || {}, hmap = gsrc.headings || {};
     var legacy = {}; cur.forEach(function (l) { legacy[l.id] = l; });
     var stages = {}; course.stages.forEach(function (s) { stages[s.id] = s; });
+    // T-28: transcript text of text lesson segments only (never checkpoints, items, options or answers)
+    var vmap = {};
+    (src.video || []).forEach(function (v) {
+      if (!v || !Array.isArray(v.segments)) return;
+      v.segments.forEach(function (seg) {
+        var lid = String((seg && (seg.lessonId || v.lessonId)) || '');
+        if (!seg || !course.lessons[lid] || !Array.isArray(seg.transcript)) return;
+        seg.transcript.forEach(function (e) {
+          var txt = e && typeof e.text === 'string' ? e.text.trim() : '';
+          if (txt) (vmap[lid] = vmap[lid] || []).push({ s: txt, seg: String(seg.id || '') });
+        });
+      });
+    });
     var docs = course.lessonOrder.map(function (id) {
       var L = course.lessons[id], leg = legacy[id] || {};
       // glossary: course.json (pilot) entries first, then derived entries from glossary.json; first term wins
@@ -74,12 +93,13 @@
         hterms: hs.map(norm),
         aliases: (L.aliases || []).map(norm),
         objectives: L.objectives || [],
-        objTokens: {}, bodyTokens: {}, sentences: []
+        objTokens: {}, bodyTokens: {}, sentences: [], videoTokens: {}, videoSents: vmap[id] || []
       };
       d.objectives.forEach(function (o) { words(o.text).forEach(function (w) { d.objTokens[w] = 1; }); });
       gEntries.forEach(function (e) { d.sentences.push(e.term + ': ' + e.definition); });
       PROSE.forEach(function (f) { sents(leg[f]).forEach(function (s) { d.sentences.push(s); }); });
       d.sentences.forEach(function (s) { words(s).forEach(function (w) { d.bodyTokens[w] = 1; }); });
+      d.videoSents.forEach(function (v) { words(v.s).forEach(function (w) { d.videoTokens[w] = 1; }); });
       words(L.title + ' ' + (L.headings || []).join(' ') + ' ' + gEntries.map(function (e) { return e.term; }).join(' ') + ' ' + hs.join(' ')).forEach(function (w) { d.bodyTokens[w] = 1; });
       return d;
     });
@@ -114,6 +134,8 @@
       if (d.objTokens[qs]) up(22, 'objective');
       if (d.bodyTokens[qs]) up(10, 'body');
       else if (q.length >= 4) for (var w in d.bodyTokens) if (w.indexOf(q) === 0) { up(6, 'body'); break; }
+      if (d.videoTokens[qs]) up(8, 'video');                  // text lesson segments: below body, above prefix-only body
+      else if (q.length >= 4) for (var vw in d.videoTokens) if (vw.indexOf(q) === 0) { up(5, 'video'); break; }
       return best;
     }
 
@@ -126,6 +148,13 @@
       var best = '', bs = 0;
       d.sentences.forEach(function (s) { var ws = words(s), sc = toks.filter(function (t) { return ws.some(function (w) { return w.indexOf(t) === 0; }); }).length; if (sc > bs) { bs = sc; best = s; } });
       return clip(best || d.sentences[0] || d.title, 140);
+    }
+
+    // snippet for a video hit: the transcript line with the most query words, labelled as a text lesson segment
+    function videoSnippet(d, toks) {
+      var best = '', bs = 0;
+      d.videoSents.forEach(function (v) { var ws = words(v.s), sc = toks.filter(function (t) { return ws.some(function (w) { return w.indexOf(t) === 0; }); }).length; if (sc > bs) { bs = sc; best = v.s; } });
+      return clip(VIDEO_LABEL + (best || d.videoSents[0].s), 140);
     }
 
     // whole-query phrase match (handles 'hi-hat roll', 'circle of fifths'); only for multi-word / hyphenated queries
@@ -166,7 +195,7 @@
           lessonId: d.id, stageId: d.stageId, title: clip(d.title, 80),
           stageTitle: clip(stages[d.stageId].title, 60), required: d.required, minutes: d.minutes,
           objective: clip(pickObjective(d, toks), 140),
-          snippet: how === 'glossary' && ref ? glossarySnippet(ref) : pickSnippet(d, toks),
+          snippet: how === 'glossary' && ref ? glossarySnippet(ref) : how === 'video' ? videoSnippet(d, toks) : pickSnippet(d, toks),
           matchedOn: how, score: Math.round(score * 10) / 10
         } });
       }
@@ -264,7 +293,7 @@
     }
     function bookmark(q, result) { return result && result.lessonId != null ? cursorOf(q, result) : null; }
     // text that is searchable, exposed so tests can prove no answer keys are in it
-    function indexedText() { return docs.map(function (d) { return [d.terms.join(' | '), d.gterms.map(function (g) { return g.t; }).join(' | '), d.hterms.join(' | '), d.aliases.join(' | '), d.objectives.map(function (o) { return o.text; }).join(' | '), d.sentences.join(' | ')].join(' || '); }); }
+    function indexedText() { return docs.map(function (d) { return [d.terms.join(' | '), d.gterms.map(function (g) { return g.t; }).join(' | '), d.hterms.join(' | '), d.aliases.join(' | '), d.objectives.map(function (o) { return o.text; }).join(' | '), d.sentences.join(' | '), d.videoSents.map(function (v) { return v.s; }).join(' | ')].join(' || '); }); }
     return { query: query, page: page, bookmark: bookmark, size: docs.length, indexedText: indexedText, normalize: norm };
   }
 

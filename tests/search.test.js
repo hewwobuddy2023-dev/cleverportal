@@ -207,4 +207,48 @@ t('notes scope never returns lesson text that is not in a note', () => {
   const p = s.page('sound', { scope: 'notes', notes: NOTES });
   assert.strictEqual(p.total, 0, 'lesson body text is not a note hit');
 });
+console.log('# video text (T-28)');
+const VID = ['04', '06'].map(id => JSON.parse(fs.readFileSync(path.join(root, 'content/video/lesson-' + id + '.json'), 'utf8')));
+const LABEL = 'Text lesson segment (not a transcript): ';
+const sv = AcademySearch.create({ course, curriculum: cur, video: VID });
+t('no video argument: transcript-only word has no hit (index unchanged without video)', () => {
+  assert.strictEqual(s.query('diagnostic', { limit: 100 }).length, 0);
+});
+t('transcript-only phrase returns the lesson as matchedOn video with the not-a-transcript label', () => {
+  const r = sv.query('diagnostic', { limit: 100 });
+  assert.deepStrictEqual(r.map(x => x.lessonId).sort(), ['04', '06']);
+  r.forEach(x => { assert.strictEqual(x.matchedOn, 'video'); assert.ok(x.snippet.indexOf(LABEL) === 0, x.snippet); assert.ok(x.snippet.length <= 140); });
+  assert.ok(/Synthetic diagnostic/.test(r[0].snippet) || /Synthetic diagnostic/.test(r[1].snippet));
+});
+t('video hit keeps the same item keys as a lesson hit (no extra fields)', () => {
+  assert.deepStrictEqual(Object.keys(sv.query('diagnostic', { limit: 1 })[0]).sort(), Object.keys(s.query('bass', { limit: 1 })[0]).sort());
+});
+t('body text outranks a video-only match; ordinary queries keep their results when video is added', () => {
+  const before = s.query('bass', { limit: 100 }).map(x => x.lessonId + x.matchedOn), after = sv.query('bass', { limit: 100 }).map(x => x.lessonId + x.matchedOn);
+  assert.deepStrictEqual(after, before);
+  assert.ok(sv.query('fader', { limit: 100 }).some(x => x.lessonId === '06' && x.matchedOn === 'video'));
+});
+t('answers, options and explanations are never indexed', () => {
+  const text = sv.indexedText().join('\n');
+  ['A unique pattern on the target clip stops that.', 'The fader position alone', 'Exactly two seconds, always', 'An octave is twelve semitones'].forEach(a => assert.ok(text.indexOf(a) < 0, a));
+  assert.ok(text.indexOf('Synthetic diagnostic.') >= 0, 'transcript text is indexed');
+});
+t('video facet counts as lesson text, glossary filter excludes it, lesson scope keeps only that lesson', () => {
+  const p = sv.page('diagnostic', { pageSize: 100 });
+  assert.strictEqual(p.total, 2); assert.strictEqual(p.facets.match.lesson, 2); assert.strictEqual(p.facets.match.glossary, 0);
+  assert.strictEqual(sv.page('diagnostic', { match: 'glossary', pageSize: 100 }).total, 0);
+  const l = sv.page('diagnostic', { scope: 'lesson', scopeLessonId: '06', pageSize: 100 });
+  assert.deepStrictEqual(l.results.map(x => x.lessonId), ['06']);
+  assert.strictEqual(sv.page('diagnostic', { scope: 'stage', scopeStageId: 'NO-SUCH-STAGE', pageSize: 100 }).total, 0);
+});
+t('video hits paginate with the bookmark cursor without losing or repeating lessons', () => {
+  const ref = sv.page('diagnostic', { pageSize: 100 }).results.map(x => x.lessonId);
+  let got = [], c = null, n = 0;
+  do { const p = sv.page('diagnostic', { pageSize: 1, cursor: c }); got = got.concat(p.results.map(x => x.lessonId)); c = p.nextCursor; n++; } while (c && n < 20);
+  assert.deepStrictEqual(got, ref);
+});
+t('malformed or unknown video input is ignored without throwing', () => {
+  const bad = AcademySearch.create({ course, curriculum: cur, video: [null, { lessonId: '04' }, { lessonId: '99', segments: [{ id: 'X', transcript: [{ text: 'diagnostic' }] }] }, { lessonId: '04', segments: [{ id: 'Y', transcript: [null, { t: 0 }] }] }] });
+  assert.strictEqual(bad.query('diagnostic', { limit: 100 }).length, 0);
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
