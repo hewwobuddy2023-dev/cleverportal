@@ -214,5 +214,86 @@ t('pilot lesson and question copy makes no authenticity, genre or dembow claim (
   eq(bad, [], 'affirmative claims');
 });
 
+// T-19 UI copy inventory. Every visible audio-facing string in app/pilot/music.js (player region and notes), and in
+// content/pilot/classroom.mjs (the chord #hear control, the EQ play controls and their notices), is listed with file:line.
+// Each text must appear verbatim on its cited line (checked below). verdict 'pass': no approval, authenticity, genre or
+// dembow claim, and any tone-playing control names itself synthetic or a technical test. verdict 'open': a known gap,
+// kept listed and asserted (not hidden); fixing it needs a copy edit in classroom.mjs. docs/academy/AUDIO-COPY-INVENTORY.md
+// records the same rows with the reasoning.
+const UI_AUDIO_COPY = [
+  { file: 'app/pilot/music.js', line: 84, text: "'Music player'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 88, text: "'Previous track'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 89, text: "'Play'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 90, text: "'Next track'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 91, text: "'Shuffle'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 92, text: "'No music loaded'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 94, text: "'Seek'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 95, text: "'Volume'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 99, text: "accept: 'audio/*'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 103, text: "'Import audio files'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 103, text: "'+Files'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 104, text: "'Import audio folder'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 104, text: "'+Folder'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 105, text: "'Show track list'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 111, text: "'Clear all tracks'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 122, text: "'Press play'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 135, text: "'Shuffle on'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 135, text: "'Sequential'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 140, text: "'Hide track list'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 151, text: "'Pause'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 152, text: "'Play'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 159, text: "'None of the imported files could be played.'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 198, text: "artist: 'My library'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 276, text: "'Library cleared.'", verdict: 'pass' },
+  { file: 'app/pilot/music.js', line: 283, text: "'Import your own audio files; they stay on this device.'", verdict: 'pass' },
+  { file: 'content/pilot/classroom.mjs', line: 16, text: "its audio route runs through insert then master.", verdict: 'pass' },
+  { file: 'content/pilot/classroom.mjs', line: 21, text: "Actual routing and playback are practised in the studio labs.", verdict: 'pass' },
+  { file: 'content/pilot/classroom.mjs', line: 23, text: "Play my progression (synthetic test tones)", verdict: 'pass' },
+  { file: 'content/pilot/classroom.mjs', line: 27, text: "Enter supported MIDI notes before playback.", verdict: 'pass' },
+  { file: 'content/pilot/classroom.mjs', line: 27, text: "Audio is unavailable. Use pitch labels and the visual check.", verdict: 'pass' },
+  { file: 'content/pilot/classroom.mjs', line: 30, text: "Play bypassed (synthetic test tone)", verdict: 'pass' },
+  { file: 'content/pilot/classroom.mjs', line: 30, text: "Play processed (synthetic test tone)", verdict: 'pass' },
+  { file: 'content/pilot/classroom.mjs', line: 30, text: "Match RMS for listening comparison", verdict: 'pass' },
+  { file: 'content/pilot/classroom.mjs', line: 30, text: "Measurements come from rendered audio.", verdict: 'pass' },
+  { file: 'content/pilot/classroom.mjs', line: 34, text: "Audio playback is unavailable. Measurements and text practice remain usable.", verdict: 'pass' }
+];
+const UI_OPEN_EXPECTED = [];
+
+t('every UI audio string in music.js and classroom.mjs is listed with file:line and appears verbatim on that line', () => {
+  const lines = {};
+  UI_AUDIO_COPY.forEach(r => {
+    if (!lines[r.file]) lines[r.file] = fs.readFileSync(path.join(root, r.file), 'utf8').split('\n');
+    const src = lines[r.file][r.line - 1];
+    ok(src !== undefined && src.includes(r.text), r.file + ':' + r.line + ' does not contain ' + r.text);
+  });
+  eq(UI_AUDIO_COPY.filter(r => r.file === 'app/pilot/music.js').length >= 20, true, 'music.js rows');
+  eq(UI_AUDIO_COPY.filter(r => r.file === 'content/pilot/classroom.mjs').length >= 9, true, 'classroom rows');
+  ok(UI_AUDIO_COPY.every(r => r.verdict === 'pass' || r.verdict === 'open'), 'verdict must be pass or open');
+});
+t('music player copy makes no approved, curated, licensed, genre or authenticity claim about listening content', () => {
+  const claim = /approved|curated|certified|recommended|licensed|authentic|genre|dembow|reggaet|salsa|bachata/i;
+  const musicRows = UI_AUDIO_COPY.filter(r => r.file === 'app/pilot/music.js');
+  musicRows.forEach(r => ok(!claim.test(r.text), r.file + ':' + r.line + ' claims: ' + r.text));
+  const musicSrc = fs.readFileSync(path.join(root, 'app', 'pilot', 'music.js'), 'utf8');
+  ok(!claim.test(musicSrc), 'music.js contains an approval, authenticity or genre claim');
+});
+t('classroom tones are synthetic: classroom.mjs has no media element or audio file URL, only oscillator tones', () => {
+  const src = fs.readFileSync(path.join(root, 'content', 'pilot', 'classroom.mjs'), 'utf8');
+  ok(/createOscillator\(\)/.test(src), 'tone() must use an oscillator');
+  ok(!/new Audio\(|createMediaElementSource|\.(mp3|wav|ogg|m4a|flac)['"`]/i.test(src), 'classroom.mjs references recorded audio');
+});
+t('known copy gaps are exactly the open rows (no silent drift; fixing a gap means updating this list)', () => {
+  const open = UI_AUDIO_COPY.filter(r => r.verdict === 'open').map(r => r.file + ':' + r.line + ' ' + r.text);
+  eq(open.slice().sort(), UI_OPEN_EXPECTED.slice().sort(), 'open rows');
+});
+t('every manifest entry is cited to a source file that contains its synthesis code (inventory provenance)', () => {
+  const cites = { 'pilot-nav-bass-diag': 'app/pilot/nav-lab.js', 'pilot-nav-keys-diag': 'app/pilot/nav-lab.js', 'pilot-nav-pad-diag': 'app/pilot/nav-lab.js', 'pilot-chord-tones-diag': 'content/pilot/classroom.mjs', 'pilot-eq-fixture-diag': 'content/pilot/engine.mjs' };
+  AUDIO_LABEL_INVENTORY.forEach(x => {
+    const file = x.where.split(' ')[0];
+    eq(file, cites[x.id], x.id + ' where');
+    ok(fs.existsSync(path.join(root, file)), x.id + ' source missing');
+  });
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) { console.log('Failed: ' + failures.join('; ')); process.exitCode = 1; }

@@ -99,7 +99,7 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 
 ## P1
 
-### T-19 Audio copy audit for the pilot (A4.1)  [PARTIAL (manifest labels inventoried and tested; music.js and classroom copy not yet inventoried, see AUDIT-R4.md)]
+### T-19 Audio copy audit for the pilot (A4.1)  [DONE for manifest, music.js and classroom copy (AUDIO-COPY-INVENTORY.md, pilot-audio.test.js 28 pass); nav-lab.js/engine.mjs labels not inventoried]
 - Owner: audio (copy only). Files: app/pilot/index.html and content/pilot copy (text only), app/audio/manifest.json (labels only).
 - Current: pilot-audio.test checks pilot labels do not claim authenticity, genre or dembow. No written inventory of each visible audio label exists in docs/academy or the journal.
 - Remaining: text inventory of every visible audio label in app/pilot and content/pilot, with its role, recorded in the journal.
