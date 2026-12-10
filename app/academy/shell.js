@@ -237,7 +237,7 @@ function welcomePage(){const el=$('main'),pr=prefs(),L=C.lessons[FIRST];
 function go(type,id){location.hash=type==='lesson'?'#/lesson/'+id:'#/'+(type||'');}
 function parse(){const hh=location.hash.replace(/^#\/?/,'');if(hh==='progress')return{view:'progress'};if(hh==='notes')return{view:'notes'};if(hh==='portfolio')return{view:'portfolio'};if(hh==='review')return{review:true};if(hh==='welcome')return{welcome:true};if(hh.startsWith('stage/'))return{stage:decodeURIComponent(hh.slice(6))};if(hh.startsWith('exam/'))return{exam:hh.slice(5)};const h=location.hash.replace(/^#\/?/,''),q=new URLSearchParams(location.search);let m;
   if((m=h.match(/^lesson[-/](\d\d)$/))||(m=[0,q.get('lesson')])[1]&&/^\d\d$/.test(m[1]))return{lesson:m[1]};
-  if(h.startsWith('search/'))return{search:decodeURIComponent(h.slice(7))};return{};}
+  if(h.startsWith('search/'))return{search:(()=>{try{return decodeURIComponent(h.slice(7));}catch(e){return h.slice(7);}})()};return{};}
 function legacyLast(){try{const j=JSON.parse(st.getItem('producer-academy-v4')||'null'),l=j&&j.last;return typeof l==='string'&&lessonsById[l]?l:null;}catch{return null;}}
 const academyActive=()=>!!cs&&((cs.evidence||[]).some(e=>e.origin==='academy')||(cs.notes||[]).some(n=>n.origin==='academy'));
 /* Resume: the legacy v4 `last` lesson is honoured only until the learner has academy-shell activity, and only if it is open and not yet mastered. */
@@ -297,7 +297,7 @@ function openSearchResult(q,i,lid,p){SEARCH.pos={q,i,lid};if(p==='sfs')closeSear
   if(location.hash!==search){location.hash=search;setTimeout(()=>{location.hash='#/lesson/'+lid;},0);}else location.hash='#/lesson/'+lid;}
 function searchPage(q){if(SEARCH.q!==q){SEARCH.q=q;if(!(SEARCH.pos&&SEARCH.pos.q===q))SEARCH.pos=null;}$('q').value=q;
   $('main').innerHTML=`<h1>Search: ${esc(q)}</h1><div id="sr-ctl">${searchControls('sr')}</div><p class="obj" id="sr-count" role="status"></p><ul class="res" id="sr-res"></ul>`;
-  bindSearchControls('sr',()=>runSearch('sr',SEARCH.q));
+  bindSearchControls('sr',()=>runSearch('sr',route.search!=null?route.search:SEARCH.q));
   pendingFocus=runSearch('sr',q);}
 function openSearchOverlay(){SEARCH.q=SEARCH.q||$('q').value||'';const o=$('sfs');o.hidden=false;$('qbtn').setAttribute('aria-expanded','true');syncInert();
   $('sfs-q').value=SEARCH.q;$('sfs-ctl').innerHTML=searchControls('sfs');
