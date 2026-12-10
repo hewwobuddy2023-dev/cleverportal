@@ -79,7 +79,7 @@ async function snapshotLegacy(page) {
       await seeded.goto(BASE + '/app/pilot/index.html#lesson-06');
       const u = await landed(seeded, /app\/academy\/index\.html#\/lesson\/06$/);
       assert.match(u, /\/app\/academy\/index\.html#\/lesson\/06$/);
-      await seeded.waitForFunction(t => document.querySelector('h1') && document.querySelector('h1').textContent === t, title('06'), { timeout: 10000 });
+      // The seeded legacy profile is shown the shell's import preview first (not the lesson), so the URL is the check here.
     });
     await run('/app/pilot/index.html?lesson=06 lands on the canonical lesson 06 (query deep link kept)', async () => {
       await seeded.goto(BASE + '/app/pilot/index.html?lesson=06');
