@@ -71,7 +71,7 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 - Evidence: app/academy/shell.js welcome page has an optional "Optional audio check" button that plays a labelled synthetic diagnostic tone only after a tap, and "Skip for now". tests/browser/shell-welcome.cjs: no AudioContext before the tap (contextsCreated 0); skip path creates no context and Home offers Continue to lesson 06; no autoplay.
 - Not done: the check does not reuse earcheck.js calibration. D-4 is undecided, so no exercise is made audible yet.
 
-### T-14 Mobile outline and notes as sheets with focus return (A2.9)  [OPEN]
+### T-14 Mobile outline and notes as sheets with focus return (A2.9)  [DONE (outline and notes sheets; focus return, inert background incl. notes sheet; shell-mobile.cjs, shell-inert.cjs)]
 - Owner: shell. Files: app/academy/shell.js, app/academy/index.html (CSS for the sheet), app/academy/lesson-view.js.
 - Current: outline is an accordion; no role=dialog, no sheet, no Escape handling for the outline. Not started.
 - Acceptance: browser test at 390 and 320: open, tab cycles inside, Escape closes, focus returns to the trigger; no horizontal overflow.
@@ -99,7 +99,7 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 
 ## P1
 
-### T-19 Audio copy audit for the pilot (A4.1)  [OPEN]
+### T-19 Audio copy audit for the pilot (A4.1)  [PARTIAL (manifest labels inventoried and tested; music.js and classroom copy not yet inventoried, see AUDIT-R4.md)]
 - Owner: audio (copy only). Files: app/pilot/index.html and content/pilot copy (text only), app/audio/manifest.json (labels only).
 - Current: pilot-audio.test checks pilot labels do not claim authenticity, genre or dembow. No written inventory of each visible audio label exists in docs/academy or the journal.
 - Remaining: text inventory of every visible audio label in app/pilot and content/pilot, with its role, recorded in the journal.

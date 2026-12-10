@@ -35,7 +35,7 @@ async function openLesson(p,id){await p.goto(U+'#/lesson/'+id);await p.waitForSe
 
   await run('reopening restores the saved stage and scroll, even without the stage key kept by the shell',async()=>{
     const saved=await cursorOf(p,'06');
-    await p.evaluate(()=>localStorage.removeItem('academy-cursor:02'));
+    await p.evaluate(()=>localStorage.removeItem('academy-cursor:06'));
     await p.goto(U+'#/lesson/06');await p.reload();await p.waitForSelector('#lesson-h');await p.waitForSelector('.stages button[data-s=try][aria-current="true"]');
     await p.waitForTimeout(300);
     assert.ok(Math.abs((await scrollY(p))-saved.scroll)<=2,'scroll restored to '+(await scrollY(p))+', saved '+saved.scroll);});

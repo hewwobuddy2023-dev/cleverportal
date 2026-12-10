@@ -6,7 +6,7 @@
 //   B. Score Lab result and receipt (labkit harness): Score writes the result into the polite results region, and Submit writes
 //      the receipt notice into the polite notice region. Focus stays on the Submit button (no focus move mid-edit).
 //   C. Score Lab meter limit (lesson 06 Score Lab, app/scorelab/scorelab.js): when the Master meter goes above 0 dBFS, the limit
-//      is announced in a live region. Not implemented at the time of writing: this check fails until it is.
+//      is announced in a live region (implemented in refreshLive on the transition across 0 dBFS).
 // Needs playwright + static server on :8124 from repo root (python3 -m http.server 8124 --bind 127.0.0.1).
 // Run: NODE_PATH=$(npm root -g) node tests/browser/announcements.cjs
 const assert = require('node:assert/strict');const {chromium}=require('playwright');

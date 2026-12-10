@@ -31,6 +31,8 @@ function progress(x,s){s=s||emptyState();
   const attempts=new Set(s.evidence.map(e=>e.origin+'|'+e.attemptId)).size;
   return{required:sum(true),elective:sum(false),stages,counts:{evidence:s.evidence.length,attempts,drafts:Object.keys(s.drafts).length,notes:s.notes.length,bookmarks:s.bookmarks.length,archive:s.archive.length,methods}};}
 
+/* Another tab's write must not wipe what the learner is typing here: skip the redraw while a field in this panel has focus. */
+function typingIn(el){const a=typeof document!=='undefined'&&document.activeElement;return !!(a&&el&&el.contains&&el.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));}
 /* ---------- import preview (never writes the real storage) ---------- */
 /* Save-path messages (notes, bookmarks). A failed save never leaves a partial write behind. */
 const SAVE_REASONS={quota:'This browser has no room left to save. Nothing was changed.',conflict:'Your progress changed in another tab. Try again.','canonical-corrupt':'Your saved progress could not be read, so nothing was saved.','staging-invalid':'The save could not be verified, so nothing was saved.','promote-readback-failed':'The save could not be confirmed, so nothing was saved.','write-error':'The browser refused the save. Nothing was changed.'};
@@ -169,7 +171,7 @@ function mountProgress(el,o){const x=ctxOf(o);let pending=null;let musicInfo=nul
     el.appendChild(root);}
   let gone=false;
   /* another tab wrote progress: re-render from storage (the write path already re-reads before it writes) */
-  const unsub=AS.onCanonicalChange(winOf(o),x.st,()=>{if(!gone)render();});
+  const unsub=AS.onCanonicalChange(winOf(o),x.st,()=>{if(!gone&&!typingIn(el))render();});
   render();
   readMusicMetadata(idbOf(o)).then(i=>{musicInfo=i;if(!gone)render();});
   return{refresh:render,destroy:()=>{gone=true;unsub();el.textContent='';}};}
@@ -212,7 +214,7 @@ function mountNotes(el,o){const x=ctxOf(o);let filter='';const known=new Set(x.i
     root.appendChild(h('p',{class:'obj',text:'These items point at lessons or targets that are not in the current course. They are kept safely and never deleted automatically, but they cannot be linked.'}));
     root.appendChild(items.length?h('ul',{class:'res',id:'nt-unresolved'},items.map(i=>h('li',null,[h('span',{class:'pill',text:i.what}),' ',h('b',{text:i.where}),h('div',{class:'obj',text:i.why}),i.text?h('div',{style:'white-space:pre-wrap',text:i.text.length>300?i.text.slice(0,300)+'…':i.text}):null]))):h('p',{id:'nt-unresolved',class:'obj',text:'None.'}));
     root.appendChild(live);el.appendChild(root);}
-  const unsub=AS.onCanonicalChange(winOf(o),x.st,()=>{if(!gone)render();});let gone=false;
+  const unsub=AS.onCanonicalChange(winOf(o),x.st,()=>{if(!gone&&!typingIn(el))render();});let gone=false;
   render();return{refresh:render,destroy:()=>{gone=true;unsub();el.textContent='';}};}
 
 return{mountProgress,mountNotes,progress,previewImport,applyImport,snapshotsOf,makeBookmark,addBookmark,updateBookmark,deleteBookmark,setBookmarkCursor,lessonCursor,MemStorage,ctxOf,readMusicMetadata,exportMusicMetadata,saveMsg,REASONS};

@@ -22,8 +22,11 @@ function openSheet(o){
   const sh=document.createElement('section');sh.className='sheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label',o.label);
   const close=document.createElement('button');close.type='button';close.className='ghost';close.textContent='Close';
   const body=document.createElement('div');sh.appendChild(close);sh.appendChild(body);o.build(body);document.body.appendChild(sh);
+  // The page behind a modal sheet must not be reachable (N3): inert every other body child, and restore only what this sheet changed.
+  const held=[...document.body.children].filter(n=>n!==sh&&!n.inert&&!/^(SCRIPT|STYLE)$/.test(n.tagName)&&!n.hasAttribute('aria-live'));
+  held.forEach(n=>{n.inert=true;n.setAttribute('inert','');});
   let done=false;
-  const fin=()=>{if(done)return;done=true;document.removeEventListener('keydown',key,true);sh.remove();if(o.trigger&&o.trigger.isConnected)o.trigger.focus();};
+  const fin=()=>{if(done)return;done=true;document.removeEventListener('keydown',key,true);sh.remove();held.forEach(n=>{n.inert=false;n.removeAttribute('inert');});if(o.trigger&&o.trigger.isConnected)o.trigger.focus();};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();fin();return;}if(e.key!=='Tab')return;
     const f=sheetFocusables(sh);if(!f.length)return;const i=f.indexOf(document.activeElement);
     const n=e.shiftKey?(i<=0?f[f.length-1]:f[i-1]):(i<0||i>=f.length-1?f[0]:f[i+1]);e.preventDefault();n.focus();};

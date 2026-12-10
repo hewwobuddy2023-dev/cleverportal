@@ -265,7 +265,7 @@ function bindSearchControls(p,onChange){const st_=$(p+'-stage'),mt=$(p+'-match')
   st_.onchange=()=>{SEARCH.stage=st_.value;onChange();};mt.onchange=()=>{SEARCH.match=mt.value;onChange();};
   document.querySelectorAll('input[name="'+p+'-track"]').forEach(r=>r.onchange=()=>{if(r.checked){SEARCH.track=r.value;onChange();}});
   document.querySelectorAll('input[name="'+p+'-scope"]').forEach(r=>r.onchange=()=>{if(r.checked){SEARCH.scope=r.value;syncScopeFacets(p);onChange();}});
-  syncScopeFacets(p);}
+  if(p==='sfs')syncScopeFacets(p);}
 /* Renders the results into prefix-res and the count into prefix-count. Returns the link to restore focus to, if any. */
 function runSearch(p,q){const res=$(p+'-res'),cnt=$(p+'-count');if(!res||!cnt)return null;
   if(!String(q).trim()){res.innerHTML='';cnt.textContent='Type a term, for example “EQ”, “sidechain” or “chord”.';return null;}

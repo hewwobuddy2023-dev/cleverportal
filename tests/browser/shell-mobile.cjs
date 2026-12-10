@@ -69,8 +69,11 @@ const PREFS = JSON.stringify({ schema: 1, experience: '', welcome: 'done' });
           assert.ok(await inside(p, '.sheet'), 'Tab ' + (i + 1) + ' stays inside the notes sheet');
         }
         assert.equal(await overflow(p), 0, 'no horizontal overflow with the notes sheet open at ' + width);
+        assert.equal(await p.evaluate(() => document.getElementById('main').closest('[inert]') !== null), true, 'page behind the notes sheet is inert');
+        assert.equal(await p.evaluate(() => !document.getElementById('announce').closest('[inert]')), true, 'live region stays announceable');
         await p.keyboard.press('Escape');
         await p.waitForFunction(() => !document.querySelector('.sheet'));
+        assert.equal(await p.evaluate(() => document.querySelectorAll('[inert]').length), 0, 'inert removed when the notes sheet closes');
         assert.equal(await active(p), 'notes-open', 'focus returns to the Notes trigger');
         await p.close();
       });
