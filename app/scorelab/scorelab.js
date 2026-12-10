@@ -435,12 +435,15 @@
       return st;
     }
     // Updates numeric meter text, stale badge and rail without rebuilding (keeps slider focus).
+    var lastOver = false;
     function refreshLive() {
       var s = S(), sec; try { sec = meterSection(); } catch (e) { sec = null; }
       var g = function (id) { return doc.getElementById(id); }, set = function (id, t) { var n = g(id); if (n) n.textContent = t; };
       if (sec) {
         for (var k = 1; k <= f().insertCount; k++) { var d = sec.inserts[k]; set('sl-peak-' + k, ' peak ' + fmt(d)); var m = g('sl-meter-' + k); if (m) m.value = d === NEG ? -60 : clamp(d, -60, 6); set('sl-gain-' + k, ' ' + s.inserts[k].gainDb + ' dB '); }
         set('sl-peak-master', ' peak ' + fmt(sec.master)); set('sl-gain-master', ' ' + s.master.gainDb + ' dB '); var mm = g('sl-meter-master'); if (mm) mm.value = sec.master === NEG ? -60 : clamp(sec.master, -60, 6);
+        var over = sec.master !== NEG && sec.master > 0;
+        if (over !== lastOver) { lastOver = over; setNotice(over ? 'Warning: the Master is over its 0 dBFS limit, peak ' + fmt(sec.master) + '.' : 'The Master is back under its 0 dBFS limit.'); }
         set('sl-channels', f().channels.map(function (c) { var x = sec.channels[c.name]; return c.name + ' on ' + (x.insert ? 'insert ' + x.insert : 'no insert') + ': ' + fmt(x.level); }).join(' | '));
       } else set('sl-channels', 'Meters unavailable: the pattern or insert state could not be rendered.');
       var sb = g('sl-stale'); if (sb) sb.textContent = stale() ? 'STALE: edited after scoring (scored revision ' + sess.lastScoredRevision + ', now ' + s.revision + ')' : '';
