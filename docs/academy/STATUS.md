@@ -63,3 +63,9 @@ This is a static site. Everything runs in the learner's browser, and the learner
 ## Decision recorded: exam item metadata not yet wired into shell signatures
 `ExamView.bankSignature(stage,lessons,itemMeta)` supports item version/approval (T-07) but the shell intentionally still calls it without itemMeta: adding the suffix would change every existing exam signature and stale learners' saved passes. Wire it together with a one-time recheck/migration decision when an item approval workflow exists (all items are currently 'unreviewed', X-15).
 Decision D-2: balance Score Lab attached to lesson 41.
+
+## Checkpoint 2026-12-10 (R3 fixes)
+- Remote `claude/academy-slice` verified at `9c31c30` (provisional exam gate, inert background for sheets, pilot deep-link redirect).
+- Full run before push: all `tests/*.test.js`, `tests/run.js` and every `tests/browser/*.cjs` finished with no FAIL lines.
+- Not deployed or merged to main. Preview locally with `python3 -m http.server 8124` and open `/app/academy/`.
+- Remaining backlog is blocked on content approval (T-02, T-08, X-15), decisions D-1/D-3/D-4, or external devices and listening review. See BACKLOG.md.
