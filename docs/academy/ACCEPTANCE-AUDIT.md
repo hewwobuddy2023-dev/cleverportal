@@ -309,3 +309,6 @@ Notes for the owner:
 - Line numbers were read at HEAD `19a5f85`; they may move again.
 - No Work ZIP inspected (X-13). No physical devices or screen readers.
 - The branch moved during this review (`ebcaf2e` to `19a5f85`); another session committed in that window.
+
+## Addendum 2026-12-10 (after REVIEW-R5)
+Rows that read stale-low in the table above: T-21 now has its UI (Welcome tone controls, `audio-ui.cjs`); A4.4 is covered by `audio-shell-measure.cjs`; draft persistence (A7.5) by `search-back-and-draft.cjs`; search text-lesson segments are indexed (A7.2 stays OPEN: real transcripts do not exist); `search.test.js` has 39 passes. REVIEW-R5 found no High defects; its M1-M3 are fixed (search page refresh when video text arrives, no overlay rebuild while a result has focus, ranking assertion added). Remaining lows (L1-L5) are recorded in REVIEW-R5.md.

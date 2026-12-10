@@ -226,6 +226,7 @@ t('video hit keeps the same item keys as a lesson hit (no extra fields)', () => 
 t('body text outranks a video-only match; ordinary queries keep their results when video is added', () => {
   const before = s.query('bass', { limit: 100 }).map(x => x.lessonId + x.matchedOn), after = sv.query('bass', { limit: 100 }).map(x => x.lessonId + x.matchedOn);
   assert.deepStrictEqual(after, before);
+  const vb = sv.query('bass', { limit: 100 }); assert.ok(vb.length > 0 && vb.every(x => x.matchedOn !== 'video' || !s.query('bass', { limit: 100 }).some(y => y.lessonId === x.lessonId)), 'a lesson with a body match is not relabelled as video');
   assert.ok(sv.query('fader', { limit: 100 }).some(x => x.lessonId === '06' && x.matchedOn === 'video'));
 });
 t('answers, options and explanations are never indexed', () => {
