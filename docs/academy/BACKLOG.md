@@ -213,3 +213,7 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 - X-13 Original Work ZIP: private and not supplied; not inspected.
 - X-14 Research gaps owned by Work/HQ (evidence screenshots, FL native validation, wireframe fidelity).
 - X-15 Content approval for new items (T-02, T-07, T-08, T-35). Authoring of approved items needs a human approver; "unreviewed" items are not approved content.
+
+### T-27 note (2026-12-10, Haiku trial, reverted)
+- A trial added 15 lecture-derived terms (lessons 18, 29, 33, 41, 42, 46, 61, 65, 66, 69, 70), lifting coverage 40 to 51 of 72. It was NOT kept: course.test.js deliberately pins coverage to what the strict generator rule (`<Term> is|are|means|refers to`) supports, and a rebuild via build-course.mjs would drop the entries.
+- To raise coverage: decide whether looser definition verbs are acceptable, change the generator regex and the pins together, then rebuild. Lesson 10 has six defined terms in content/pilot lessons.json (not curriculum.json). 20 lessons have no defining sentence at all and need authored content (X-15).
