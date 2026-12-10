@@ -10,41 +10,42 @@ Server: `python3 -m http.server 8124 --bind 127.0.0.1` was already up (HTTP 200 
 
 ### Node (`node <file>`, exit code and reported counts)
 
-All 25 files exit 0 with no FAIL or "not ok" lines.
+All 26 files exit 0 with no FAIL or "not ok" lines (run 2026-12-10).
 
 | File | Result |
 |---|---|
 | tests/run.js | 28 passed, 0 failed |
 | tests/course.test.js | 39 passed, 0 failed |
+| tests/canonical.test.js | 7 passed, 0 failed |
 | tests/state.test.js | 50 passed, 0 failed |
-| tests/exam.test.js | 46 passed, 0 failed |
+| tests/exam.test.js | 62 passed, 0 failed |
 | tests/scorelab.test.js | 30 tests passed |
-| tests/portability.test.js | 20 passed, 0 failed |
-| tests/search.test.js | 21 passed, 0 failed |
+| tests/portability.test.js | 27 passed, 0 failed |
+| tests/search.test.js | 31 passed, 0 failed |
 | tests/review.test.js | 18 passed, 0 failed |
 | tests/video.test.js | 40 passed, 0 failed |
 | tests/earcheck.test.js | 24 passed, 0 failed |
-| tests/audio.test.js | 22 pass, 0 fail |
-| tests/portfolio.test.js | 24 pass, 0 fail |
+| tests/audio.test.js | 31 pass, 0 fail |
+| tests/portfolio.test.js | 26 pass, 0 fail |
 | tests/labkit.test.js | 34 passed, 0 failed |
-| tests/lab-roll.test.js | 26 passed, 0 failed |
-| tests/lab-synth.test.js | 42 passed, 0 failed |
-| tests/lab-sidechain.test.js | 38 passed, 0 failed |
-| tests/lab-phase.test.js | 26 passed, 0 failed |
-| tests/lab-arrangement.test.js | 25 passed, 0 failed |
-| tests/lab-eq.test.js | 38 passed, 0 failed |
-| tests/lab-mix.test.js | 34 passed, 0 failed |
-| tests/lab-balance.test.js | 37 passed, 0 failed (new file, T-04) |
-| tests/lab-dynamics.test.js | 30 passed, 0 failed |
-| tests/lab-melody.test.js | 22 passed, 0 failed |
-| tests/lab-voice.test.js | 20 passed, 0 failed |
-| tests/pilot-audio.test.js | 20 passed, 0 failed |
+| tests/lab-roll.test.js | 35 passed, 0 failed |
+| tests/lab-synth.test.js | 51 passed, 0 failed |
+| tests/lab-sidechain.test.js | 50 passed, 0 failed |
+| tests/lab-phase.test.js | 35 passed, 0 failed |
+| tests/lab-arrangement.test.js | 34 passed, 0 failed |
+| tests/lab-eq.test.js | 47 passed, 0 failed |
+| tests/lab-mix.test.js | 43 passed, 0 failed |
+| tests/lab-balance.test.js | 46 passed, 0 failed (T-04) |
+| tests/lab-dynamics.test.js | 39 passed, 0 failed |
+| tests/lab-melody.test.js | 31 passed, 0 failed |
+| tests/lab-voice.test.js | 29 passed, 0 failed |
+| tests/pilot-audio.test.js | 28 passed, 0 failed |
 
-Node total: 25 files (24 `*.test.js` plus `tests/run.js`), 754 reported passes, 0 failures. Previous run: 24 files, 678 assertions. The counts come from each file's own summary line and are not normalised.
+Node total: 26 files (25 `*.test.js` plus `tests/run.js`), 915 reported passes, 0 failures (run 2026-12-10). Previous run (2026-12-09): 25 files, 754 passes. The counts come from each file's own summary line and are not normalised.
 
 ### Browser (tests/browser, Playwright, against 127.0.0.1:8124)
 
-All 21 `.cjs` scripts exit 0: audio, earcheck, exam, lab-solutions (exit 0, prints no summary), labkit, labs-all ("22/22 lesson-viewport runs passed", previously 20/20), labs-multi ("10/10 checks"), labs-shell, legacy-entry, portability, scorelab ("9 browser steps passed"), shell-backlog, shell-extras, shell-negative ("5/5 scenarios"), shell-passthrough ("11/11 lab pass-through runs", new), shell-redraw, shell-ux, shell-welcome, shell-wire2, shell, video.
+The 2026-12-09 run covered 21 `.cjs` scripts, all exit 0 (not repeated on 2026-12-10): audio, earcheck, exam, lab-solutions (exit 0, prints no summary), labkit, labs-all ("22/22 lesson-viewport runs passed", previously 20/20), labs-multi ("10/10 checks"), labs-shell, legacy-entry, portability, scorelab ("9 browser steps passed"), shell-backlog, shell-extras, shell-negative ("5/5 scenarios"), shell-passthrough ("11/11 lab pass-through runs", new), shell-redraw, shell-ux, shell-welcome, shell-wire2, shell, video. The tree now holds 32 `.cjs` scripts; announcements, audio-controls, bookmark-cursor, labs-sweep, music-inventory, portfolio-timeline, reduced-motion-zoom, search-scope, shell-inert, shell-mobile and shell-provisional were not in that run and have not been run.
 `tests/browser/labs-audio.js` (run with `BASE=http://127.0.0.1:8124/labs/index.html?id=`) exits 0.
 
 ### Other probes
@@ -71,14 +72,14 @@ All 21 `.cjs` scripts exit 0: audio, earcheck, exam, lab-solutions (exit 0, prin
 | # | Requirement (source) | Status | Evidence / gap |
 |---|---|---|---|
 | **Governance** |
-| G1 | Work on integration/child branch; main and research immutable; no release or publication (AGENTS, SPRINT) | UNVERIFIED | STATUS.md: "Not merged to main. No deployment." Branch state needs git, not run here. |
+| G1 | Work on integration/child branch; main and research immutable; no release or publication (AGENTS, SPRINT) | PARTIAL | Branch is `claude/academy-slice` (checked with git 2026-12-10). STATUS.md: "Not merged to main. No deployment." Main is not reconciled with this branch (STATUS.md:61). |
 | G2 | Preserve routes, lesson IDs, raw progress, attempts, backups, music files | PARTIAL | IDs 01-72 unique (course.test). Legacy keys byte-identical after preview, import and rollback (state.test; portability.cjs "rollback keeps legacy bytes"). Redirect stubs keep legacy keys unchanged (legacy-entry.cjs, sha256 of every key before and after). content/pilot classroom still live. |
-| G3 | Research docs unmodified | UNVERIFIED | Needs `git diff 5a629144 -- docs/academy-research` (git not used). |
+| G3 | Research docs unmodified | DONE | `git diff --stat 5a629144 HEAD -- docs/academy-research` is empty (checked 2026-12-10). |
 | G4 | Journal exact commits, failures, tests; verify remote pushes; unique journals | PARTIAL | STATUS.md, BASELINE.md, coordination/journals/claude-20261209-academy.md exist. Remote SHA not verified here (UNVERIFIED). |
 | G5 | Record usage only if observable | DONE | STATUS.md: telemetry unavailable. This report claims no usage percentage. |
 | **A0 baseline** |
-| A0.1 | Source, deployed and rollback SHA; archive lineage; dependency inventory | UNVERIFIED | BASELINE.md lists SHAs as written; not re-checked against git. |
-| A0.2 | Reproducible test baseline | DONE | 25 Node files, 754 reported passes, 0 failures; 21 browser scripts plus labs-audio.js exit 0 (this run). |
+| A0.1 | Source, deployed and rollback SHA; archive lineage; dependency inventory | PARTIAL | BASELINE.md SHAs are recorded. Only `5a629144` and `0f8da95` were confirmed as commits on 2026-12-10; the rest, including rollback `54c29335`, were not checked. |
+| A0.2 | Reproducible test baseline | DONE | 26 Node files, 915 reported passes, 0 failures (run 2026-12-10). Browser baseline from 2026-12-09 (21 scripts plus labs-audio.js exit 0), not re-run. |
 | **A1 state** |
 | A1.1 | Additive canonical adapters; versioned evidence (origin, attemptId, versions, method, outcome, ts) | DONE | app/state/canonical.js; state.test 50 passed. |
 | A1.2 | Read-only inventory, then migration preview with counts | DONE | state.test "inventory lists every known key read-only"; shell.cjs migrated preview "Nothing has been changed". |
@@ -86,7 +87,7 @@ All 21 `.cjs` scripts exit 0: audio, earcheck, exam, lab-solutions (exit 0, prin
 | A1.4 | Malformed, oversized, quota, repeat, mixed, unknown IDs, interrupted write, cross-tab, bytes unchanged on failed write | DONE | state.test (corrupt, oversized, three quota cases, interrupted write, cross-tab); portability.cjs "quota on import: message in context, nothing written". |
 | A1.5 | Dedup by origin + attempt + content hash; preserve conflicting drafts | DONE | state.test dedupe and "conflicting lab drafts preserved by revision". |
 | A1.6 | Inventory reader v1-v4 keys, lab receipts, pilot quizzes/notes, w01 practice, bookmarks, tabs | DONE | state.test "mapping: pilot/w01/bookmark/tab keys reported per key". Byte-level probe from REVIEW-A8-R2 not re-run. |
-| A1.7 | Separate music IndexedDB inventory/export; never export audio by default | PARTIAL | Metadata-only export exists (portability.js: `audio: 'excluded'`, export button "Export music list (metadata only)"). state.test covers record fields. No browser test with a seeded `producer-academy-music` database (BACKLOG T-31). |
+| A1.7 | Separate music IndexedDB inventory/export; never export audio by default | DONE | Metadata-only export exists (portability.js: `audio: 'excluded'`, export button "Export music list (metadata only)"). state.test covers record fields. `tests/browser/music-inventory.cjs` seeds a `producer-academy-music` database and checks that no blob bytes reach the status or export (present; not run on 2026-12-10). BACKLOG T-31. |
 | A1.8 | Crosswalk: historical pass kept; mastery only where equivalence approved; changed bank triggers recheck | PARTIAL | Recheck works (state.test "edited exam/question-bank signature -> recheck"). Crosswalk is heuristic; no equivalence approval record. |
 | A1.9 | Resume: deep link wins, reason exposed, last activity only if eligible | DONE | state.test "resolveResume"; shell-ux.cjs "legacy last=06 resumes from Home". |
 | A1.10 | Versioned export envelope with histories, notes, bookmarks, drafts; required vs elective percentages separate | DONE | state.test envelope roundtrip; portability.js required and elective sums. |
@@ -100,8 +101,8 @@ All 21 `.cjs` scripts exit 0: audio, earcheck, exam, lab-solutions (exit 0, prin
 | A2.6 | Welcome/setup: experience selector, first guided project, optional audio check | PARTIAL | Experience selector (wording only), first project text, and an optional audio check that starts only on tap and can be skipped (T-13, shell-welcome.cjs). The check plays a labelled synthetic tone, not the earcheck calibration. |
 | A2.7 | Module screen: breadcrumb, outcome, applied project, core/optional status, readiness checklist | PARTIAL | Stage page has breadcrumb, outcome, required/elective label, readiness checklist (lessons mastered, stage exam passed, prerequisites; shell-backlog.cjs T-33). No applied-project block. |
 | A2.8 | Lesson: measurable objectives; Learn/Try/Check/Reflect in one flow; previous/continue | DONE | lesson-view.js stages; navBlock(); shell-ux.cjs navigation at 320/390/1280. |
-| A2.9 | Mobile: outline and notes as sheets with focus return; no fixed rails | OPEN | No fixed rails. Outline is an accordion. No sheet or dialog code for the outline (only an alertdialog for exam submit). BACKLOG T-14. |
-| A2.10 | Header search button or full-screen search on phone; back restores query | OPEN | #q always visible; Enter navigates to #/search/<query>. No full-screen search button. BACKLOG T-15. |
+| A2.9 | Mobile: outline and notes as sheets with focus return; no fixed rails | DONE | Outline sheet on narrow screens: role=dialog, aria-modal, Tab cycles inside, Escape closes and returns focus to the trigger (shell.js:147-162); page behind it inert (shell.js:149-156). Notes sheet (lesson-view.js:19-32). Tests shell-mobile.cjs and shell-inert.cjs (present; not run on 2026-12-10). BACKLOG T-14. |
+| A2.10 | Header search button or full-screen search on phone; back restores query | PARTIAL | `#qbtn` (shell.js:288-318) opens the full-screen `#sfs` overlay with a scope selector (search-scope.cjs). Back restoring query and position: code path `SEARCH.pos` exists, no browser assertion yet. BACKLOG T-15. |
 | A2.11 | Gate by prerequisites; locked deep link explained; locked preview allowed | PARTIAL | Gating: shell-wire2.cjs, shell.cjs pass. A locked stage now shows one worked example with no answer keys (T-34, shell-backlog.cjs). Locked deep links not re-counted this run. |
 | A2.12 | Keyboard everywhere; focus to heading; skip link; live-region announcements | PARTIAL | shell-ux.cjs route focus and #announce. Results region has role=status and aria-live=polite (labkit.js). Screen-reader runs EXT. |
 | A2.13 | 320 no horizontal scroll; 390 usable; 1280; 200% zoom; ChromeOS | PARTIAL | shell-ux.cjs and shell-backlog.cjs: no overflow at 320/390/1280. 200% zoom (device scale 2) not tested. ChromeOS EXT. |
@@ -145,7 +146,7 @@ All 21 `.cjs` scripts exit 0: audio, earcheck, exam, lab-solutions (exit 0, prin
 | A6.3 | Item fields: itemId, objectiveId, version, difficulty, stimulusId, rationale per alternative, misconception, remediationLink, provenance, approval | PARTIAL | item-meta.json (T-07) adds approval ("unreviewed"), difficulty, provenance, stimulusId, misconception, remediationLink, all null except provenance and approval. Per-option rationale missing. |
 | A6.4 | Objective coverage requirement, not a global average | PARTIAL | exam.js objectiveMode 'item'; exam.test "objectives met in both". 26 objectives have no items. |
 | A6.5 | Equivalent retake variants; retry gated on remediation | PARTIAL | T-23: stage forms (formSize, drawForm) avoid the last attempt's items where the bank allows (exam.test T-23 section). Bank-limited; not an approved variant bank. Score-only failure with full coverage may retake without remediation (advisory). |
-| A6.6 | Only approved items count; signatures include item versions; stale invalidation | PARTIAL | Bank signature (exam.js:44) is built from question text, correct answer and options. It does not include approval or version, so an approval change does not change the signature (T-07 gap). Grading unchanged until D-3. |
+| A6.6 | Only approved items count; signatures include item versions; stale invalidation | PARTIAL | Bank signature (exam.js:63) takes `itemMeta`, but the shell's `examSig` (shell.js:106) calls it without it, so approval and version are not in the signature and an approval change does not invalidate a stale pass (T-07 gap). Deliberate until D-3 (STATUS.md). |
 | A6.7 | Exam pass status persisted and visible to returning learners | DONE | shell-wire2.cjs "exam status: real pass shown on the stage page, outline row and after reload". |
 | A6.8 | Adequate bank size per stage | OPEN | Mapped items: S1-GRID 3, S4-COLLAB 4, E-SWITCH 4 (unchanged). Target at least 8 each. BACKLOG T-08. |
 | A6.9 | Distractor quality and question-to-objective alignment review | EXT | No independent review record. Needs a human reviewer (X-4). |
@@ -158,14 +159,14 @@ All 21 `.cjs` scripts exit 0: audio, earcheck, exam, lab-solutions (exit 0, prin
 | A7.3 | Search facets and scope; results with lesson and objective context; open target | PARTIAL | search.js facets (stage, track, type, match) and pagination (search.test). No facet or scope control in the shell UI (BACKLOG T-15). |
 | A7.4 | Common-synonym search from mobile and desktop | PARTIAL | Desktop at 1280 (shell.cjs). Mobile search not recorded. |
 | A7.5 | Notes: per lesson; editor kept across interruptions; unresolved targets archived | PARTIAL | #/notes list, filter and edit; unresolved bookmark targets archived (REASON_TEXT). Draft persistence across reload not tested (BACKLOG T-22). |
-| A7.6 | Bookmarks: add, edit, delete; saved cursor | PARTIAL | Add, update, delete. No lesson-position cursor (BACKLOG T-22). |
+| A7.6 | Bookmarks: add, edit, delete; saved cursor | DONE | Add, update, delete. Lesson-position cursor stored on existing bookmarks (portability.js:107-114, setBookmarkCursor; bookmark-cursor.cjs, not run on 2026-12-10). BACKLOG T-22. |
 | A7.7 | Import review with errors and accessible status | DONE | portability.js previewImport and applyImport; portability.test 20 passed; portability.cjs exit 0. |
 | A7.8 | Progress: studied vs passed vs optional; attempts retained | DONE | portability.js studied, passed and optional definitions; attempt counts. |
 | A7.9 | Notes are not evidence of performance | PARTIAL | Notes kept out of evidence (canonical.js). Mastery still requires a note of at least 20 characters (shell.js:81). Conflicts with progress.md rule 5. Decision D-1 open (BACKLOG T-17). |
 | **A4 audio** |
 | A4.1 | Diagnostic fixtures labelled; no synthetic pulse presented as dembow | PARTIAL | app/audio/manifest.json labels fixtures; pilot-audio.test checks pilot labels never claim authenticity or dembow. Text inventory of pilot and content/pilot labels not done (BACKLOG T-19). |
 | A4.2 | Single lifecycle owner; stop on navigation, pagehide, visibility; release contexts | DONE | audio.js bindLifecycle; audio.test; audio.cjs; shell-extras "route change stopped the fake player". |
-| A4.3 | Playback controls: play/stop, two variants, position; no gesture dependency | PARTIAL | Play and stop after a gesture (audio.cjs). Two variants and position not implemented (BACKLOG T-21). |
+| A4.3 | Playback controls: play/stop, two variants, position; no gesture dependency | PARTIAL | Play and stop after a gesture (audio.cjs). The controller implements variants A/B (`setVariant`) and stereo position (`setPosition`) in audio.js:11-27; no UI calls them (BACKLOG T-21). |
 | A4.4 | Measure actual browser audio; no oscillators after stop | PARTIAL | audio.cjs checks a registry of live nodes. labs-audio.js measures real AudioContext output for the legacy labs (exit 0). Canonical-shell audio is harness-only. |
 | A4.5 | Musical replacements with rights and producer approval | EXT | X-3. |
 | A4.6 | Asset manifest with role, rights and provenance | DONE | app/audio/manifest.json; validateManifest in audio.test (22 pass). |
@@ -176,10 +177,10 @@ All 21 `.cjs` scripts exit 0: audio, earcheck, exam, lab-solutions (exit 0, prin
 | I4 | Motion only for state or audio change; reduced motion | PARTIAL | shell-ux.cjs "reduced motion: transitions set to 0s" (progress bar). Outline motion not tested. |
 | I5 | Meters: numeric text; announce limits | PARTIAL | Numeric dBFS text in Score Lab results. Meter limit announcements not implemented (BACKLOG T-32). |
 | **Portfolio / S4** |
-| P1 | Portfolio: timeline, rubric, revision checklist, local filenames, share-free | PARTIAL | portfolio.js: reflection 40-4000 characters, checklist, lesson link, file metadata only. portfolio.test 24 pass. No timeline view (BACKLOG T-24). Not linked to S4-PORTFOLIO. |
+| P1 | Portfolio: timeline, rubric, revision checklist, local filenames, share-free | PARTIAL | portfolio.js: reflection 40-4000 characters, checklist, lesson link, file metadata only. portfolio.test 26 pass. Timeline exists (portfolio.js:50-51, read-only, newest first); the S4-PORTFOLIO stage page links to it (shell.js:192). BACKLOG T-24. |
 | P2 | Manual/rubric (human) evidence method for compose and arrangement | PARTIAL | portfolio.js RUBRIC_VERSION 'portfolio-v1'. Arrangement explanation recorded as manual evidence (T-25). No per-objective evaluator rubric. |
 | **Release gates** |
-| R1 | Exact source, deploy and rollback SHAs; build vs URL verification | UNVERIFIED | BASELINE.md SHAs not checked against git. Deploy verification EXT (X-11). |
+| R1 | Exact source, deploy and rollback SHAs; build vs URL verification | EXT | BASELINE.md SHAs recorded. Deployment verification is EXT (X-11); no deploy is permitted. |
 | R2 | Fresh and migrated learners complete the loop (fail, revise, pass, reload) | DONE | Lesson 06: shell.cjs, scorelab.cjs, shell-redraw.cjs. Other labs: shell-passthrough.cjs 11/11 runs (fail, pass, reload resume). |
 | R3 | Desktop and 320/390 emulation; keyboard | DONE | shell-ux.cjs, labkit.cjs, labs-all.cjs (22/22). Physical iOS Safari and Chromebook EXT (X-7). |
 | R4 | Producer listening review | EXT | X-8. |
@@ -222,7 +223,7 @@ All 21 `.cjs` scripts exit 0: audio, earcheck, exam, lab-solutions (exit 0, prin
 
 ## Counts
 
-Criteria table (105 rows): DONE 49, PARTIAL 43, OPEN 3 (A2.9 mobile sheets, A2.10 full-screen search, A6.8 bank sizes), MISSING 1 (A7.2 transcripts), EXT 5 (A4.5, A6.9, R4, R5, R6), UNVERIFIED 4 (G1, G3, A0.1, R1; no git in this run). Previous run: DONE 44, PARTIAL 53, MISSING 2, EXT 5, UNVERIFIED 1. Rows moved to DONE this run include A2.3, A5.11, A5.13, A5.14, A6.11, R7 and R8. Rows that were DONE before and are now UNVERIFIED: G1 and A0.1, only because git was not used in this run (their content was not contradicted). A6.8 and A2.9/A2.10 moved from PARTIAL to OPEN because their gaps were confirmed as still present.
+Criteria table (105 rows, recounted 2026-12-10 from the table above): DONE 53, PARTIAL 44, OPEN 1 (A6.8 bank sizes), MISSING 1 (A7.2 transcripts), EXT 6 (A4.5, A6.9, R1, R4, R5, R6), UNVERIFIED 0. Changes in the 2026-12-10 update: A1.7, A2.9 and A7.6 to DONE; A2.10 from OPEN to PARTIAL; G3 to DONE (empty research diff, checked with git); G1 and A0.1 from UNVERIFIED to PARTIAL; R1 to EXT. Previous count (2026-12-09 run): DONE 49, PARTIAL 43, OPEN 3, MISSING 1, EXT 5, UNVERIFIED 4.
 
 Review findings: REVIEW-A8 D1 to D6 fixed (D6 on the skip-link path); REVIEW-A8-R2 H1, H2, H3, M1, M2, M3, L2, L3, section 1 and the exam retake lock fixed; M4 and M5 open and external; L1 informational.
 

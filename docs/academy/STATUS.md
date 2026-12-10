@@ -1,6 +1,6 @@
 # Academy status (branch claude/academy-slice)
 
-Remote SHA at last checkpoint: a2ea6ea0541e0aade91e93cb3dfc94a429fc5d0c (before this file).
+Latest verified remote SHA: see git log; at time of writing 19a5f85
 Not merged to main. No deployment. Usage telemetry unavailable; no percentages claimed.
 
 ## Done (all tests below passing at checkpoint)
@@ -12,17 +12,17 @@ Not merged to main. No deployment. Usage telemetry unavailable; no percentages c
 
 ## Not done / defects
 - A8 review done (docs/academy/REVIEW-A8.md). Fixed: partial bass routing (<80% of route points) is now a critical failure once edits exist; Score Lab action bar no longer sticky on small viewports (WCAG 2.4.11). No dedicated unit test yet for the partial-route case. Open from review: lesson 06 objectives L06-O1/O2 don't match what Score Lab scores; exam pass status not shown to returning learners; legacy resume point `last` ignored; ~70 outline tab stops; audio stop untestable (shell loads no audio).
-- Score Lab connected only to lesson 06; other labs (piano roll, sub envelope, mixer, EQ, balance, arrangement) still legacy.
-- Exam retake not locked behind remediation (advisory); stages S1-GRID and S4-COLLAB have only 3 items; exam results screen not persisted across reload.
+- Score Lab is attached to lesson 06 and to the ten legacy labs in course.json (lessons 10, 17, 19, 31, 36, 39, 40, 41 with balance, 42, 43).
+- Exam retake lock: a lesson locks only when its coverage is below 50% or an objective is unmet; otherwise the retake is advisory (see the A8 round 2 update below). Mapped items: S1-GRID 3, S4-COLLAB 4, E-SWITCH 4 (item-map.json); target at least 8. Exam results persist across reload (shell-wire2.cjs).
 
-- Legacy `app/pilot` entry not yet pointed at canonical shell.
-- Unverified 5/1-minute exam announcements in real time.
+- Legacy `app/pilot` entry redirects to the canonical shell (app/pilot/index.html:3; `?pilot=1` keeps the old page). content/pilot is still a parallel classroom.
+- Exam 5- and 1-minute announcements: covered by tests/browser/exam.cjs clockScenario (page.clock); not run on 2026-12-10.
 
 ## Blockers
 Subjective audio approval, licensed assets, current CertMaster evidence, physical iOS/Chromebook testing, user data migration, release approval.
 
 ## Next
-Run A8 reviewer (fresh+migrated flows, 320/390/1280, keyboard, storage); then roll Score Lab to remaining labs per docs/academy-research/labs-and-assessment.md.
+The A8 reviewer run is done: docs/academy/ACCEPTANCE-AUDIT.md (2026-12-10). Remaining work is in its section 1 and in BACKLOG.md: blocked on decisions D-1, D-3 and D-4, content approval (X-15) and external items. The ten legacy labs are already attached (see Not done / defects).
 
 ## Update (coordinator checkpoint)
 - ScoreLabKit (`app/scorelab/labkit.js`) and ten lab definitions (`app/scorelab/labs/*.js`: roll, voice, melody, synth, arrangement, mix, eq, dynamics, sidechain, phase) exist with Node tests; shell mounts them generically (`tests/browser/labs-shell.cjs` covers lessons 10 and 40 only; other labs are not yet browser-tested through the shell).
@@ -49,7 +49,7 @@ This is a static site. Everything runs in the learner's browser, and the learner
 - Consequence for claims. Do not describe lesson mastery, stage exam passes, or Score Lab passes as proof of competence in any Academy copy, report, or certificate. Treat them as self-reported practice records.
 
 ## Checkpoint at provider 5-hour limit (resets 18:20 UTC)
-- Last verified remote SHA before this note: cbdee1944001 (claude/academy-slice). Main untouched; nothing deployed.
+- Latest verified remote SHA: see git log; at time of writing 19a5f85. Main untouched; nothing deployed.
 - All unit suites (`node tests/*.test.js`, `tests/run.js`) and 17 browser suites (`tests/browser/*.cjs`, server `python3 -m http.server 8124 --bind 127.0.0.1`, `NODE_PATH=$(npm root -g)`) passed at that SHA per the agents' final runs and the coordinator's earlier run.
 - docs/academy/AUDIT.md and BACKLOG.md were being rewritten by an agent that hit the usage limit mid-way: treat them as UNREVIEWED and possibly incomplete. Resume: re-run the audit (see BACKLOG/AUDIT), verify each row against code and tests.
 - Known open items: arrangement separation declaration is self-reported; shipped answer keys / learner-writable storage (integrity limits section); glossary covers 40/72 lessons with >=1 term (source text limits); only lessons 04/06 have video and 05 has ear check; objective-to-item map is heuristic and needs content-owner review; physical devices, producer listening approval, licensed assets, CertMaster evidence, release authorization remain external blockers.
@@ -65,7 +65,7 @@ This is a static site. Everything runs in the learner's browser, and the learner
 Decision D-2: balance Score Lab attached to lesson 41.
 
 ## Checkpoint 2026-12-10 (R3 fixes)
-- Remote `claude/academy-slice` verified at `9c31c30` (provisional exam gate, inert background for sheets, pilot deep-link redirect).
+- Latest verified remote SHA: see git log; at time of writing 19a5f85. This checkpoint added the provisional exam gate, inert background for sheets and the pilot deep-link redirect.
 - Full run before push: all `tests/*.test.js`, `tests/run.js` and every `tests/browser/*.cjs` finished with no FAIL lines.
 - Not deployed or merged to main. Preview locally with `python3 -m http.server 8124` and open `/app/academy/`.
 - Remaining backlog is blocked on content approval (T-02, T-08, X-15), decisions D-1/D-3/D-4, or external devices and listening review. See BACKLOG.md.

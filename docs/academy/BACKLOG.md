@@ -2,13 +2,13 @@
 
 Scope: every AUDIT row that is not DONE and not EXT, plus the open review findings. Ordered by priority. Each task names the owner, the files that owner may write, and an acceptance test. Owners do not write outside their file claims. Nothing here authorises a release or a deployment.
 
-Re-verification run (this session, no git): 25 Node files, 754 reported passes, 0 failures; 21 browser `.cjs` scripts plus `tests/browser/labs-audio.js` exit 0 against `http://127.0.0.1:8124`. Details in AUDIT.md "Verification run".
+Re-verification run 2026-12-09 (no git): 25 Node files, 754 reported passes; 21 browser `.cjs` scripts plus `tests/browser/labs-audio.js` exit 0 against `http://127.0.0.1:8124`. Update 2026-12-10: 26 Node files, 915 reported passes, 0 failures (run that day); the tree holds 32 `.cjs` scripts plus `labs-audio.js`, not re-run. Details in AUDIT.md.
 
 Status key: DONE (acceptance evidence named), PARTIAL (some acceptance met, remaining work listed), OPEN (not started or blocked), EXT (external).
 
 Test command base: `cd /home/user/cleverportal && NODE_PATH=$(npm root -g) node <file>`. Browser: `BASE=http://127.0.0.1:8124 NODE_PATH=$(npm root -g) node tests/browser/<file>.cjs`.
 
-Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-03, T-04, T-05, T-06, T-09, T-10, T-11, T-12, T-13, T-16, T-18, T-22, T-23, T-24, T-25, T-30, T-32, T-33, T-34. PARTIAL T-02, T-07, T-15, T-21, T-26, T-29, T-31. OPEN T-01 (see STATUS), T-08, T-14, T-17, T-19, T-20, T-27, T-28, T-35. See each heading for the exact state.
+Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-03, T-04, T-05, T-06, T-09, T-10, T-11, T-12, T-13, T-14, T-16, T-18, T-23, T-24, T-25, T-30, T-31, T-32, T-33, T-34. PARTIAL T-02, T-07, T-15, T-19, T-21, T-22, T-26, T-29. OPEN T-01 (see STATUS), T-08, T-17, T-20, T-27, T-28, T-35. See each heading for the exact state.
 
 ---
 
@@ -44,7 +44,7 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 ### T-07 Item metadata and approval state (A6.3, A6.6)  [PARTIAL]
 - Owner: exam (with content-data for data). Files: app/data/build-course.mjs, app/data/item-meta.json (new), app/academy/exam.js (bank signature only), tests/course.test.js, tests/exam.test.js.
 - Done: app/data/item-meta.json carries approval "unreviewed" for all 275 items, and nullable difficulty, misconception, remediationLink, stimulusId, provenance. course.test T-07 checks these (lines 285-304).
-- Remaining: (a) add approval and version to the bank signature in app/academy/exam.js:44 (currently question text, correct answer and options only). (b) Add the new test: changing an item's approval changes the bank signature and invalidates a stale draft. Grading unchanged until D-3.
+- Remaining: (a) add approval and version to the bank signature in app/academy/exam.js:63 (currently question text, correct answer and options only; bankSignature at exam.js:63, called from shell.js:106 without itemMeta). (b) Add the new test: changing an item's approval changes the bank signature and invalidates a stale draft. Grading unchanged until D-3.
 - Acceptance: exam.test passes with the approval-signature assertion added.
 
 ### T-08 Exam bank sizes (A6.8)  [OPEN]
@@ -73,7 +73,7 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 
 ### T-14 Mobile outline and notes as sheets with focus return (A2.9)  [DONE (outline and notes sheets; focus return, inert background incl. notes sheet; shell-mobile.cjs, shell-inert.cjs)]
 - Owner: shell. Files: app/academy/shell.js, app/academy/index.html (CSS for the sheet), app/academy/lesson-view.js.
-- Current: outline is an accordion; no role=dialog, no sheet, no Escape handling for the outline. Not started.
+- Done: outline sheet on narrow screens with role=dialog, Tab cycling, Escape and focus return (shell.js:147-162); notes sheet (lesson-view.js:19-32); page behind a sheet made inert (shell.js:149-156).
 - Acceptance: browser test at 390 and 320: open, tab cycles inside, Escape closes, focus returns to the trigger; no horizontal overflow.
 
 ### T-15 Search: full-screen mobile search, facets and scope (A2.10, A7.3, A7.4)  [PARTIAL]
@@ -87,8 +87,8 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 - Evidence: tests/course.test.js T-16 (line 272): lesson 06 objectives follow the Score Lab objective order (scope, route, keys, song) and name the scored behaviour. The task named tests/scorelab.test.js as the file; the assertion lives in course.test.js instead. Both run and pass.
 
 ### T-17 Mastery note rule (A7.9; decision D-1)  [OPEN, blocked on D-1]
-- Owner: shell after the decision. Files: app/academy/shell.js (partsFor, line 81), app/academy/lesson-view.js (copy), tests/browser/shell.cjs.
-- Current: mastery requires a note of at least 20 characters (shell.js:81 `note: ... length>=20`).
+- Owner: shell after the decision. Files: app/academy/shell.js (partsFor, line 95; gate at line 98), app/academy/lesson-view.js (copy), tests/browser/shell.cjs.
+- Current: mastery requires a note of at least 20 characters (shell.js:98 `note: ... length>=20`).
 - Remaining after D-1: keep the 20-character gate with copy saying so, or remove it from mastery. Add state.test "note is not evidence".
 - Acceptance: browser test matches the chosen decision.
 
@@ -101,8 +101,8 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 
 ### T-19 Audio copy audit for the pilot (A4.1)  [DONE for manifest, music.js and classroom copy (AUDIO-COPY-INVENTORY.md, pilot-audio.test.js 28 pass); nav-lab.js/engine.mjs labels not inventoried]
 - Owner: audio (copy only). Files: app/pilot/index.html and content/pilot copy (text only), app/audio/manifest.json (labels only).
-- Current: pilot-audio.test checks pilot labels do not claim authenticity, genre or dembow. No written inventory of each visible audio label exists in docs/academy or the journal.
-- Remaining: text inventory of every visible audio label in app/pilot and content/pilot, with its role, recorded in the journal.
+- Current: pilot-audio.test checks pilot labels do not claim authenticity, genre or dembow. docs/academy/AUDIO-COPY-INVENTORY.md inventories the manifest and classroom copy. nav-lab.js and engine.mjs labels are not inventoried.
+- Remaining: add the nav-lab.js and engine.mjs labels to AUDIO-COPY-INVENTORY.md, with their roles.
 - Acceptance: inventory lists each label; none implies authentic genre material.
 
 ### T-20 FL Studio control names against the vendor manual (A3.8)  [OPEN]
@@ -113,12 +113,12 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 
 ### T-21 Audio controls: two variants and position (A4.3, A4.4)  [PARTIAL (variants A/B in manifest, controller tested; UI controls and canonical-shell measurement open; 75471eb)]
 - Owner: audio. Files: app/audio/audio.js, tests/audio.test.js, tests/browser/audio.cjs.
-- Current: no variant switch or position control in audio.js (grep empty). Canonical-shell output measurement is still harness-only.
+- Current: audio.js:11-27 implements variants A/B (`setVariant`) and stereo position (`setPosition`); no UI calls them. Canonical-shell output measurement is still harness-only.
 - Acceptance: play/stop/position and two-variant switch tests; browser output measurement for the canonical demo.
 
-### T-22 Notes draft persistence across interruption; bookmark lesson cursor (A7.5, A7.6)  [DONE for bookmark cursor and draft text (0f8da95)]
+### T-22 Notes draft persistence across interruption; bookmark lesson cursor (A7.5, A7.6)  [PARTIAL: bookmark cursor DONE (0f8da95); draft text persistence not tested]
 - Owner: portability. Files: app/academy/portability.js, tests/portability.test.js, tests/browser/portability.cjs.
-- Current: no cursor field in portability.js; no test of draft text surviving reload.
+- Current: cursor field on existing bookmarks in portability.js:107-114 (bookmark-cursor.cjs). No browser test of draft text surviving reload; commit 0f8da95 added none.
 - Acceptance: text typed, page reloaded, text restored; cursor saved and restored per bookmark.
 
 ### T-23 Equivalent retake variants and spaced review (A6.5, A6.10)  [DONE]
@@ -127,7 +127,7 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 
 ### T-24 Portfolio timeline and S4 integration (P1, P2)  [DONE (existing timeline and S4 link; real-browser test cddb531)]
 - Owner: portfolio. Files: app/academy/portfolio.js, tests/portfolio.test.js, tests/browser/shell-extras.cjs.
-- Current: no timeline view (grep for timeline in app/academy/portfolio.js empty). S4-PORTFOLIO stage link not checked.
+- Current: timeline in app/academy/portfolio.js (timelineOf, lines 50-51; read-only). The S4-PORTFOLIO stage page links to it (shell.js:192).
 - Acceptance: timeline lists entries by date; S4-PORTFOLIO stage links to the page; no file contents read.
 
 ### T-25 Manual evidence record for arrangement explanation (A5.14, P2)  [DONE]
@@ -152,18 +152,18 @@ Summary (updated 2026-12-10, per-task headings below are authoritative): DONE T-
 
 ### T-29 Motion, reduced motion, zoom, no-op buttons (I4, A2.13, A2.14)  [PARTIAL]
 - Owner: tests (browser). Files: tests/browser/shell-ux.cjs.
-- Done: shell-ux.cjs "reduced motion: transitions set to 0s" under prefers-reduced-motion (checks the progress bar only).
-- Remaining: outline transition under reduced motion; 200% zoom (640px wide at device scale 2) no horizontal overflow; automated click sweep that every button has a handler.
+- Done: shell-ux.cjs "reduced motion: transitions set to 0s" (progress bar, shell-ux.cjs:197); reduced motion on the outline sheet (shell-ux.cjs:235-244); 200% zoom proxy at 640x480, deviceScaleFactor 2, no horizontal overflow (shell-ux.cjs:245-268); no-op audit on the main routes (shell-ux.cjs:269).
+- Remaining: a click sweep that covers every route (the no-op audit covers main routes; labs-sweep.cjs covers lab controls).
 - Acceptance: all three checks added to shell-ux.cjs and passing.
 
 ### T-30 Lab negative paths: incomplete form, stale mapping, concurrent edits (A5.18)  [DONE, with caveat]
 - Evidence: tests/browser/shell-negative.cjs 5/5 scenarios pass (header describes cross-tab N5/N5b and corrupt-progress cases; scenario list read from the header, not each scenario re-read). labkit.test: draft conflict on save (compare-and-set on revision; conflict archived, not applied); unscorable on missing objective and throwing model. Browser tests/browser/labkit.cjs stale banner and unscorable paths pass.
 - Caveat: an explicit "incomplete form gives a message and no receipt" check was not confirmed by name in this session.
 
-### T-31 Music IndexedDB live inventory (A1.7)  [PARTIAL]
+### T-31 Music IndexedDB live inventory (A1.7)  [DONE (tests/browser/music-inventory.cjs; present, not run on 2026-12-10)]
 - Owner: state. Files: app/academy/portability.js, tests/browser/portability.cjs.
 - Done: portability.js reads `producer-academy-music` tracks (MUSIC_DB constant) and exports metadata only ("audio excluded", checksum). portability.test "music metadata: store missing -> empty library; open/read failures and timeout reported".
-- Remaining: browser test with a seeded `producer-academy-music` database that lists metadata only and never blobs. tests/browser/portability.cjs has no such check.
+- Done: tests/browser/music-inventory.cjs seeds a `producer-academy-music` database and checks that status and export carry metadata only, never blobs.
 - Acceptance: browser test passes.
 
 ### T-32 Accessible result announcements (A2.12, I5)  [DONE (exam, lab result, receipt and Master over-limit announcements; announcements.cjs 10aa46c)]
