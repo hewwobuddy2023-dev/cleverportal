@@ -223,11 +223,11 @@ t('transcript-only phrase returns the lesson as matchedOn video with the not-a-t
 t('video hit keeps the same item keys as a lesson hit (no extra fields)', () => {
   assert.deepStrictEqual(Object.keys(sv.query('diagnostic', { limit: 1 })[0]).sort(), Object.keys(s.query('bass', { limit: 1 })[0]).sort());
 });
-t('body text outranks a video-only match; ordinary queries keep their results when video is added', () => {
+t('adding video text leaves ordinary results unchanged and adds video-only hits', () => {
   const before = s.query('bass', { limit: 100 }).map(x => x.lessonId + x.matchedOn), after = sv.query('bass', { limit: 100 }).map(x => x.lessonId + x.matchedOn);
   assert.deepStrictEqual(after, before);
-  const vb = sv.query('bass', { limit: 100 }); assert.ok(vb.length > 0 && vb.every(x => x.matchedOn !== 'video' || !s.query('bass', { limit: 100 }).some(y => y.lessonId === x.lessonId)), 'a lesson with a body match is not relabelled as video');
   assert.ok(sv.query('fader', { limit: 100 }).some(x => x.lessonId === '06' && x.matchedOn === 'video'));
+  assert.ok(!s.query('fader', { limit: 100 }).some(x => x.lessonId === '06'), 'without video text lesson 06 has no fader hit');
 });
 t('answers, options and explanations are never indexed', () => {
   const text = sv.indexedText().join('\n');
